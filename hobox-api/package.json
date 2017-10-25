@@ -18,6 +18,8 @@
     "mongoskin": "^2.1.0",
     "morgan": "~1.8.1",
     "serve-favicon": "~2.4.2",
-    "soap": "0.23.0"
+    "soap": "0.23.0",
+    "xmlrpc": "1.2.0"
+    
   }
 }
