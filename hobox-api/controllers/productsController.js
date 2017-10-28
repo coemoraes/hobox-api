@@ -76,8 +76,8 @@ exports.syncIntegrator = function(req, res){
   getCategorie(req);
   db.collection('product').drop();
   //db.collection('product').drop();
-  //magento.xmlrpc.auto.integrator.product.itemsPaged('default', 1, 100, null, null, null, function (error, result) {
-    magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
+  magento.xmlrpc.auto.integrator.product.itemsPaged('default', 1, 70, null, null, null, function (error, result) {
+    //magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
       if(error)
         res.json(error);
       else{
@@ -101,7 +101,7 @@ exports.syncIntegrator = function(req, res){
               categories: categories,
               sku : product.attributes.filter(obj=>getValue('sku',obj))[0].value,
               price: product.attributes.filter(obj=>getValue('price',obj))[0].value,
-              qty : product.attributes.filter(obj=>getValue('qty',obj))[0].value,
+              qty : product.attributes.filter(obj=>getValue('qty_ml',obj))[0].value,
               image : product.image_urls[0]
             };
             db.collection('product').save(product, function(err, product) {
