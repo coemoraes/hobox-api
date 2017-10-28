@@ -11,6 +11,19 @@ module.exports = function(config) {
   var magento = {
     manual: require('./xmlrpc_core.js')(xmlrpc_config, isSecure),
     auto: {
+      customapi: {
+        productOperationList: function(cb){
+          if (magento.manual.customapi)
+              magento.manual.customapi.productOperationList(cb);
+          else{
+            magento.manual.init(function(err) {
+              if (err) { throw err; }
+              magento.manual.customapi.productOperationList(cb);              
+            });
+          }
+
+        }
+      },
       integrator: {
         product: {
           items: function(storedCode, updatedFrom, attributeSet, cb) {

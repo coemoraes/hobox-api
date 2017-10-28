@@ -10,6 +10,15 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 var magento = require('../lib/magento.js')(config);
 let categoria = [];
 
+exports.customapi = function(req, res){
+  magento.xmlrpc.auto.customapi.productOperationList(function (error, result) {
+    if(error)
+      res.json(error);
+    else
+      res.json(result);
+  });
+};
+
 exports.sync = function(req, res){
     //var filter = magento.xmlrpc.auto.set_filter.sku("406");    
     //console.log(filter);
@@ -52,40 +61,48 @@ exports.sync = function(req, res){
 };
 
 function getValue(attribute, obj){
+ /*  if(attribute=='categories'){
+    return {attribute : obj.value.toString().replace(/\s/g,'').split(";")};
+  } */
   if(attribute==obj.key)
     return obj.value;
-}
+  
+} 
 
 exports.syncIntegrator = function(req, res){
   //var filter = magento.xmlrpc.auto.set_filter.sku("406");    
   //console.log(filter);
   let db = req.db;
   getCategorie(req);
+  db.collection('product').drop();
   //db.collection('product').drop();
-  magento.xmlrpc.auto.integrator.product.list('default', null, null, function (error, result) {
+  //magento.xmlrpc.auto.integrator.product.itemsPaged('default', 1, 100, null, null, null, function (error, result) {
+    magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
       if(error)
         res.json(error);
-      else{       
+      else{
         result.map(function(product){
           //console.log(product.attributes.map(getValue('categories',obj)));
-         let categories = [];
-         let categoriesCurrent = product.attributes.map(getValue(obj,'categories')).replace(/\s/g,'').split(";");
+         let categories = [];     
+         let categoriesCurrent = product.attributes.filter(obj=>getValue('categories',obj))[0].value.replace(/\s/g,'').split(";");
+          
         // console.log(categoriesCurrent);
-         categoriesCurrent.map(function(category){
+       categoriesCurrent.map(function(category){
               categoria.map(function(categ){
                   if(categ.category_id == category){
                     categories.push(categ.name);                        
                     return categ.name;
                   }
               });
-            });
+            }); 
             product = {
-              _id : product.attributes['product_id'],
-              name : product.attributes['name'],
+              _id : product.attributes.filter(obj=>getValue('product_id',obj))[0].value,
+              name : product.attributes.filter(obj=>getValue('name',obj))[0].value,
               categories: categories,
-              sku : product.attributes['sku'],
-              price: product.attributes['price'],
-              qty : product.attributes['qty_ml']
+              sku : product.attributes.filter(obj=>getValue('sku',obj))[0].value,
+              price: product.attributes.filter(obj=>getValue('price',obj))[0].value,
+              qty : product.attributes.filter(obj=>getValue('qty',obj))[0].value,
+              image : product.image_urls[0]
             };
             db.collection('product').save(product, function(err, product) {
               if (err) {
@@ -115,6 +132,7 @@ exports.syncIntegrator = function(req, res){
 
 exports.categories = function(req, res){
   let db = req.db;
+  db.collection('category').drop();
   magento.xmlrpc.auto.catalog.category.tree(1,"default", function (error, result) {
     if(error){
       return res.status(400).send({

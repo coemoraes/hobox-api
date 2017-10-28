@@ -7,6 +7,7 @@ router.get('/syncIntegrator',productHandlers.syncIntegrator);
 router.get('/sync/categories',productHandlers.categories);
 router.get('/categories',productHandlers.getCategories);
 router.get('/sync/info',productHandlers.info);
-router.get('/all',productHandlers.getProducts);    
+router.get('/all',productHandlers.getProducts);
+router.get('/custom',productHandlers.customapi);      
 
 module.exports = router;
