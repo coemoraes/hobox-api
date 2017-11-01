@@ -1,29 +1,54 @@
 exports.magento = function(req, res){
     let db = req.db;
-    
-    if(req.url &&  req.url_api && req.username && req.password){
-        let plataform  = {
-            _id = req._id,
-            plataform : 'magento',
-            setting = {
-                url : req.url,
-                url_api : req.url_api,
-                username : req.username,
-                password : req.password,
-                store : req.store,
-            }
-        };        
+    var fs = require("fs");
+    let plataform = req.body.plataform;
 
-        db.collection('plataform').save(plataform,  function(err, product) {
-            if (err) {
+    if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
+      
+        if(!plataform._id && db.collection('plataform').find( plataform=>{ plataform: 'magento' } ).count() > 0) {      
             return res.status(400).send({
-                message: err
+                status:'not allowed',
+                message: 'plataforma já cadastrada'
+            });    
+        }
+        else{ 
+            db.collection('plataform').save(plataform,  function(err, plataform) {
+                if (err) {
+                    return res.status(400).send({
+                        message: err
+                    });
+                }
             });
-            }
-            else {
-                res.json({status:'ok'});   
-            }
-        });
+            db.collection('plataform').findOne({plataform:'magento'}, 
+                function(err, plataform) {
+                    if (err) {
+                        console.log(err);
+                    }else {
+                        if (plataform) {
+                        let config = {
+                            host:  plataform.settings.url,
+                            port: "443",
+                            xmlrpc_path: plataform.settings.url_api,
+                            login: plataform.settings.username,
+                            pass: plataform.settings.password
+                        };
+                        
+                        fs.writeFile("./config.json",JSON.stringify(config) , (err) => {
+                            if (err) {
+                                console.error(err);
+                                return;
+                            };
+                            console.log("File has been created");
+                        });             
+                        }
+                        else{
+                            console.log('There is not a plataform');
+                        }
+                    }
+                }
+            );
+            res.json({status:'ok'});   
+        }
     }else{
         res.status(400).send({
             status: 'fail',

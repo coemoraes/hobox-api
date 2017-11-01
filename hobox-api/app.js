@@ -10,6 +10,7 @@ var jwt = require("jsonwebtoken");
 var index = require('./routes/index');
 var users = require('./routes/users');
 var products = require('./routes/products');
+var plataforms = require('./routes/plataforms');
 
 // Database
 var mongo = require('mongoskin');
@@ -68,6 +69,7 @@ app.use(function(req, res, next) {
   }); 
 app.use('/product/', products);
 app.use('/users/', users);
+app.use('/plataforms/', plataforms);
 
  
 

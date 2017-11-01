@@ -1,13 +1,20 @@
 var _config = require("../config.json");
-var config = {
-  "host": _config.host,
-  "port": _config.port || 80,
+
+
+
+/* var config = {
+  host: _config.host,
+  port: _config.port || 80,
   "xmlrpc_path": _config.xmlrpc_path || "/index.php/api/xmlrpc/",
   "login": _config.login,
   "pass": _config.pass
-} 
+} */
+
+
+
+
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-var magento = require('../lib/magento.js')(config);
+var magento = require('../lib/magento.js')(_config);
 let categoria = [];
 
 exports.customapi = function(req, res){
