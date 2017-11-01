@@ -58,3 +58,23 @@ exports.magento = function(req, res){
 
   };
   
+  exports.list = function(req, res){
+    let db = req.db;
+    db.collection('plataform').find().toArray(function(err, plataforms) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+               let result =  plataforms.map( function(plataform){                    
+                    return ({
+                        _id: plataform._id,
+                        url: plataform.settings.url,
+                        plataform: plataform.plataform
+                    });
+                });
+                res.status(200).send(result);
+            }
+        }
+    );
+    
+
+  };
