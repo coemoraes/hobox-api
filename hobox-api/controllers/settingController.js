@@ -5,7 +5,7 @@ exports.setMagento = function(req, res){
 
     if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
       
-        if(!plataform._id && db.collection('plataform').find( plataform=>{ plataform: 'magento' } ).count() > 0) {      
+        if(!plataform._id != null && db.collection('plataform').find( plataform=>{ plataform: 'magento' } ).count() > 0) {      
             return res.status(400).send({
                 status:'not allowed',
                 message: 'plataforma já cadastrada'
@@ -65,6 +65,18 @@ exports.setMagento = function(req, res){
                 res.status(400).send(err);
             }else {
                 res.status(200).send(plataform);
+            }
+        }
+    );
+  };
+
+  exports.delPlataform = function(req, res){
+    let db = req.db;
+    db.collection('plataform').deleteOne({_id: req.params.id}, function(err, plataform) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+                res.status(200).send('ok');
             }
         }
     );
