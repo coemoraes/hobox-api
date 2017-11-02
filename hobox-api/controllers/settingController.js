@@ -1,4 +1,4 @@
-exports.magento = function(req, res){
+exports.setMagento = function(req, res){
     let db = req.db;
     var fs = require("fs");
     let plataform = req.body.plataform;
@@ -57,6 +57,18 @@ exports.magento = function(req, res){
     }
 
   };
+
+  exports.getMagento = function(req, res){
+    let db = req.db;
+    db.collection('plataform').findOne({_id: req.params.id}, function(err, plataform) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+                res.status(200).send(plataform);
+            }
+        }
+    );
+  };
   
   exports.list = function(req, res){
     let db = req.db;
@@ -75,6 +87,4 @@ exports.magento = function(req, res){
             }
         }
     );
-    
-
   };
