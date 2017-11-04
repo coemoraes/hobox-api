@@ -6,9 +6,10 @@ var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
 
-
+//routes
 var index = require('./routes/index');
 var users = require('./routes/users');
+var auth = require('./routes/auth');
 var products = require('./routes/products');
 var plataforms = require('./routes/plataforms');
 
@@ -40,41 +41,36 @@ app.use(function(req,res,next){
   res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, Authorization');
   next();
 });
+
+app.use('/login/', auth);
 app.use(function(req, res, next) {
     var token = req.body.token || req.query.token || req.headers['x-access-token'];
-    //console.log(req.headers);
-    console.log(token);
-    
+
         if(token) {
-            jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
+            return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
                 if (err) {
-                    return res.json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
+                   return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
                 } else {
                 //se tudo correr bem, salver a requisição para o uso em outras rotas
-                req.decoded = decoded;    
+                req.decoded = decoded;
+                return next();     
                 //next();
-                //return res.json({ success: true, message: 'autenticado!' });
-                next(); 
+                //return res.json({ success: true, message: 'autenticado!' });                
                 }
             });
     
-            } else {
-                next(); 
-            // se não tiver o token, retornar o erro 403
-           /*  return res.status(200).send({ 
-                success: false, 
-                message: 'Não há token.' 
-            });  */      
+        } else {               
+            // se não tiver o token, retornar a mensagem            
+            return res.json({ success: false, message: 'Não há token!' });                 
         }
-  }); 
-app.use('/product/', products);
+       
+  });
+ 
+app.use('/', index); 
 app.use('/users/', users);
+app.use('/product/', products);
 app.use('/plataforms/', plataforms);
 
- 
-
-
-app.use('/', index);
 
 
 // catch 404 and forward to error handler

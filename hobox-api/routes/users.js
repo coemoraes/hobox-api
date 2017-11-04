@@ -11,7 +11,6 @@ var userHandlers = require('../controllers/userController.js');
     //add new user
     router.post('/add',userHandlers.register);
 
-    router.post('/signIn',userHandlers.sign_in);
 
     router.get('/', function(req, res) {
         var db = req.db;
@@ -19,7 +18,7 @@ var userHandlers = require('../controllers/userController.js');
             if(err){
                 return err;
             }
-            let test  = items.map(function(item){
+            let user  = items.map(function(item){
                 return {
                     id: item._id,
                     firstName: item.email,
@@ -27,7 +26,7 @@ var userHandlers = require('../controllers/userController.js');
 
                 }
             })
-            res.json(test);
+            res.json(user);
 
         });
     });
