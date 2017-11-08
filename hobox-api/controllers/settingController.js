@@ -1,7 +1,9 @@
 exports.setMagento = function(req, res){
     let db = req.db;
     var fs = require("fs");
+    const _emailCurrent = req.decoded.email;
     let plataform = req.body.plataform;
+    plataform.owner = _emailCurrent;
 
     if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
       
@@ -50,7 +52,7 @@ exports.setMagento = function(req, res){
             res.json({status:'ok'});   
         }
     }else{
-        res.status(400).send({
+        res.status(400).json({
             status: 'fail',
             message: 'dados incompletos'
         });   
@@ -60,7 +62,8 @@ exports.setMagento = function(req, res){
 
   exports.getMagento = function(req, res){
     let db = req.db;
-    db.collection('plataform').findOne({_id: req.params.id}, function(err, plataform) {
+    const _emailCurrent = req.decoded.email; 
+    db.collection('plataform').findOne({_id: req.params.id, owner: _emailCurrent}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -72,7 +75,8 @@ exports.setMagento = function(req, res){
 
   exports.delPlataform = function(req, res){
     let db = req.db;
-    db.collection('plataform').deleteOne({_id: req.params.id}, function(err, plataform) {
+    const _emailCurrent = req.decoded.email;
+    db.collection('plataform').deleteOne({_id: req.params.id, owner: _emailCurrent}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -84,18 +88,64 @@ exports.setMagento = function(req, res){
   
   exports.list = function(req, res){
     let db = req.db;
-    db.collection('plataform').find().toArray(function(err, plataforms) {
+    //db.collection('plataform').drop();
+    const _emailCurrent = req.decoded.email;
+    db.collection('plataform').find({owner: _emailCurrent}).toArray(function(err, plataforms) {
             if (err) {
                 res.status(400).send(err);
             }else {
+                console.log(plataforms);
+                //console.log(req.decoded.email);
                let result =  plataforms.map( function(plataform){                    
                     return ({
                         _id: plataform._id,
-                        url: plataform.settings.url,
+                        url: '',
                         plataform: plataform.plataform
                     });
                 });
                 res.status(200).send(result);
+            }
+        }
+    );
+  };
+
+  exports.authMercadoLivre = function(req, res){
+    let db = req.db;
+    res.json("http://auth.mercadolivre.com.br/authorization?response_type=code&client_id=2302125046465102");
+  }
+
+  exports.setMercadoLivre = function(req, res){
+    let db = req.db;
+    const _emailCurrent = req.decoded.email; 
+    const id  = JSON.parse(req.body.plataform._id);
+ 
+    const emailMl  = req.body.plataform.settings.email;
+    console.log('teste',id,_emailCurrent);
+    db.collection('plataform').findOne({_id: id},
+        function(err, plataform){
+        if(err)
+            return res.send(err);
+        else{
+            plataform.owner = _emailCurrent;
+            if(plataform.settings.email != emailMl)
+                res.send('error');    
+            db.collection('plataform').save(plataform, function(err, result){
+                if(result)
+                    res.send('updated');
+            })
+        }
+    });
+  };
+
+  exports.getMercadoLivre = function(req, res){
+    let db = req.db;
+    const id  = JSON.parse(req.params.id);
+    const _emailCurrent = req.decoded.email; 
+    db.collection('plataform').findOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+                res.status(200).send(plataform);
             }
         }
     );
