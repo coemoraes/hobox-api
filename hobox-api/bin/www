@@ -6,7 +6,7 @@
 
 var app = require('../app');
 var debug = require('debug')('api-hub:server');
-var http = require('http');
+var http = process.env.NODE_ENV === 'production' ? require('https') : require('http');
 
 /**
  * Get port from environment and store in Express.
@@ -14,7 +14,7 @@ var http = require('http');
 
 var port = normalizePort(process.env.PORT || '3000');
 app.set('port', port);
-var clientUrl = process.env.NODE_ENV === 'production' ? 'https://52.67.50.253' : 'http://localhost:8080';
+var clientUrl = process.env.NODE_ENV === 'production' ? 'https://www.hobox.com.br' : 'http://localhost:8080';
 app.set('clientUrl', clientUrl);
 
 /**
