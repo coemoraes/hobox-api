@@ -13,6 +13,7 @@
     "express": "~4.15.2",
     "jade": "~1.11.0",
     "jsonwebtoken": "^8.0.0",
+    "mercadolibre": "0.0.13",
     "mongodb": "^2.2.31",
     "mongoose": "^4.11.10",
     "mongoskin": "^2.1.0",
@@ -20,6 +21,5 @@
     "serve-favicon": "~2.4.2",
     "soap": "0.23.0",
     "xmlrpc": "1.2.0"
-    
   }
 }
