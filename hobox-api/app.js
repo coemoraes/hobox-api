@@ -45,33 +45,27 @@ app.use(function(req,res,next){
 app.use('/login/', auth);
 app.use(function(req, res, next) {
     var token = req.body.token || req.query.token || req.headers['x-access-token'];
-
         if(token) {
             return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
                 if (err) {
                    return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
                 } else {
                 //se tudo correr bem, salver a requisição para o uso em outras rotas
-                req.decoded = decoded;
-                return next();     
-                //next();
-                //return res.json({ success: true, message: 'autenticado!' });                
+                req.decoded = decoded;               
+                return next();                   
                 }
-            });
-    
-        } else {               
+            });           
+        }else {               
             // se não tiver o token, retornar a mensagem            
             return res.json({ success: false, message: 'Não há token!' });                 
-        }
-       
+        }       
   });
  
-app.use('/', index); 
+ 
+app.use('/', index);
 app.use('/users/', users);
 app.use('/product/', products);
 app.use('/plataforms/', plataforms);
-
-
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
