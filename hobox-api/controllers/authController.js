@@ -1,0 +1,59 @@
+'use strict';
+  var jwt = require('jsonwebtoken'),
+  bcrypt = require('bcrypt-nodejs');
+
+exports.sign_in = function(req, res) {
+    var db = req.db;
+    console.log(req.body.user.email);
+    db.collection('user').findOne({ email: req.body.user.email},function(err, user) {
+        if (err) throw err;
+        if (!user || !bcrypt.compareSync(req.body.user.password, user.password)) {
+            return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
+        }
+        return res.json({ token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id }, 'RESTFULAPIs') });
+    });
+};
+
+exports.authotizarionMercadoLivre = function(req, res){
+    var db = req.db;
+    const app = require('../app');
+    let code = req.query.code;
+    const meli = require('mercadolibre');
+    const baseUrl  = req.protocol + '://' + req.headers.host;
+    const clientUrl = app.settings.clientUrl;
+    var meliObject = new meli.Meli('2302125046465102', 'YFCtqrvnU2WVqml7w60GbZFnSqeIP2Nb');
+    meliObject.authorize(code, baseUrl+'/login/plataforms/mercadolivre/authorization',
+        function(err, result){
+            if(err)
+               return res.send(err);
+            else{               
+               meliObject.get('users/me',function(err, user){
+                   if(err)
+                        res.send(err);
+                   else{
+                        db.collection('plataform').save({
+                            _id: user.id,
+                            plataform:'mercadolivre',
+                            settings: { 
+                                email: user.email,
+                                nickname: user.nickname,
+                                accessToken: result.access_token,
+                                refreshToken: result.refresh_token,
+                            },
+                            owner: ''
+                        }, function(err, ml) {
+                                if (err) {
+                                    return res.status(400).send({
+                                        message: err
+                                    });
+                                } else {
+                                    console.log(ml);
+                                    return  res.redirect(clientUrl+'/mercadolivre/'+user.id+'/'+user.email+'/'+user.nickname);
+                                }
+                        });
+                    }                  
+                });                 
+            }
+        }
+    );    
+};
