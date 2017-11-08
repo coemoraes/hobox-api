@@ -94,12 +94,10 @@ exports.setMagento = function(req, res){
             if (err) {
                 res.status(400).send(err);
             }else {
-                console.log(plataforms);
-                //console.log(req.decoded.email);
                let result =  plataforms.map( function(plataform){                    
                     return ({
                         _id: plataform._id,
-                        url: '',
+                        url: plataform.settings.url,
                         plataform: plataform.plataform
                     });
                 });
