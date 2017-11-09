@@ -12,7 +12,7 @@ const mercadolivreConfig = require('./config/mercadolivre.json');
 if(process.env && process.env && process.env.NODE_ENV=='production')
     var mercadolivreCredentials = mercadolivreConfig.production;
 else
-    var mercadolivreCredentials = mercadolivreConfig.production;
+    var mercadolivreCredentials = mercadolivreConfig.development;
 
 //controllers
 var cronJobs = require('./controllers/cronjobController');
