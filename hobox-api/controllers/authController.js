@@ -1,6 +1,7 @@
 'use strict';
-  var jwt = require('jsonwebtoken'),
-  bcrypt = require('bcrypt-nodejs');
+const jwt = require('jsonwebtoken'),
+bcrypt = require('bcrypt-nodejs');
+  
 
 exports.sign_in = function(req, res) {
     var db = req.db;
@@ -10,7 +11,7 @@ exports.sign_in = function(req, res) {
         if (!user || !bcrypt.compareSync(req.body.user.password, user.password)) {
             return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
         }
-        return res.json({ token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id }, 'RESTFULAPIs') });
+        return res.json({ token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id }, 'RESTFULAPIs', { expiresIn: 60*60 }) });
     });
 };
 
