@@ -115,10 +115,8 @@ exports.setMagento = function(req, res){
   exports.setMercadoLivre = function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email; 
-    const id  = JSON.parse(req.body.plataform._id);
- 
+    const id  = JSON.parse(req.body.plataform._id); 
     const emailMl  = req.body.plataform.settings.email;
-    console.log('teste',id,_emailCurrent);
     db.collection('plataform').findOne({_id: id},
         function(err, plataform){
         if(err)
