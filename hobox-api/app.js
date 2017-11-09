@@ -2,6 +2,7 @@ var express = require('express');
 var path = require('path');
 var favicon = require('serve-favicon');
 var logger = require('morgan');
+var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
@@ -11,8 +12,7 @@ const mercadolivreConfig = require('./config/mercadolivre.json');
 if(process.env && process.env && process.env.NODE_ENV=='production')
     var mercadolivreCredentials = mercadolivreConfig.production;
 else
-    var mercadolivreCredentials = mercadolivreConfig.development;
-
+    var mercadolivreCredentials = mercadolivreConfig.production;
 
 //controllers
 var cronJobs = require('./controllers/cronjobController');
@@ -23,7 +23,6 @@ var users = require('./routes/users');
 var auth = require('./routes/auth');
 var products = require('./routes/products');
 var plataforms = require('./routes/plataforms');
-
 
 // Database
 var mongo = require('mongoskin');
@@ -38,6 +37,12 @@ app.set('superNode-auth','RESTFULAPIs');
 
 // uncomment after placing your favicon in /public
 //app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
+
+//create log for all requests
+app.use(logger('common', {
+    stream: fs.createWriteStream('./logs/access.log', {flags: 'a'})
+}));
+
 app.use(logger('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -55,8 +60,6 @@ app.use(function(req,res,next){
 
 //cronjobs instances
 cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
-console.log(mercadolivreCredentials);
-
 //define routes
 app.use('/login/', auth);
 
