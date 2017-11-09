@@ -6,6 +6,9 @@ var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
 
+//controllers
+var cronJobs = require('./controllers/jobController');
+
 //routes
 var index = require('./routes/index');
 var users = require('./routes/users');
@@ -16,7 +19,6 @@ var plataforms = require('./routes/plataforms');
 // Database
 var mongo = require('mongoskin');
 var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
-
 
 var app = express();
 
@@ -42,7 +44,13 @@ app.use(function(req,res,next){
   next();
 });
 
+//cronjobs instances
+cronJobs.mercadolivreRefreshToken;
+
+//define routes
 app.use('/login/', auth);
+
+//check token
 app.use(function(req, res, next) {
     var token = req.body.token || req.query.token || req.headers['x-access-token'];
         if(token) {
@@ -59,9 +67,8 @@ app.use(function(req, res, next) {
             // se não tiver o token, retornar a mensagem            
             return res.json({ success: false, message: 'Não há token!' });                 
         }       
-  });
- 
- 
+});
+
 app.use('/', index);
 app.use('/users/', users);
 app.use('/product/', products);
@@ -84,6 +91,5 @@ app.use(function(err, req, res, next) {
   res.status(err.status || 500);
   res.render('error');
 });
-
 
 module.exports = app;
