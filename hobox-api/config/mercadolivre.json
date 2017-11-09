@@ -1,0 +1,11 @@
+{
+    "development": {
+        "clientId": "6315315019777453",
+        "clientSecret": "8dcj168ejCdCHicz0TI7Ti75GQ2JEzxe"
+    },
+
+    "production":{      
+        "clientId": "2302125046465102",
+        "clientSecret": "YFCtqrvnU2WVqml7w60GbZFnSqeIP2Nb"        
+    }
+}

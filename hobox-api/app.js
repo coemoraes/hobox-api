@@ -5,9 +5,17 @@ var logger = require('morgan');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
+const mercadolivreConfig = require('./config/mercadolivre.json');
+
+
+if(process.env && process.env && process.env.NODE_ENV=='production')
+    var mercadolivreCredentials = mercadolivreConfig.production;
+else
+    var mercadolivreCredentials = mercadolivreConfig.development;
+
 
 //controllers
-var cronJobs = require('./controllers/jobController');
+var cronJobs = require('./controllers/cronjobController');
 
 //routes
 var index = require('./routes/index');
@@ -15,6 +23,7 @@ var users = require('./routes/users');
 var auth = require('./routes/auth');
 var products = require('./routes/products');
 var plataforms = require('./routes/plataforms');
+
 
 // Database
 var mongo = require('mongoskin');
@@ -45,7 +54,8 @@ app.use(function(req,res,next){
 });
 
 //cronjobs instances
-cronJobs.mercadolivreRefreshToken;
+cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
+console.log(mercadolivreCredentials);
 
 //define routes
 app.use('/login/', auth);
