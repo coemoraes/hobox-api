@@ -38,22 +38,29 @@ exports.register = function(req, res) {
     });
 };
 
-exports.sign_in = function(req, res) {
-    var db = req.db;
-    console.log(req.body.user.email);
-    db.collection('user').findOne({ email: req.body.user.email},function(err, user) {
-        if (err) throw err;
-        if (!user || !bcrypt.compareSync(req.body.user.password, user.password)) {
-            return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
-        }
-        return res.json({ token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id }, 'RESTFULAPIs') });
-    });
-};
-
 exports.loginRequired = function(req, res, next) {
   if (req.user) {
     next();
   } else {
     return res.status(401).json({ message: 'Unauthorized user!' });
   }
+};
+
+exports.list =  function(req, res) {
+    var db = req.db;
+    db.collection('user').find().toArray(function (err, items) {
+        if(err){
+            return err;
+        }
+        let user  = items.map(function(item){
+            return {
+                _id: item._id,
+                name: item.fullName,
+                email: item.email
+
+            }
+        })
+        res.json(user);
+
+    });
 };

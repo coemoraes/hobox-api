@@ -7,19 +7,28 @@
 var app = require('../app');
 var debug = require('debug')('api-hub:server');
 var http = require('http');
+var https = require('https');
+var fs = require('fs');
 
 /**
  * Get port from environment and store in Express.
  */
-
 var port = normalizePort(process.env.PORT || '3000');
 app.set('port', port);
+var clientUrl = process.env.NODE_ENV && process.env.NODE_ENV === 'production' ? 'https://www.hobox.com.br' : 'http://localhost:8080';
+app.set('clientUrl', clientUrl);
 
 /**
  * Create HTTP server.
  */
-
-var server = http.createServer(app);
+if(process.env.NODE_ENV && process.env.NODE_ENV === 'production'){
+  var privateKey  = fs.readFileSync('./sslcert/privkey.pem');
+  var certificate = fs.readFileSync('./sslcert/fullchain.pem');
+  var credentials = {key: privateKey, cert: certificate};  
+  var server = https.createServer(credentials, app);
+} 
+else
+  var server = http.createServer(app);
 
 /**
  * Listen on provided port, on all network interfaces.
@@ -28,6 +37,7 @@ var server = http.createServer(app);
 server.listen(port);
 server.on('error', onError);
 server.on('listening', onListening);
+console.log(port);
 
 /**
  * Normalize a port into a number, string, or false.
