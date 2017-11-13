@@ -1,28 +1,29 @@
 'use strict';
 const jwt = require('jsonwebtoken'),
-bcrypt = require('bcrypt-nodejs');
-  
+bcrypt = require('bcrypt-nodejs');  
 
 exports.sign_in = function(req, res) {
     var db = req.db;
     console.log(req.body.user.email);
+    const key = req.app.get('superNode-auth');
     db.collection('user').findOne({ email: req.body.user.email},function(err, user) {
         if (err) throw err;
         if (!user || !bcrypt.compareSync(req.body.user.password, user.password)) {
             return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
         }
-        return res.json({ token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id }, 'RESTFULAPIs', { expiresIn: 60*60 }) });
+        return res.json({ username: user.fullName, token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id },key, { expiresIn: 60*60 }) });
     });
 };
 
 exports.authotizarionMercadoLivre = function(req, res){
     var db = req.db;
+    const mercadolivreCredentials = req.mercadolivreCredentials;
     const app = require('../app');
     let code = req.query.code;
     const meli = require('mercadolibre');
     const baseUrl  = req.protocol + '://' + req.headers.host;
     const clientUrl = app.settings.clientUrl;
-    var meliObject = new meli.Meli('2302125046465102', 'YFCtqrvnU2WVqml7w60GbZFnSqeIP2Nb');
+    var meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret);
     meliObject.authorize(code, baseUrl+'/login/plataforms/mercadolivre/authorization',
         function(err, result){
             if(err)
@@ -48,7 +49,6 @@ exports.authotizarionMercadoLivre = function(req, res){
                                         message: err
                                     });
                                 } else {
-                                    console.log(ml);
                                     return  res.redirect(clientUrl+'/mercadolivre/'+user.id+'/'+user.email+'/'+user.nickname);
                                 }
                         });

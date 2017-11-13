@@ -33,7 +33,7 @@ var app = express();
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
-app.set('superNode-auth','RESTFULAPIs');
+app.set('superNode-auth','GROWINGup');
 
 // uncomment after placing your favicon in /public
 //app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
@@ -52,6 +52,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // DB torna-se acessível
 app.use(function(req,res,next){
   req.db = db;
+  req.mercadolivreCredentials = mercadolivreCredentials;
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, PUT');
   res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, Authorization');

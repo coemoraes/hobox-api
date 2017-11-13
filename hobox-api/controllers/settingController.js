@@ -76,7 +76,10 @@ exports.setMagento = function(req, res){
   exports.delPlataform = function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email;
-    db.collection('plataform').deleteOne({_id: req.params.id, owner: _emailCurrent}, function(err, plataform) {
+    const id  = JSON.parse(req.params.id); 
+    
+    
+    db.collection('plataform').deleteOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -109,7 +112,8 @@ exports.setMagento = function(req, res){
 
   exports.authMercadoLivre = function(req, res){
     let db = req.db;
-    res.json("http://auth.mercadolivre.com.br/authorization?response_type=code&client_id=2302125046465102");
+    const mercadolivreCredentials = req.mercadolivreCredentials;
+    res.json("http://auth.mercadolivre.com.br/authorization?response_type=code&client_id=" +  mercadolivreCredentials.clientId);
   }
 
   exports.setMercadoLivre = function(req, res){
