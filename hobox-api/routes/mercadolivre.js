@@ -1,0 +1,9 @@
+var express = require('express');
+var router = express.Router();
+var mercadolivreHandlers = require('../controllers/mercadolivreController');
+
+router.get('/sync/orders',mercadolivreHandlers.getOrders);
+router.get('/list/orders',mercadolivreHandlers.listOrders);
+
+
+module.exports = router;

@@ -1,3 +1,159 @@
-exports.mercadolivreRefreshToken =  function(){
+const meli = require('mercadolibre');
+const request = require('sync-request');
+var fs = require('fs');
 
+let saveOrderMapped = function(req, order){
+    let db = req.db;
+    const ownerId = req.decoded._id;
+    db.collection('ordersMercadoLivre').save({
+        owner: ownerId,
+        id: order.id,
+        status: order.status,
+        dateCreated: order.date_created,
+        shippingMethod: order.shipping.shipping_mode,
+        shipppingAddress: order.shipping.receiver_address,
+        buyer: order.buyer,
+        orderItems: order.order_items                    
+    }); 
 };
+
+var getOrdersML = function(req, res){
+    let db = req.db;
+    const sellerId = req.seller;    
+    req.meliObject.get('orders/search/',{seller : sellerId, offset:1, sort: 'date_desc' },
+        function(err, result){
+        if(err)
+            res.json(err);
+        else{
+            db.collection('ordersMercadoLivre').drop();
+            req.total = result.paging.total/result.paging.limit;  
+            result.results.map(order=>saveOrderMapped(req,order));
+            getOrdersMLPaged(req, res);
+        }
+        }
+    );
+};
+
+let getOrdersMLPaged = function(req, res){
+    let db = req.db; 
+    let total = req.total;
+    const sellerId = req.seller;  
+    for(let i=2; i<=total; i=i+1){
+        req.meliObject.get('orders/search/',{seller : sellerId, offset:i, sort: 'date_desc' },
+            function(err, result){
+                if(err)
+                res.json(err);
+                else{
+                    req.total = result.paging.total/result.paging.limit;
+                    result.results.map(order=>saveOrderMapped(req, order));
+                    console.log(i);
+                    return ;
+                }
+            }
+        );       
+    }
+};
+
+//list orders
+exports.listOrders = function(req, res){
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    db.collection('ordersMercadoLivre').find({ owner: ownerId }).skip(0).limit(1000).toArray(function(err, orders){
+        if(err)
+           res.json(err);
+        else    
+           res.json(orders);
+    });   
+};
+
+//get orders from mercado livre
+exports.getOrders = function(req, res){
+    let db = req.db;
+    let mercadolivreCredentials = req.mercadolivreCredentials;
+    const _emailCurrent = req.decoded.email;
+    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent},  function(err, plataform) {
+        if (err) {
+            res.status(400).send(err);
+        }else {
+            req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+            req.seller = plataform.settings.seller;
+            getOrdersML(req,res);
+            res.json('processando...');            
+        }
+    });
+};
+
+/* exports.getOrders =  function(req, res){
+    let db = req.db;
+    let mercadolivreCredentials = req.mercadolivreCredentials;
+    const _emailCurrent = req.decoded.email;
+    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent}, function(err, plataform) {
+        if (err) {
+            res.status(400).send(err);
+        }else {
+            let orders = [];
+            let total = 0;
+            let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+            meliObject.get('orders/search/',{seller : 47979603, offset:1, sort: 'date_desc' },
+              function(err, result){
+                if(err)
+                   res.json(err);
+                else{
+                    total = result.paging.total/result.paging.limit;
+                    result.results.map(order=>orders.push(order));
+                    console.log(total);
+                    for(let i=2;i<100;i=i+1){
+                        meliObject.get('orders/search/',{seller : 47979603, offset:i, sort: 'date_desc' },
+                        function(err, result){
+                            if(err)
+                                res.json(err);
+                            else{
+                                result.results.map(order=>orders.push(order));
+                                console.log(i);
+                                if(i==total)
+                                    return res.json(orders);
+                                
+                            }
+                        }
+                        );
+                    }
+                    
+                }
+              }
+            );            
+           
+        }
+      });
+}; */
+
+
+/* 
+            let total = 0;
+
+            let orders = [];
+
+
+  meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+             meliObject.get('orders/search/',{seller : 47979603, offset:1, sort: 'date_desc' },
+              function(err, result){
+                if(err)
+                   res.json(err);
+                else{
+                    total = result.paging.total/result.paging.limit;
+                    result.results.map(order=>orders.push(order));
+                                       
+                }
+              }
+            );  
+      for(let i=2;i<100;i=i+1){
+        meliObject.get('orders/search/',{seller : 47979603, offset:i, sort: 'date_desc' },
+            function(err, result){
+            if(err)
+                res.json(err);
+            else{
+                result.results.map(order=>orders.push(order));
+                console.log(i, total);
+            }
+          }
+        );
+      } */

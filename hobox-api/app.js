@@ -23,6 +23,7 @@ var users = require('./routes/users');
 var auth = require('./routes/auth');
 var products = require('./routes/products');
 var plataforms = require('./routes/plataforms');
+var mercadolivre = require('./routes/mercadolivre');
 
 // Database
 var mongo = require('mongoskin');
@@ -90,6 +91,7 @@ app.use('/', index);
 app.use('/users/', users);
 app.use('/product/', products);
 app.use('/plataforms/', plataforms);
+app.use('/mercadolivre/', mercadolivre);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
