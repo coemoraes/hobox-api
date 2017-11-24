@@ -1,5 +1,4 @@
 const meli = require('mercadolibre');
-const request = require('sync-request');
 var fs = require('fs');
 
 let saveOrderMapped = function(req, order){
