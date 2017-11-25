@@ -12,7 +12,8 @@ let saveOrderMapped = function(req, order){
         shippingMethod: order.shipping.shipping_mode,
         shipppingAddress: order.shipping.receiver_address,
         buyer: order.buyer,
-        orderItems: order.order_items                    
+        orderItems: order.order_items,
+        totalAmount: total_amount              
     }); 
 };
 
