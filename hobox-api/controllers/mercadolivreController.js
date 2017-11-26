@@ -13,7 +13,7 @@ let saveOrderMapped = function(req, order){
         shipppingAddress: order.shipping.receiver_address,
         buyer: order.buyer,
         orderItems: order.order_items,
-        totalAmount: total_amount              
+        totalAmount: order.total_amount           
     }); 
 };
 
@@ -58,7 +58,7 @@ let getOrdersMLPaged = function(req, res){
 exports.listOrders = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    db.collection('ordersMercadoLivre').find({ owner: ownerId }).skip(0).limit(1000).toArray(function(err, orders){
+    db.collection('ordersMercadoLivre').find({ owner: ownerId }).skip(0).limit(500).toArray(function(err, orders){
         if(err)
            res.json(err);
         else    
