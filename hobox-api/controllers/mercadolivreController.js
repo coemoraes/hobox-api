@@ -10,7 +10,7 @@ let saveOrderMapped = function(req, order){
         status: order.status,
         dateCreated: order.date_created,
         shippingMethod: order.shipping.shipping_mode,
-        shipppingAddress: order.shipping.receiver_address,
+        shippingAddress: order.shipping.receiver_address,
         buyer: order.buyer,
         orderItems: order.order_items,
         totalAmount: order.total_amount           
@@ -63,6 +63,20 @@ exports.listOrders = function(req, res){
            res.json(err);
         else    
            res.json(orders);
+    });   
+};
+
+//get a specific order
+exports.getOrder = function(req, res){
+    var ObjectID = require('mongodb').ObjectID;
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    db.collection('ordersMercadoLivre').findOne({_id: new ObjectID(req.params.id)},function(err, order){
+        if(err)
+           res.json(err);
+        else{    
+           res.json(order);
+        }
     });   
 };
 
