@@ -58,12 +58,18 @@ let getOrdersMLPaged = function(req, res){
 exports.listOrders = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    db.collection('ordersMercadoLivre').find({ owner: ownerId }).skip(0).limit(500).toArray(function(err, orders){
-        if(err)
-           res.json(err);
-        else    
-           res.json(orders);
-    });   
+    const page = parseInt(req.params.page);
+    console.log(page);
+    db.collection('ordersMercadoLivre').find({ owner: ownerId }).count(function(err, count){
+        db.collection('ordersMercadoLivre').find({ owner: ownerId }).skip(page).limit(100).toArray(function(err, orders){
+            if(err)
+               res.json(err);
+            else{
+               let tpages = Math.ceil(count/100);
+               res.json({orders: orders, total: count, pages: tpages});
+            }
+        });
+    });
 };
 
 //get a specific order
