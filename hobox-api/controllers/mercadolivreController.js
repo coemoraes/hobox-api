@@ -1,71 +1,78 @@
 const meli = require('mercadolibre');
 var fs = require('fs');
 
-let saveOrderMapped = function(req, order){
-    let db = req.db;
-    const ownerId = req.decoded._id;
-    db.collection('ordersMercadoLivre').save({
-        owner: ownerId,
-        id: order.id,
-        status: order.status,
-        dateCreated: order.date_created,
-        shippingMethod: order.shipping.shipping_mode,
-        shippingAddress: order.shipping.receiver_address,
-        buyer: order.buyer,
-        orderItems: order.order_items,
-        totalAmount: order.total_amount           
-    }); 
-};
 
-var getOrdersML = function(req, res){
+var getOrdersML = function(req, res, _offset=0){
     let db = req.db;
-    const sellerId = req.seller;    
-    req.meliObject.get('orders/search/',{seller : sellerId, offset:1, sort: 'date_desc' },
+    const sellerId = req.seller;
+    const ownerId = req.decoded._id;    
+    req.meliObject.get('orders/search/',{seller : sellerId, offset:_offset, limit:50, sort :'date_desc' },
         function(err, result){
-        if(err)
-            res.json(err);
-        else{
-            db.collection('ordersMercadoLivre').drop();
-            req.total = result.paging.total/result.paging.limit;  
-            result.results.map(order=>saveOrderMapped(req,order));
-            getOrdersMLPaged(req, res);
-        }
+            if(err)
+                res.json(err);
+            else{
+                if(req.total<result.paging.total || !req.total)   
+                    req.total = result.paging.total;
+                let orders = [];
+                result.results.map(order=>{ 
+                    orders.push({
+                        owner: ownerId,
+                        id: order.id,
+                        status: order.status,
+                        dateCreated: order.date_created,
+                        shippingMethod: order.shipping.shipping_mode,
+                        shippingAddress: order.shipping.receiver_address,
+                        buyer: order.buyer,
+                        orderItems: order.order_items,
+                        totalAmount: order.total_amount
+                    })
+                });
+            saveOrderMapped(req,orders);
+            console.log(_offset,'oo',req.total);
+            if(_offset<req.total){
+                _offset=_offset+50;
+               return getOrdersML(req,res,_offset);
+            }
+            else 
+                return;
+            }
         }
     );
+  
+
 };
 
-let getOrdersMLPaged = function(req, res){
-    let db = req.db; 
-    let total = req.total;
-    const sellerId = req.seller;  
-    for(let i=2; i<=total; i=i+1){
-        req.meliObject.get('orders/search/',{seller : sellerId, offset:i, sort: 'date_desc' },
+let saveOrderMapped = function(req, orders){
+    let db = req.db;
+    const ownerId = req.decoded._id;    
+    return orders.forEach(order=>{
+        db.collection('ordersMercadoLivre').save(order ,
             function(err, result){
                 if(err)
-                res.json(err);
-                else{
-                    req.total = result.paging.total/result.paging.limit;
-                    result.results.map(order=>saveOrderMapped(req, order));
-                    console.log(i);
-                    return ;
-                }
+                    console.log(err);
+                else
+                    return;
             }
-        );       
-    }
+        );
+    });
 };
 
 //list orders
 exports.listOrders = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    const page = parseInt(req.params.page);
-    console.log(page);
+    const page = parseInt(req.params.page) * 50 - 50;
+    const limit =  100;
+    db.collection('ordersMercadoLivre').find({ owner: ownerId, id:1554056149}).count(function(err, count){
+        console.log(count,'a');
+    });
     db.collection('ordersMercadoLivre').find({ owner: ownerId }).count(function(err, count){
-        db.collection('ordersMercadoLivre').find({ owner: ownerId }).skip(page).limit(100).toArray(function(err, orders){
+        db.collection('ordersMercadoLivre').find({ owner: ownerId }).sort({id:-1}).limit(limit).skip(page).toArray(function(err, orders){
             if(err)
                res.json(err);
             else{
-               let tpages = Math.ceil(count/100);
+                console.log(count,'count');
+               let tpages = Math.ceil(count/limit);
                res.json({orders: orders, total: count, pages: tpages});
             }
         });
@@ -91,6 +98,7 @@ exports.getOrders = function(req, res){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
     const _emailCurrent = req.decoded.email;
+    db.collection('ordersMercadoLivre').drop();
     db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent},  function(err, plataform) {
         if (err) {
             res.status(400).send(err);
@@ -102,78 +110,3 @@ exports.getOrders = function(req, res){
         }
     });
 };
-
-/* exports.getOrders =  function(req, res){
-    let db = req.db;
-    let mercadolivreCredentials = req.mercadolivreCredentials;
-    const _emailCurrent = req.decoded.email;
-    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent}, function(err, plataform) {
-        if (err) {
-            res.status(400).send(err);
-        }else {
-            let orders = [];
-            let total = 0;
-            let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-            meliObject.get('orders/search/',{seller : 47979603, offset:1, sort: 'date_desc' },
-              function(err, result){
-                if(err)
-                   res.json(err);
-                else{
-                    total = result.paging.total/result.paging.limit;
-                    result.results.map(order=>orders.push(order));
-                    console.log(total);
-                    for(let i=2;i<100;i=i+1){
-                        meliObject.get('orders/search/',{seller : 47979603, offset:i, sort: 'date_desc' },
-                        function(err, result){
-                            if(err)
-                                res.json(err);
-                            else{
-                                result.results.map(order=>orders.push(order));
-                                console.log(i);
-                                if(i==total)
-                                    return res.json(orders);
-                                
-                            }
-                        }
-                        );
-                    }
-                    
-                }
-              }
-            );            
-           
-        }
-      });
-}; */
-
-
-/* 
-            let total = 0;
-
-            let orders = [];
-
-
-  meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-             meliObject.get('orders/search/',{seller : 47979603, offset:1, sort: 'date_desc' },
-              function(err, result){
-                if(err)
-                   res.json(err);
-                else{
-                    total = result.paging.total/result.paging.limit;
-                    result.results.map(order=>orders.push(order));
-                                       
-                }
-              }
-            );  
-      for(let i=2;i<100;i=i+1){
-        meliObject.get('orders/search/',{seller : 47979603, offset:i, sort: 'date_desc' },
-            function(err, result){
-            if(err)
-                res.json(err);
-            else{
-                result.results.map(order=>orders.push(order));
-                console.log(i, total);
-            }
-          }
-        );
-      } */
