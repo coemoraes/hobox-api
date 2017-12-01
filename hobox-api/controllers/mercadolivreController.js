@@ -59,19 +59,15 @@ let saveOrderMapped = function(req, orders){
 exports.listOrders = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    const page = parseInt(req.params.page) * 100 - 100;
-    console.log(page);
-    const limit =  100;
-    db.collection('ordersMercadoLivre').find({ owner: ownerId, id:1554056149}).count(function(err, count){
-        console.log(count,'a');
-    });
+    const limit = 100;
+    const page = parseInt(req.params.page) * limit - limit;
     db.collection('ordersMercadoLivre').find({ owner: ownerId }).count(function(err, count){
         db.collection('ordersMercadoLivre').find({ owner: ownerId }).sort({id:-1}).limit(limit).skip(page).toArray(
             function(err, orders){
                 if(err)
                 res.json(err);
                 else{
-                    console.log(count,'count');
+                    console.log(count,'countOrder');
                     let tpages = Math.ceil(count/limit);
                     res.json({orders: orders, total: count, pages: tpages});
                 }
