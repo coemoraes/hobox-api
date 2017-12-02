@@ -6,7 +6,7 @@ var fs = require('fs');
 
 exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
   return new cron.CronJob({
-      cronTime: '0 2 * * *',
+      cronTime: '0 */2 * * *',
       start: true,
       onTick: function() {
         db.collection('plataform').find({plataform: 'mercadolivre'}).toArray(function(err, plataforms) {
