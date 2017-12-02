@@ -44,7 +44,7 @@ let saveOrderMapped = function(req, orders){
     let db = req.db;
     const ownerId = req.decoded._id;    
     return orders.forEach(order=>{
-        db.collection('ordersMercadoLivre').save(order ,
+        db.collection('ordersMercadoLivre').update({ id: order.id, owner: ownerId}, order, { upsert:true },
             function(err, result){
                 if(err)
                     console.log(err);
@@ -62,7 +62,7 @@ exports.listOrders = function(req, res){
     const limit = 100;
     const page = parseInt(req.params.page) * limit - limit;
     db.collection('ordersMercadoLivre').find({ owner: ownerId }).count(function(err, count){
-        db.collection('ordersMercadoLivre').find({ owner: ownerId }).sort({id:-1}).limit(limit).skip(page).toArray(
+        db.collection('ordersMercadoLivre').find({ owner: ownerId  }).sort({id:-1}).limit(limit).skip(page).toArray(
             function(err, orders){
                 if(err)
                 res.json(err);
@@ -95,7 +95,7 @@ exports.getOrders = function(req, res){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
     const _emailCurrent = req.decoded.email;
-    db.collection('ordersMercadoLivre').drop();
+    //db.collection('ordersMercadoLivre').drop();
     db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent},  function(err, plataform) {
         if (err) {
             res.status(400).send(err);
