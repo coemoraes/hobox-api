@@ -54,6 +54,15 @@ module.exports = function(config) {
                 if (err) { throw err; }
                 magento.manual.integrator_order.info(orderIncrementId, cb);
             });
+          },
+          create: function(store, order, cb){
+            if (magento.manual.integrator_order)
+              magento.manual.integrator_order.create(store, order, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { throw err; }
+                  magento.manual.integrator_order.create(store, order, cb);
+              });
           }
         }
       },
