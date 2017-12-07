@@ -32,7 +32,7 @@ var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
 var app = express();
 
 // view engine setup
-app.set('views', path.join(__dirname, 'views'));
+//app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 app.set('superNode-auth','GROWINGup');
 
@@ -48,7 +48,7 @@ app.use(logger('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+//app.use(express.static(path.join(__dirname, 'public')));
 
 // DB torna-se acessível
 app.use(function(req,res,next){
@@ -67,24 +67,24 @@ app.use('/login/', auth);
 
 //check token
 //if(process.env && process.env && process.env.NODE_ENV=='production'){
-    app.use(function(req, res, next) {
-        var token = req.body.token || req.query.token || req.headers['x-access-token'];
-            if(token) {
-                return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
-                    if (err) {
-                    return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
-                    } else {
-                    //se tudo correr bem, salver a requisição para o uso em outras rotas
-                    req.decoded = decoded;
-                    console.log('aqui - ',req.decoded);               
-                    return next();                   
-                    }
-                });           
-            }else {               
-                // se não tiver o token, retornar a mensagem            
-                return res.json({ success: false, message: 'Não há token!' });                 
-            }       
-    });
+app.use(function(req, res, next) {
+    var token = req.body.token || req.query.token || req.headers['x-access-token'];
+        if(token) {
+            return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
+                if (err) {
+                return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
+                } else {
+                //se tudo correr bem, salver a requisição para o uso em outras rotas
+                req.decoded = decoded;
+                console.log('aqui - ',req.decoded);               
+                return next();
+                }
+            });           
+        }else {
+            // se não tiver o token, retornar a mensagem            
+            return res.json({ success: false, message: 'Não há token!' });                 
+        } 
+});
 //}
 
 app.use('/', index);
