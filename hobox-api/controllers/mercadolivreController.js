@@ -1,5 +1,6 @@
 const meli = require('mercadolibre');
-var fs = require('fs');
+const fs = require('fs');
+const helper = require('../helpers/index');
 
 
 var getOrdersML = function(req, res, _offset=0){
@@ -26,7 +27,8 @@ var getOrdersML = function(req, res, _offset=0){
                                         id: order.id,
                                         status: order.status,
                                         dateCreated: order.date_created,
-                                        shippingMethod: order.shipping.shipping_mode,
+                                        shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
+                                        shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
                                         shippingAddress: ship.receiver_address,
                                         tracking_number: ship.tracking_number,
                                         buyer: order.buyer,
@@ -85,6 +87,20 @@ let saveOrder = function(req, order){
     let db = req.db;
     const ownerId = req.decoded._id;    
     return db.collection('ordersMercadoLivre').update({ id: order.id, owner: ownerId}, order, { upsert:true },
+            function(err, result){
+                if(err)
+                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
+                else
+                    return;
+            }
+        );
+};
+
+let setSyncOrder = function(currentSync, orderId){
+    console.log(currentSync);
+    let db = req.db;
+    const ownerId = req.decoded._id;    
+    return db.collection('ordersMercadoLivre').update({ id: orderId, owner: ownerId}, {sync: currentSync}, { upsert:false },
             function(err, result){
                 if(err)
                     fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
@@ -175,28 +191,45 @@ exports.getShippingML = function(req, res){
     });
 };
 
-/* exports.sendOrderToMagento= function(req, res){
+ exports.sendOrderToMagento= function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email;
     const ownerId = req.decoded._id;
-    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent},  function(err, plataform) {
-        if (err) {
-            res.status(400).send(err);
-        }else {
-            let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-            let sellerId = plataform.settings.seller;
-            let teste = 26921773351;
-            meliObject.get(`/shipments/${teste}`,{},
-                function(err, result){
-                    if(err)
-                        res.json(err);
-                    else{
-                        res.json(result);
-                    }
-                        
-                }
-            );
-         }
+    db.collection('ordersMercadoLivre').find({ owner: ownerId }).sort({id:-1}).toArray(
+        function(err, orders){
+            if(err)
+                res.json(err);
+            else{
+                db.collection('plataform').findOne({owner: _emailCurrent, plataform:'magento'},  
+                    function(err,currentPlataform){
+                        if(err)
+                            console.log(err);
+                        else{
+                            let _config = helper.magento.setConfig(currentPlataform);
+                            console.log(_config);
+                            let magento = require('../lib/magento.js')(_config);
+                            let i = 0 ;
+                            orders.map(order=>{
+                                i++;
+                                if(i<=4){
+                                    let formatedOrder = helper.magento.formatOrder(order);
+                                    console.log(formatedOrder);                           
+                                    magento.xmlrpc.auto.integrator.order.create('default', JSON.stringify(formatedOrder), function(err, result){
+                                        if(err)
+                                            console.log(err);
+                                        else{
+                                            console.log(result);
+                                            return ;
+                                            //setSyncOrder(result, order.id);
+
+                                        }
+                                    });
+                                } 
+                            });
+                        }
+                });
+            }
+        }
+    );
 
 };
- */

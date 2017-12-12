@@ -1,0 +1,1 @@
+exports.magento = require('./magento');
