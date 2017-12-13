@@ -1,9 +1,12 @@
+const helper = require('../helpers/index');
+
 exports.setMagento = function(req, res){
     let db = req.db;
     var fs = require("fs");
     const _emailCurrent = req.decoded.email;
     let plataform = req.body.plataform;
     plataform.owner = _emailCurrent;
+    console.log(plataform);
 
     if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
       
@@ -60,6 +63,7 @@ exports.setMagento = function(req, res){
 
   };
 
+   //should be removed
   exports.getMagento = function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email; 
@@ -121,12 +125,15 @@ exports.setMagento = function(req, res){
     const _emailCurrent = req.decoded.email; 
     const id  = JSON.parse(req.body.plataform._id); 
     const emailMl  = req.body.plataform.settings.email;
+    let mappingOrderStatus = helper.mapping.mercadolivreStatus();
+    console.log(mappingOrderStatus);
     db.collection('plataform').findOne({_id: id},
         function(err, plataform){
         if(err)
             return res.send(err);
         else{
             plataform.owner = _emailCurrent;
+            plataform.mappedOrderStatus = mappingOrderStatus;
             if(plataform.settings.email != emailMl)
                 res.send('error');    
             db.collection('plataform').save(plataform, function(err, result){
@@ -137,6 +144,7 @@ exports.setMagento = function(req, res){
     });
   };
 
+  //should be removed
   exports.getMercadoLivre = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
@@ -146,6 +154,23 @@ exports.setMagento = function(req, res){
                 res.status(400).send(err);
             }else {
                 res.status(200).send(plataform);
+            }
+        }
+    );
+  };
+
+  exports.getOrderStatus = function(req, res){
+    let db = req.db;
+    const id  = JSON.parse(req.params.id);
+    const _emailCurrent = req.decoded.email; 
+    db.collection('plataform').findOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+                if(plataform)
+                    res.status(200).send(plataform.mappedOrderStatus);
+                else
+                    res.status(200).send(plataform);
             }
         }
     );
