@@ -3,6 +3,9 @@ const fs = require('fs');
 const helper = require('../helpers/index');
 
 
+
+
+
 var getOrdersML = function(req, res, _offset=0){
     let db = req.db;
     const sellerId = req.seller;
@@ -22,10 +25,12 @@ var getOrdersML = function(req, res, _offset=0){
                                 if(err)
                                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
                                 else{
+                                   let statusMapped = null;
+                                   statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
                                    let current = {
                                         owner: ownerId,
                                         id: order.id,
-                                        status: order.status,
+                                        status: statusMapped,
                                         dateCreated: order.date_created,
                                         shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
                                         shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
@@ -40,10 +45,12 @@ var getOrdersML = function(req, res, _offset=0){
                             }
                         );
                     }else{
+                        let statusMapped = null;
+                        statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,'');
                         let current = {
                             owner: ownerId,
                             id: order.id,
-                            status: order.status,
+                            status: statusMapped,
                             dateCreated: order.date_created,
                             shippingMethod: order.shipping.shipping_mode,
                             shippingAddress: order.shipping.receiver_address,
@@ -158,6 +165,7 @@ exports.getOrders = function(req, res){
         }else {
             req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
             req.seller = plataform.settings.seller;
+            req.mappedOrderStatus = plataform.mappedOrderStatus;
             getOrdersML(req,res);
             res.json('processando...');            
         }

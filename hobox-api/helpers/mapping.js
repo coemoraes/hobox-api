@@ -3,46 +3,55 @@ exports.mercadolivreStatus = function(){
     let mapping = [
         {
             hobox: 'pending_payment',
-            status: 'payment_required'
+            'status': 'payment_required'
         },
         {
             hobox: 'payment_review',
-            status: 'payment_in_process'
+            'status': 'payment_in_process'
         },
         {
             hobox: 'processing',
-            status: 'confirmed'
+            'status': 'confirmed'
         },
         {
             hobox: 'processing',
-            status: 'paid'
+            'status': 'paid'
         },
         {
             hobox: 'cancelled',
-            status: 'cancelled'
+            'status': 'cancelled'
         },
         {
            hobox: 'complete',
-           status: 'shipped'
+           'status': 'shipped'
         },
         {
             hobox: 'complete',
-            status: 'delivered'
+            'status': 'delivered'
          },
          {
             hobox: 'complete',
-            status: 'closed'
+            'status': 'closed'
          }
     ];
    
     return mapping;
 };
 
-exports.getMercadoLivreStatus = function(status){
-    let mapping = mercadolivreStatus();
-    let filtered = mapping.filter(function(elem){ 
-        if(elem.status === status)
-          return elem.hobox; 
-    });
-    return filtered;
+exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusShipping){
+    let size = mappedOrderStatus.length;
+    let currentStatus = undefined;
+    for(let i=0; i<size; i++){
+        if(mappedOrderStatus[i].status === statusShipping){
+             currentStatus = mappedOrderStatus[i].hobox;
+             return currentStatus;
+        }
+        else{ 
+            if(mappedOrderStatus[i].status === statusOrder)
+                currentStatus = mappedOrderStatus[i].hobox;
+            if(i==size-1)
+                return currentStatus;
+        }
+    }
+
 };
