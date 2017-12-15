@@ -3,9 +3,6 @@ const fs = require('fs');
 const helper = require('../helpers/index');
 
 
-
-
-
 var getOrdersML = function(req, res, _offset=0){
     let db = req.db;
     const sellerId = req.seller;
@@ -27,6 +24,10 @@ var getOrdersML = function(req, res, _offset=0){
                                 else{
                                    let statusMapped = null;
                                    statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
+                                   statusMapped = helper.mapping.hoboxStatus.filter(function(val){
+                                       if(val.value == statusMapped)
+                                            return val;
+                                   })[0];
                                    let current = {
                                         owner: ownerId,
                                         id: order.id,
@@ -47,6 +48,10 @@ var getOrdersML = function(req, res, _offset=0){
                     }else{
                         let statusMapped = null;
                         statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,'');
+                        statusMapped = helper.mapping.hoboxStatus.filter(function(val){
+                            if(val.value == statusMapped)
+                                 return val;
+                        })[0];
                         let current = {
                             owner: ownerId,
                             id: order.id,
