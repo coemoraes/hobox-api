@@ -3,6 +3,7 @@ var router = express.Router();
 var settingHandlers = require('../controllers/settingController');
 
 router.get('/orderStatus/:id',settingHandlers.getOrderStatus);
+router.put('/orderStatus/:id',settingHandlers.updateOrderStatus);
 router.post('/magento',settingHandlers.setMagento);
 router.get('/magento/:id',settingHandlers.getMagento);
 router.delete('/:id',settingHandlers.delPlataform);

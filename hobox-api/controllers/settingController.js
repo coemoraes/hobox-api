@@ -135,7 +135,7 @@ exports.setMagento = function(req, res){
             plataform.owner = _emailCurrent;
             plataform.mappedOrderStatus = mappingOrderStatus;
             if(plataform.settings.email != emailMl)
-                res.send('error');    
+                res.send('error');
             db.collection('plataform').save(plataform, function(err, result){
                 if(result)
                     res.send('updated');
@@ -168,10 +168,29 @@ exports.setMagento = function(req, res){
                 res.status(400).send(err);
             }else {
                 if(plataform)
-                    res.status(200).send(plataform.mappedOrderStatus);
+                    res.status(200).send({mappedStatus:plataform.mappedOrderStatus, hoboxStatus: helper.mapping.hoboxStatus});
                 else
                     res.status(200).send(plataform);
             }
+        }
+    );
+  };
+
+  exports.updateOrderStatus = function(req, res){
+    let db = req.db;
+    const id  = JSON.parse(req.params.id);
+    const _emailCurrent = req.decoded.email;
+    const orderStatusUpdated = req.body.mappedStatus;
+    db.collection('plataform').update(
+        { _id: id, owner: _emailCurrent }, 
+        {
+            $set:{mappedOrderStatus: orderStatusUpdated}
+        },
+        function(err, result) {
+            if (err) {
+                res.status(400).send(err);
+            }else
+               res.status(200).send('updated');
         }
     );
   };
