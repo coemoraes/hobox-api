@@ -246,3 +246,78 @@ exports.getShippingML = function(req, res){
     );
 
 };
+
+exports.getOrdersProductsReports = function(req, res){
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    console.log(new Date(new Date().setDate(new Date().getDate()-30)).toISOString(), ownerId);
+    let date = new Date(new Date().setDate(new Date().getDate()-30)).toISOString();    
+    db.collection('ordersMercadoLivre').aggregate(
+            {
+                "$match": 
+                { 
+                    owner: ownerId,            
+                    dateCreated:{
+                        $gte: date
+                    },
+                    "status.value":{ $in: ["complete",  "processing"] }
+
+                }
+            },
+            {
+                "$group": 
+                {
+                      _id:"$orderItems.item.seller_custom_field",
+                      orderNumber: {$sum: 1},
+                      total: { $sum: "$totalAmount" },
+                },
+            }
+        ,  
+        function(err, orders){
+            if(err)
+                res.json(err);
+            else{
+                res.json(orders);
+            }
+        }
+    );        
+
+};
+
+exports.getOrdersSummaryReports = function(req, res){
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    console.log(new Date(new Date().setDate(new Date().getDate()-30)).toISOString(), ownerId);
+    let date = new Date(new Date().setDate(new Date().getDate()-30)).toISOString();    
+    db.collection('ordersMercadoLivre').aggregate(
+            {
+                "$match": 
+                { 
+                    owner: ownerId,            
+                    dateCreated:{
+                        $gte: date
+                    },
+                    "status.value":{ $in: ["complete",  "processing"] }
+
+                }
+            },
+            {
+                "$group": 
+                {
+                      _id:"_id",
+                      orderNumber: {$sum: 1},
+                      total: { $sum: "$totalAmount" },
+                },
+            }
+        ,  
+        function(err, orders){
+            if(err)
+            res.json(err);
+            else{
+               
+                res.json(orders[0]);
+            }
+        }
+    );        
+
+};

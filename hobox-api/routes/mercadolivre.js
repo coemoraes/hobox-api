@@ -1,11 +1,14 @@
 var express = require('express');
 var router = express.Router();
-var mercadolivreHandlers = require('../controllers/mercadolivreController');
+var orderHandlers = require('../controllers/mercadolivreController');
 
-router.get('/sync/orders',mercadolivreHandlers.getOrders);
-router.get('/list/orders/:page',mercadolivreHandlers.listOrders);
-router.get('/order/shipping',mercadolivreHandlers.getShippingML);
-router.get('/order/sync',mercadolivreHandlers.sendOrderToMagento);
-router.get('/order/:id',mercadolivreHandlers.getOrder);
+router.get('/sync/orders',orderHandlers.getOrders);
+router.get('/list/orders/:page',orderHandlers.listOrders);
+router.get('/order/shipping',orderHandlers.getShippingML);
+router.get('/order/sync',orderHandlers.sendOrderToMagento);
+router.get('/orders/summary', orderHandlers.getOrdersSummaryReports);
+router.get('/orders/reportproducts', orderHandlers.getOrdersProductsReports);
+router.get('/order/:id',orderHandlers.getOrder);
+
 
 module.exports = router;
