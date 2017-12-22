@@ -32,7 +32,7 @@ var getOrdersML = function(req, res, _offset=0){
                                         owner: ownerId,
                                         id: order.id,
                                         status: statusMapped,
-                                        dateCreated: order.date_created,
+                                        dateCreated: new Date(order.date_created),
                                         shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
                                         shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
                                         shippingAddress: ship.receiver_address,
@@ -56,7 +56,7 @@ var getOrdersML = function(req, res, _offset=0){
                             owner: ownerId,
                             id: order.id,
                             status: statusMapped,
-                            dateCreated: order.date_created,
+                            dateCreated: new Date(order.date_created),
                             shippingMethod: order.shipping.shipping_mode,
                             shippingAddress: order.shipping.receiver_address,
                             buyer: order.buyer,
@@ -253,8 +253,8 @@ exports.getOrdersProductsReports = function(req, res){
     const orderBy = req.params.orderBy;
     sort[orderBy] = -1;
     let ownerId = req.decoded._id;
-    console.log(new Date(new Date().setDate(new Date().getDate()-30)).toISOString(), ownerId);
-    let date = new Date(new Date().setDate(new Date().getDate()-30)).toISOString();    
+    console.log(new Date(new Date().setDate(new Date().getDate()-30)), ownerId);
+    let date = new Date(new Date().setDate(new Date().getDate()-30));    
     db.collection('ordersMercadoLivre').aggregate(
         [
             {
@@ -288,7 +288,7 @@ exports.getOrdersProductsReports = function(req, res){
             else{
                 let currentOrders = orders.map(order=>{
                     return {
-                                _id: order._id,
+                                _id: order._id[0],
                                 qty: order.qty,
                                 itemName: order.itemsSold[0][0],
                                 total: order.total
@@ -304,8 +304,8 @@ exports.getOrdersProductsReports = function(req, res){
 exports.getOrdersSummaryReports = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    console.log(new Date(new Date().setDate(new Date().getDate()-30)).toISOString(), ownerId);
-    let date = new Date(new Date().setDate(new Date().getDate()-30)).toISOString();    
+    console.log(new Date(new Date().setDate(new Date().getDate()-30)), ownerId);
+    let date = new Date(new Date().setDate(new Date().getDate()-30));    
     db.collection('ordersMercadoLivre').aggregate(
             {
                 "$match": 
@@ -333,6 +333,45 @@ exports.getOrdersSummaryReports = function(req, res){
             else{
                
                 res.json(orders[0]);
+            }
+        }
+    );        
+
+};
+
+exports.getOrdersReportsByDate = function(req, res){
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    let date = new Date(new Date().setDate(new Date().getDate()-30));    
+    db.collection('ordersMercadoLivre').aggregate(
+            {
+                "$match": 
+                { 
+                    owner: ownerId,            
+                    dateCreated:{
+                        $gte: date
+                    },
+                    "status.value":{ $in: ["complete",  "processing"] }
+
+                }
+            },
+            {
+                "$group": 
+                {
+                      _id: { $dateToString: { format: "%Y-%m-%d", date: "$dateCreated" } },
+                      qty: {$sum: 1},
+                      total: { $sum: "$totalAmount" },
+                },
+            },
+            {
+                $sort: {_id: 1}
+            }
+        ,  
+        function(err, orders){
+            if(err)
+                res.json(err);
+            else{
+                res.json(orders);
             }
         }
     );        
