@@ -249,10 +249,14 @@ exports.getShippingML = function(req, res){
 
 exports.getOrdersProductsReports = function(req, res){
     let db = req.db;
+    let sort={};
+    const orderBy = req.params.orderBy;
+    sort[orderBy] = -1;
     let ownerId = req.decoded._id;
     console.log(new Date(new Date().setDate(new Date().getDate()-30)).toISOString(), ownerId);
     let date = new Date(new Date().setDate(new Date().getDate()-30)).toISOString();    
     db.collection('ordersMercadoLivre').aggregate(
+        [
             {
                 "$match": 
                 { 
@@ -268,16 +272,29 @@ exports.getOrdersProductsReports = function(req, res){
                 "$group": 
                 {
                       _id:"$orderItems.item.seller_custom_field",
-                      orderNumber: {$sum: 1},
-                      total: { $sum: "$totalAmount" },
+                      qty: {$sum: 1},
+                      itemsSold: { $addToSet: "$orderItems.item.title"},
+                      total: { $sum: "$totalAmount" }
                 },
+            },
+            {
+                $sort:sort
             }
+        ]
         ,  
         function(err, orders){
             if(err)
                 res.json(err);
             else{
-                res.json(orders);
+                let currentOrders = orders.map(order=>{
+                    return {
+                                _id: order._id,
+                                qty: order.qty,
+                                itemName: order.itemsSold[0][0],
+                                total: order.total
+                            };
+                })
+                res.json(currentOrders);
             }
         }
     );        
