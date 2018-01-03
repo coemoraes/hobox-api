@@ -118,7 +118,7 @@ app.use(function(req, res, next) {
 
 app.use('/', index);
 app.use('/users/', users);
-app.use('/product/', products);
+app.use('/products/', products);
 app.use('/plataforms/', plataforms);
 app.use('/orders/', orders);
 app.use('/mapping/', mapping);

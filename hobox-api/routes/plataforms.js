@@ -77,8 +77,8 @@ router.put('/:id/orderStatus',settingHandlers.updateOrderStatus);
 router.get('/mercadolivre/auth',settingHandlers.authMercadoLivre);
 
 //should be removed
-router.get('/mercadolivre/:id',settingHandlers.getMercadoLivre);
-router.get('/magento/:id',settingHandlers.getMagento);
+/* router.get('/mercadolivre/:id',settingHandlers.getMercadoLivre);
+router.get('/magento/:id',settingHandlers.getMagento); */
 
 
 module.exports = router;
