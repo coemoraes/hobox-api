@@ -7,6 +7,7 @@ var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
 const mercadolivreConfig = require('./config/mercadolivre.json');
+var swaggerJSDoc = require('swagger-jsdoc');
 
 
 if(process.env && process.env && process.env.NODE_ENV=='production')
@@ -23,7 +24,7 @@ var users = require('./routes/users');
 var auth = require('./routes/auth');
 var products = require('./routes/products');
 var plataforms = require('./routes/plataforms');
-var mercadolivre = require('./routes/mercadolivre');
+var orders = require('./routes/orders');
 let mapping = require('./routes/mapping');
 
 // Database
@@ -32,6 +33,27 @@ var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
 
 var app = express();
 
+// swagger definition
+var swaggerDefinition = {
+    info: {
+      title: 'Hobox API',
+      version: '1.0.0',
+      description: 'Api para integração de marketplaces',
+    },
+    host: 'localhost:3000',
+    basePath: '/',
+  };
+  
+  // options for the swagger docs
+  var options = {
+    // import swaggerDefinitions
+    swaggerDefinition: swaggerDefinition,
+    // path to the API docs
+    apis: ['./routes/*.js'],
+  };
+  
+  // initialize swagger-jsdoc
+  var swaggerSpec = swaggerJSDoc(options);
 // view engine setup
 //app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
@@ -49,7 +71,7 @@ app.use(logger('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
-//app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // DB torna-se acessível
 app.use(function(req,res,next){
@@ -65,6 +87,12 @@ app.use(function(req,res,next){
 cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
 //define routes
 app.use('/login/', auth);
+
+app.get('/swagger.json', function(req, res) {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(swaggerSpec);
+});
+
 
 //check token
 //if(process.env && process.env && process.env.NODE_ENV=='production'){
@@ -92,7 +120,7 @@ app.use('/', index);
 app.use('/users/', users);
 app.use('/product/', products);
 app.use('/plataforms/', plataforms);
-app.use('/mercadolivre/', mercadolivre);
+app.use('/orders/', orders);
 app.use('/mapping/', mapping);
 
 // catch 404 and forward to error handler

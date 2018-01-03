@@ -1,4 +1,5 @@
 const helper = require('../helpers/index');
+const mappingController = require('../controllers/mappingController');
 
 exports.setMagento = function(req, res){
     let db = req.db;
@@ -126,7 +127,7 @@ exports.setMagento = function(req, res){
     const id  = JSON.parse(req.body.plataform._id); 
     const emailMl  = req.body.plataform.settings.email;
     let mappingOrderStatus = helper.mapping.mercadolivreStatus();
-    console.log(mappingOrderStatus);
+    //console.log(mappingOrderStatus);
     db.collection('plataform').findOne({_id: id},
         function(err, plataform){
         if(err)
@@ -137,8 +138,10 @@ exports.setMagento = function(req, res){
             if(plataform.settings.email != emailMl)
                 res.send('error');
             db.collection('plataform').save(plataform, function(err, result){
-                if(result)
+                if(result){
+                    mappingController.getCategories(req, plataform);
                     res.send('updated');
+                }
             })
         }
     });
@@ -159,6 +162,20 @@ exports.setMagento = function(req, res){
     );
   };
 
+    exports.getPLataformById = function(req, res){
+            let db = req.db;
+            const id  = JSON.parse(req.params.id);
+            const _emailCurrent = req.decoded.email; 
+            db.collection('plataform').findOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+                    if (err) {
+                        res.status(400).send(err);
+                    }else {
+                        res.status(200).send(plataform);
+                    }
+                }
+            );
+    };
+    
   exports.getOrderStatus = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);

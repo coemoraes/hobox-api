@@ -1,6 +1,7 @@
 const meli = require('mercadolibre');
 const fs = require('fs');
 const helper = require('../helpers/index');
+let Order = require('../model/Order');
 
 
 var getOrdersML = function(req, res, _offset=0){
@@ -80,6 +81,8 @@ var getOrdersML = function(req, res, _offset=0){
 };
 
 let saveOrderMapped = function(req, orders){
+    Order.code='teste';
+    console.log(Order);
     let db = req.db;
     const ownerId = req.decoded._id;    
     return orders.forEach(order=>{

@@ -128,7 +128,7 @@ exports.categories = function(req, res){
 
 exports.getCategories =  function(req, res){
   let db = req.db;
-  console.log(  'entrou aqui');
+  console.log('entrou aqui');
   var result = [];
   categoria = [];
   db.collection('category').find().toArray(function(err, items) { 

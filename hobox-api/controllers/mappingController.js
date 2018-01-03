@@ -1,5 +1,6 @@
 const helper = require('../helpers/index');
 const fs = require('fs');
+const meli = require('mercadolibre');
 
 exports.getOrderStatusMagento = function(req, res){
     let db =  req.db;
@@ -31,4 +32,48 @@ exports.getOrderStatusMagento = function(req, res){
             }
         }
     );
+};
+
+exports.getCategories =  function(req, plataform){
+    let db = req.db;
+    let mercadolivreCredentials = req.mercadolivreCredentials;
+    const _emailCurrent = req.decoded.email;  
+    let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+
+    meliObject.get('/sites/MLB/categories',
+        function(err,result){
+            if(err)
+                console.log(err);
+            else{
+                let categories = result;
+                categories.map(cat=> getChildremCategories(cat.id, meliObject));
+                console.log(categories);
+            }
+            
+        }
+  );
+
+};
+
+let getChildremCategories = function(category, meliObject){
+
+    meliObject.get('/categories/'+category,
+        function(err,result){
+            if(err)
+                console.log(err);
+            else{
+                console.log(result,'asd');
+                let categories = result.children_categories;
+                if(result.children_categories.length > 0 )
+                    return categories;
+                    categories.map(cat=> 
+                        {
+                            getChildremCategories(cat.id)
+                        }
+                    )
+            }
+            
+        }
+    );
+
 };

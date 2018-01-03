@@ -2,8 +2,6 @@ var cron = require('cron');
 const meli = require('mercadolibre');
 var fs = require('fs');
 
-
-
 exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
   return new cron.CronJob({
       cronTime: '0 */2 * * *',
