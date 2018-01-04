@@ -2,7 +2,127 @@ var express = require('express');
 var router = express.Router();
 var orderHandlers = require('../controllers/ordersController');
 
-router.get('/sync',orderHandlers.getOrders); // chamnge it for put sync
+/**
+ *@swagger
+ * definitions:
+ * 
+ *  Item:
+ *   type: object
+ *   properties:
+ *      id: 
+ *          type: string
+ *      sku: 
+ *          type: string
+ *      qty:
+ *          type: integer
+ *      name: 
+ *          type: string
+ *      variation:
+ *          type: string
+ *      price:
+ *          type: number
+ *  Address:
+ *      type: object
+ *      properties:
+ *          street: 
+ *            type: string
+ *          number: 
+ *            type: string
+ *          complement: 
+ *            type: string
+ *          neighborhood: 
+ *            type: string
+ *          city: 
+ *            type: string
+ *          region: 
+ *            type: string
+ *          country: 
+ *            type: string
+ *          postcode: 
+ *            type: string
+ * 
+ *     
+ *      
+ *      
+ *  
+*  Order:
+*     type: object
+*     properties:
+*       plataform:
+*         type: string
+*       items:
+*         type: array
+*         items:
+*           $ref: '#/definitions/Item'
+*       customer:
+*          type: object
+*          properties:
+*           name:
+*               type: string
+*           email:
+*               type: string
+*           dob:
+*               type: string
+*           gender:
+*               type: string
+*           vatNumber:
+*               type: string
+*           phones:
+*               type: array
+*               items: 
+*                   type: string
+*       shippingAddress:
+*          $ref: '#/definitions/Address'
+*       billingAddress:
+*          $ref: '#/definitions/Address'
+*       shippingMethod:               
+*          type: string
+*       shippingCost:    
+*          type: number
+*            
+*           
+*
+*
+*
+*
+*
+*
+*    
+*  Token:
+*     type: object
+*     properties:
+*      token:
+*        type: string
+*  Error:
+*     type: object
+*     properties:
+*      message:
+*        type: string
+*      error:
+*        type: string
+* 
+ */
+
+
+router.get('/sync',orderHandlers.getOrders);
+
+
+/**
+ *@swagger
+ * /orders:
+ *   get:
+ *     tags:
+ *       - Orders
+ *     description: Returns all orders
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: An array of orders
+ *         schema:
+ *              $ref: '#/definitions/Order'
+ *
+ */
 
 //get orders  - replace params page for query param
 router.get('/',orderHandlers.listOrders);
