@@ -2,23 +2,22 @@ var express = require('express');
 var router = express.Router();
 var settingHandlers = require('../controllers/settingController');
 
- /**
- *@swagger
- *definitions:
+/**
+ * @swagger
+ *  definitions:
  *   Plataform:
- *     type: "object"
  *     properties:
  *       name:
- *         type: "string"
- *       breed:
- *         type: "string"
- *       age:
- *         type: "integer"
- *       sex:
- *         type: "string"
- *     json:
- *       name: "Plataform"
- * /plataforms/list:
+ *         type: string
+ *       plataform:
+ *         type: string
+ *       url:
+ *         type: string
+ */
+
+ /**
+ *@swagger
+ * /plataforms:
  *   get:
  *     tags:
  *       - Plataforms
@@ -28,32 +27,38 @@ var settingHandlers = require('../controllers/settingController');
  *     responses:
  *       200:
  *         description: An array of plataforms
+ *         schema:
+ *              $ref: '#/definitions/Plataform'
  *
  */
-
 router.get('/',settingHandlers.list);
 
 /**
  *@swagger
- * /plataforms/magento:
- *   post:
+ * /plataforms/{id}:
+ *   get:
  *     tags:
  *       - Plataforms
- *     description: Returns all plataforms
+ *     description: Returns a single plataform
  *     produces:
  *       - application/json
  *     parameters:
- *       - name: plataform
- *         description: Puppy object
- *         in: body
+ *       - name: id
+ *         description: plataforms id
+ *         in: path
  *         required: true
  *         schema:
  *           $ref: "#/definitions/Plataform"
  *     responses:
  *       200:
- *         description: success
+ *         description: a single plataform
+ *         schema:
+ *              $ref: '#/definitions/Plataform'
  * 
  */
+
+//get plataform
+router.get('/:id',settingHandlers.getPLataformById);
 
 //create and update magento plataform
 router.post('/magento',settingHandlers.setMagento);
@@ -61,8 +66,7 @@ router.post('/magento',settingHandlers.setMagento);
 //create and update mercado livre plataform
 router.post('/mercadolivre',settingHandlers.setMercadoLivre);
 
-//get plataform
-router.get('/:id',settingHandlers.getPLataformById);
+
 
 //delete plataform
 router.delete('/:id',settingHandlers.delPlataform);
