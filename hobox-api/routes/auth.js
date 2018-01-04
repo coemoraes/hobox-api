@@ -7,7 +7,7 @@ var authHandlers = require('../controllers/authController');
  *   /signIn:
  *      post:
  *          tags:
- *              - auth
+ *              - Authentication
  *          description:
  *              Allow users to log in, and to receive a Token
  *          parameters:
@@ -28,7 +28,7 @@ var authHandlers = require('../controllers/authController');
  *                  Whether the user is not found or error while login
  *               schema:
  *                $ref: '#/definitions/Error'
- *              '403':
+ *              '401':
  *               description: >-
  *                If user is not found (bad credentials) OR if user can not login (a
  *                 concierge of an unsctive client)
