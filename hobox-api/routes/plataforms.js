@@ -5,14 +5,18 @@ var settingHandlers = require('../controllers/settingController');
 /**
  * @swagger
  *  definitions:
+ * 
  *   Plataform:
  *     properties:
+ *       id:
+ *         type: string
  *       name:
  *         type: string
  *       plataform:
  *         type: string
  *       url:
  *         type: string
+ * 
  *   MagentoSettings:
  *      properties:
  *          url:
@@ -49,7 +53,9 @@ var settingHandlers = require('../controllers/settingController');
  *       200:
  *         description: An array of plataforms
  *         schema:
- *              $ref: '#/definitions/Plataform'
+ *              type: array
+ *              items:
+ *                  $ref: '#/definitions/Plataform'
  *
  */
 router.get('/',settingHandlers.list);
