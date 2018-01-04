@@ -48,6 +48,8 @@ var orderHandlers = require('../controllers/ordersController');
 *  Order:
 *     type: object
 *     properties:
+*       id:
+*         type: string
 *       plataform:
 *         type: string
 *       items:
@@ -120,13 +122,39 @@ router.get('/sync',orderHandlers.getOrders);
  *       200:
  *         description: An array of orders
  *         schema:
- *              $ref: '#/definitions/Order'
+ *              type: array
+ *              items:
+ *                  $ref: '#/definitions/Order'
  *
  */
 
 //get orders  - replace params page for query param
 router.get('/',orderHandlers.listOrders);
 
+
+/**
+ *@swagger
+ * /orders/{id}:
+ *   get:
+ *     tags:
+ *       - Orders
+ *     description: Return an order by id
+ *     parameters:
+ *       - name: id
+ *         description: order id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: An order
+ *         schema:
+ *           $ref: '#/definitions/Order'
+ *
+ */
 //get a specific order 
 router.get('/:id',orderHandlers.getOrder);
 
