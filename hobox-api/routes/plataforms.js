@@ -13,6 +13,27 @@ var settingHandlers = require('../controllers/settingController');
  *         type: string
  *       url:
  *         type: string
+ *   MagentoSettings:
+ *      properties:
+ *          url:
+ *              type: string
+ *          pathApi:
+ *              type: string
+ *          user:
+ *              type: string
+ *          password:
+ *              type: string
+ *          store:
+ *              type: string
+ *    
+ *      
+ *          
+ *
+ * 
+ * 
+ * 
+ * 
+ * 
  */
 
  /**
@@ -60,8 +81,56 @@ router.get('/',settingHandlers.list);
 //get plataform
 router.get('/:id',settingHandlers.getPLataformById);
 
-//create and update magento plataform
+/**
+ *@swagger
+ * /plataforms/magento:
+ *   post:
+ *     tags:
+ *       - Plataforms
+ *     description: Allow users add magento plataform
+ *     produces:
+ *       - application/json
+ *     parameters:
+ *            -
+ *             in: body
+ *             name: body
+ *             description: Magento Settings
+ *             required: true
+ *             schema:
+ *              $ref: '#/definitions/MagentoSettings'
+ *     responses:
+ *       200:
+ *         description: Successfully created
+ *         schema:
+ *              $ref: '#/definitions/Plataform'
+ */
+
+//create magento plataform
 router.post('/magento',settingHandlers.setMagento);
+
+/**
+ *@swagger
+ * /plataforms/mercadolivre:
+ *   post:
+ *     tags:
+ *       - Plataforms
+ *     description: Allow users add mercadolivre plataform
+ *     produces:
+ *       - application/json
+ *     parameters:
+ *            -
+ *             in: body
+ *             name: body
+ *             description: Mercado Livre Settings
+ *             required: true
+ *             schema:
+ *              $ref: '#/definitions/MagentoSettings'
+ *     responses:
+ *       200:
+ *         description: Successfully created
+ *         schema:
+ *              $ref: '#/definitions/Plataform'
+ */
 
 //create and update mercado livre plataform
 router.post('/mercadolivre',settingHandlers.setMercadoLivre);
