@@ -8,12 +8,15 @@ var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
 const mercadolivreConfig = require('./config/mercadolivre.json');
 var swaggerJSDoc = require('swagger-jsdoc');
+let host = 'localhost:3000';
 
 
-if(process.env && process.env && process.env.NODE_ENV=='production')
+if(process.env && process.env && process.env.NODE_ENV=='production'){
     var mercadolivreCredentials = mercadolivreConfig.production;
-else
+    host = 'https://www.hobox.com.br:8080'
+}else{
     var mercadolivreCredentials = mercadolivreConfig.development;
+}
 
 //controllers
 var cronJobs = require('./controllers/cronjobController');
@@ -40,8 +43,22 @@ var swaggerDefinition = {
       version: '1.0.0',
       description: 'Api para integração de marketplaces',
     },
-    host: 'localhost:3000',
-    basePath: '/',
+    host: host,
+    basePath: '/api-docs',
+    servers: [
+        {
+          "url": "https://development.gigantic-server.com/v1",
+          "description": "Development server"
+        },
+        {
+          "url": "localhost:3000/v1",
+          "description": "Staging server"
+        },
+        {
+          "url": "https://api.gigantic-server.com/v1",
+          "description": "Production server"
+        }
+    ]
   };
   
   // options for the swagger docs
@@ -96,8 +113,9 @@ app.get('/swagger.json', function(req, res) {
 
 //check token
 //if(process.env && process.env && process.env.NODE_ENV=='production'){
-app.use(function(req, res, next) {
+ app.use(function(req, res, next) {
     var token = req.body.token || req.query.token || req.headers['x-access-token'];
+        console.log(req.headers);
         if(token) {
             return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
                 if (err) {
@@ -113,7 +131,7 @@ app.use(function(req, res, next) {
             // se não tiver o token, retornar a mensagem            
             return res.json({ success: false, message: 'Não há token!' });                 
         } 
-});
+}); 
 //}
 
 app.use('/', index);
