@@ -78,7 +78,7 @@ exports.setMagento = function(req, res){
     );
   };
 
-  exports.delPlataform = function(req, res){
+exports.delPlataform = function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email;
     const id  = JSON.parse(req.params.id); 
@@ -94,7 +94,7 @@ exports.setMagento = function(req, res){
     );
   };
   
-  exports.list = function(req, res){
+exports.list = function(req, res){
     let db = req.db;
     //db.collection('plataform').drop();
     const _emailCurrent = req.decoded.email;
@@ -115,13 +115,13 @@ exports.setMagento = function(req, res){
     );
   };
 
-  exports.authMercadoLivre = function(req, res){
+exports.authMercadoLivre = function(req, res){
     let db = req.db;
     const mercadolivreCredentials = req.mercadolivreCredentials;
     res.json("http://auth.mercadolivre.com.br/authorization?response_type=code&client_id=" +  mercadolivreCredentials.clientId);
   }
 
-  exports.setMercadoLivre = function(req, res){
+exports.setMercadoLivre = function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email; 
     const id  = JSON.parse(req.body.plataform._id); 
@@ -148,7 +148,7 @@ exports.setMagento = function(req, res){
   };
 
   //should be removed
-  exports.getMercadoLivre = function(req, res){
+exports.getMercadoLivre = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
     const _emailCurrent = req.decoded.email; 
@@ -162,7 +162,7 @@ exports.setMagento = function(req, res){
     );
   };
 
-    exports.getPLataformById = function(req, res){
+exports.getPLataformById = function(req, res){
             let db = req.db;
             const id  = JSON.parse(req.params.id);
             const _emailCurrent = req.decoded.email; 
@@ -175,8 +175,9 @@ exports.setMagento = function(req, res){
                 }
             );
     };
-    
-  exports.getOrderStatus = function(req, res){
+
+
+exports.getOrderStatus = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
     const _emailCurrent = req.decoded.email; 
@@ -193,7 +194,7 @@ exports.setMagento = function(req, res){
     );
   };
 
-  exports.updateOrderStatus = function(req, res){
+exports.updateOrderStatus = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
     const _emailCurrent = req.decoded.email;
