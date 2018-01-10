@@ -166,10 +166,68 @@ router.get('/sync',orderHandlers.sendOrderToMagento);
 //get summary of orders
 router.get('/summary', orderHandlers.getOrdersSummaryReports);
 
+/**
+ *@swagger
+ * /orders/reports/lastMonth:
+ *   get:
+ *     tags:
+ *       - Orders
+ *     description: Return an array of orders from last 30 days
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: An array of orders from last 30 days
+ *         schema:
+ *           type: array
+ *           items: 
+ *              type: object
+ *              properties:
+ *                  id:
+ *                    type: string
+ *                  qty:
+ *                    type: number
+ *                  total:
+ *                    type: number  
+ *         
+ *
+ */
+
 //get reports of orders
 router.get('/reports/dates', orderHandlers.getOrdersReportsByDate);
 
+/**
+ *@swagger
+ * /orders/reports/products:
+ *   get:
+ *     tags:
+ *       - Orders
+ *     description: Return an array of products with order informations
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: An array of products with order informations
+ *         schema:
+ *           type: array
+ *           items: 
+ *              type: object
+ *              properties:
+ *                  id:
+ *                    type: string
+ *                  qty:
+ *                    type: number
+ *                  itemName:
+ *                    type: string
+ *                  total:
+ *                    type: number  
+ *         
+ *
+ */
 //get reports produts of orders
+router.get('/reports/products', orderHandlers.getOrdersProductsReports);
+
+//get reports produts of orders - should be removed
 router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
 
 module.exports = router;
