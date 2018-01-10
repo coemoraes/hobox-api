@@ -129,8 +129,8 @@ let setSyncOrder = function(currentSync, orderId){
 exports.listOrders = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    const limit = 100;
-    const page = parseInt(req.params.page) * limit - limit;
+    const limit = req.query.limit ? req.query.limit : 100;
+    const page = parseInt(req.query.page) * limit - limit;
     db.collection('ordersMercadoLivre').find({ owner: ownerId }).count(function(err, count){
         db.collection('ordersMercadoLivre').find({ owner: ownerId  }).sort({id:-1}).limit(limit).skip(page).toArray(
             function(err, orders){
@@ -154,9 +154,9 @@ exports.getOrder = function(req, res){
     if(req.params.id)
         db.collection('ordersMercadoLivre').findOne({_id: new ObjectID(req.params.id)},function(err, order){
             if(err)
-            res.json(err);
+                res.json(err);
             else{    
-            res.json(order);
+                res.json(order);
             }
         });
 };
@@ -207,7 +207,7 @@ exports.getShippingML = function(req, res){
     });
 };
 
- exports.sendOrderToMagento= function(req, res){
+exports.sendOrderToMagento= function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email;
     const ownerId = req.decoded._id;
