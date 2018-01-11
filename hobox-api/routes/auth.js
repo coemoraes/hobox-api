@@ -25,7 +25,7 @@ var authHandlers = require('../controllers/authController');
  *               schema:
  *                $ref: '#/definitions/Token'
  *              '400':
- *               description: 
+ *               description:
  *                  Whether the user is not found or error while login
  *               schema:
  *                $ref: '#/definitions/Error'
@@ -58,7 +58,7 @@ var authHandlers = require('../controllers/authController');
 *        type: string
 *      error:
 *        type: string
-* 
+*
  */
 
 //signIn
