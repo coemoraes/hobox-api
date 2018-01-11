@@ -4,7 +4,7 @@ var authHandlers = require('../controllers/authController');
 
 /**
  * @swagger
- *   /signIn:
+ *   /login/signIn:
  *      post:
  *          tags:
  *              - Authentication
@@ -13,11 +13,12 @@ var authHandlers = require('../controllers/authController');
  *          parameters:
  *            -
  *              in: body
- *              name: body
- *              description: The email/password
+ *              name: user
+ *              description: The email and password
  *              required: true
  *              schema:
- *                $ref: '#/definitions/Login'
+ *                type: object
+ *                $ref: '#/definitions/User'
  *          responses:
  *              '200':
  *               description: Login Success
@@ -35,7 +36,8 @@ var authHandlers = require('../controllers/authController');
  *               schema:
  *                $ref: '#/definitions/Error'
 * definitions:
-*   Login:
+*   User:
+*     name: user
 *     type: object
 *     properties:
 *       email:
@@ -45,6 +47,8 @@ var authHandlers = require('../controllers/authController');
 *   Token:
 *     type: object
 *     properties:
+*      username:
+*       type: string
 *      token:
 *        type: string
 *   Error:
