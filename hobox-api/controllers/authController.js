@@ -4,15 +4,17 @@ bcrypt = require('bcrypt-nodejs');
 
 exports.sign_in = function(req, res) {
     var db = req.db;
-    console.log(req.body.user.email);
+    console.log(req.body.email);
     const key = req.app.get('superNode-auth');
-    db.collection('user').findOne({ email: req.body.user.email},function(err, user) {
-        if (err) throw err;
-        if (!user || !bcrypt.compareSync(req.body.user.password, user.password)) {
-            return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
+    db.collection('user').findOne({ email: req.body.email},
+        function(err, user) {
+            if (err) throw err;
+            if (!user || !bcrypt.compareSync(req.body.password, user.password)) {
+                return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
+            }
+            return res.json({ username: user.fullName, token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
         }
-        return res.json({ username: user.fullName, token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
-    });
+    );
 };
 
 exports.authotizarionMercadoLivre = function(req, res){
