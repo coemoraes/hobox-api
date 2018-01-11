@@ -43,8 +43,18 @@ var swaggerDefinition = {
       version: '1.0.0',
       description: 'Api para integração de marketplaces',
     },
+    securityDefinitions: {
+      token: {
+        type: 'apiKey',
+        name: 'token',
+        in: 'header'
+      }
+    },
+    security: [
+      { token: [] }
+    ],
     host: host,
-    basePath: '/api-docs',
+    basePath: '/',
     servers: [
         {
           "url": "https://development.gigantic-server.com/v1",
@@ -96,7 +106,7 @@ app.use(function(req,res,next){
   req.mercadolivreCredentials = mercadolivreCredentials;
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, PUT');
-  res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, authorization');
   next();
 });
 
@@ -114,7 +124,7 @@ app.get('/swagger.json', function(req, res) {
 //check token
 //if(process.env && process.env && process.env.NODE_ENV=='production'){
  app.use(function(req, res, next) {
-    var token = req.body.token || req.query.token || req.headers['x-access-token'];
+    var token = req.body.token || req.query.token || req.headers['x-access-token'] || req.headers['token'];
         console.log(req.headers);
         if(token) {
             return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
