@@ -1,11 +1,15 @@
 'use strict';
 const jwt = require('jsonwebtoken'),
-bcrypt = require('bcrypt-nodejs');  
+bcrypt = require('bcrypt-nodejs');
 
 exports.sign_in = function(req, res) {
     var db = req.db;
-    console.log(req.body.email);
     const key = req.app.get('superNode-auth');
+    //console.log(req.body);
+    //clear body request
+    req.body.email = req.body.email.trim();
+    req.body.password = req.body.password.trim();
+
     db.collection('user').findOne({ email: req.body.email},
         function(err, user) {
             if (err) throw err;
@@ -30,7 +34,7 @@ exports.authotizarionMercadoLivre = function(req, res){
         function(err, result){
             if(err)
                return res.send(err);
-            else{               
+            else{
                meliObject.get('users/me',function(err, user){
                    if(err)
                         res.send(err);
@@ -38,7 +42,7 @@ exports.authotizarionMercadoLivre = function(req, res){
                         db.collection('plataform').save({
                             _id: user.id,
                             plataform:'mercadolivre',
-                            settings: { 
+                            settings: {
                                 seller: user.id,
                                 email: user.email,
                                 nickname: user.nickname,
@@ -55,9 +59,9 @@ exports.authotizarionMercadoLivre = function(req, res){
                                     return  res.redirect(clientUrl+'/mercadolivre/'+user.id+'/'+user.email+'/'+user.nickname);
                                 }
                         });
-                    }                  
-                });                 
+                    }
+                });
             }
         }
-    );    
+    );
 };
