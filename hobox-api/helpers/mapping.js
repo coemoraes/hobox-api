@@ -34,7 +34,7 @@ exports.mercadolivreStatus = function(){
             'status': 'closed'
          }
     ];
-   
+
     return mapping;
 };
 
@@ -46,7 +46,7 @@ exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusS
              currentStatus = mappedOrderStatus[i].hobox;
              return currentStatus;
         }
-        else{ 
+        else{
             if(mappedOrderStatus[i].status === statusOrder)
                 currentStatus = mappedOrderStatus[i].hobox;
             if(i==size-1)
@@ -56,10 +56,42 @@ exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusS
 
 };
 
+exports.getMercadoLivreCustomer = function(buyer){
+
+    return {
+        firstName: buyer.firstName,
+        lastName: buyer.LastName,
+        nickname: buyer.nickname,
+        email: buyer.email,
+        vatNumber: buyer.billing_info.doc_number,
+        phones: [
+            `${buyer.phone.area_code} ${buyer.phone.number}`,
+            `${buyer.alternative_phone.area_code} ${buyer.alternative_phone.number}`
+        ],
+    }
+
+};
+
+exports.getMercadoLivreShippingAddress = function(address){
+
+    return {
+        street: address.address_line,
+        number: address.street_number,
+        neighborhood: address.neighborhood.name,
+        complement: adddress.comment,
+        city: address.city.name,
+        region: address.state,
+        postcode: address.zip_code,
+        country: address.country,
+        phone: address.receiver_phone,
+    }
+
+};
+
 exports.hoboxStatus = [
     {
         value:'pending_payment',
-        label:'Pagamento pendente'        
+        label:'Pagamento pendente'
     },
     {
         value: 'payment_review',
