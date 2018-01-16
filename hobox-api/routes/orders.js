@@ -5,17 +5,17 @@ var orderHandlers = require('../controllers/ordersController');
 /**
  *@swagger
  * definitions:
- * 
+ *
  *  Item:
  *   type: object
  *   properties:
- *      id: 
+ *      id:
  *          type: string
- *      sku: 
+ *      sku:
  *          type: string
  *      qty:
  *          type: integer
- *      name: 
+ *      name:
  *          type: string
  *      variation:
  *          type: string
@@ -24,27 +24,27 @@ var orderHandlers = require('../controllers/ordersController');
  *  Address:
  *      type: object
  *      properties:
- *          street: 
+ *          street:
  *            type: string
- *          number: 
+ *          number:
  *            type: string
- *          complement: 
+ *          complement:
  *            type: string
- *          neighborhood: 
+ *          neighborhood:
  *            type: string
- *          city: 
+ *          city:
  *            type: string
- *          region: 
+ *          region:
  *            type: string
- *          country: 
+ *          country:
  *            type: string
- *          postcode: 
+ *          postcode:
  *            type: string
- * 
- *     
- *      
- *      
- *  
+ *
+ *
+ *
+ *
+ *
 *  Order:
 *     type: object
 *     properties:
@@ -71,25 +71,25 @@ var orderHandlers = require('../controllers/ordersController');
 *               type: string
 *           phones:
 *               type: array
-*               items: 
+*               items:
 *                   type: string
 *       shippingAddress:
 *          $ref: '#/definitions/Address'
 *       billingAddress:
 *          $ref: '#/definitions/Address'
-*       shippingMethod:               
+*       shippingMethod:
 *          type: string
-*       shippingCost:    
+*       shippingCost:
 *          type: number
-*            
-*           
 *
 *
 *
 *
 *
 *
-*    
+*
+*
+*
 *  Token:
 *     type: object
 *     properties:
@@ -102,11 +102,10 @@ var orderHandlers = require('../controllers/ordersController');
 *        type: string
 *      error:
 *        type: string
-* 
+*
  */
 
 
-router.get('/sync',orderHandlers.getOrders);
 
 
 /**
@@ -155,7 +154,7 @@ router.get('/',orderHandlers.listOrders);
  *           $ref: '#/definitions/Order'
  *
  */
-//get a specific order 
+//get a specific order
 router.get('/:id',orderHandlers.getOrder);
 
 router.get('/shipping',orderHandlers.getShippingML);
@@ -180,7 +179,7 @@ router.get('/summary', orderHandlers.getOrdersSummaryReports);
  *         description: An array of orders from last 30 days
  *         schema:
  *           type: array
- *           items: 
+ *           items:
  *              type: object
  *              properties:
  *                  id:
@@ -188,8 +187,8 @@ router.get('/summary', orderHandlers.getOrdersSummaryReports);
  *                  qty:
  *                    type: number
  *                  total:
- *                    type: number  
- *         
+ *                    type: number
+ *
  *
  */
 
@@ -210,7 +209,7 @@ router.get('/reports/dates', orderHandlers.getOrdersReportsByDate);
  *         description: An array of products with order informations
  *         schema:
  *           type: array
- *           items: 
+ *           items:
  *              type: object
  *              properties:
  *                  id:
@@ -220,8 +219,8 @@ router.get('/reports/dates', orderHandlers.getOrdersReportsByDate);
  *                  itemName:
  *                    type: string
  *                  total:
- *                    type: number  
- *         
+ *                    type: number
+ *
  *
  */
 //get reports produts of orders
@@ -229,5 +228,9 @@ router.get('/reports/products', orderHandlers.getOrdersProductsReports);
 
 //get reports produts of orders - should be removed
 router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
+
+//sync orders hobox with mercado livre
+router.get('/sync',orderHandlers.getOrdersFromMercadoLivre);
+
 
 module.exports = router;
