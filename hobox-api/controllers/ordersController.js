@@ -1,27 +1,30 @@
+"use strict";
 const meli = require('mercadolibre');
 const fs = require('fs');
 const helper = require('../helpers/index');
 let Order = require('../model/Order');
 
 
-var getOrdersML = function(req, res, _offset=0){
+let getOrdersML = function(req, res, _offset=0){
     let db = req.db;
     const sellerId = req.seller;
-    const ownerId = req.decoded._id;    
+    const ownerId = req.decoded._id;
+    const currentPlataform = 'mercadolivre';
     req.meliObject.get('orders/search/',{seller : sellerId, offset:_offset, limit:50, sort :'date_desc' },
         function(err, result){
             if(err)
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get orders from api ml'+ '\n');
             else{
-                if(req.total<result.paging.total || !req.total)   
+                if(req.total<result.paging.total || !req.total)
                     req.total = result.paging.total;
                 let orders = [];
                 result.results.map(order=>{
+                    let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
                     if(order.shipping.id){
                         req.meliObject.get(`/shipments/${order.shipping.id}`,{},
                             function(err, ship){
                                 if(err)
-                                fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
+                                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
                                 else{
                                    let statusMapped = null;
                                    statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
@@ -29,21 +32,26 @@ var getOrdersML = function(req, res, _offset=0){
                                        if(val.value == statusMapped)
                                             return val;
                                    })[0];
+
+                                   let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
+
                                    let current = {
                                         owner: ownerId,
                                         id: order.id,
+                                        plataform: currentPlataform,
                                         status: statusMapped,
                                         dateCreated: new Date(order.date_created),
                                         shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
                                         shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
-                                        shippingAddress: ship.receiver_address,
+                                        shippingAddress: currentAddress,
                                         tracking_number: ship.tracking_number,
-                                        buyer: order.buyer,
+                                        buyer: customer,
                                         orderItems: order.order_items,
                                         totalAmount: order.total_amount
                                     }
-                                    saveOrder(req, current);   
-                                }                                    
+
+                                    saveOrder(req, current);
+                                }
                             }
                         );
                     }else{
@@ -53,14 +61,17 @@ var getOrdersML = function(req, res, _offset=0){
                             if(val.value == statusMapped)
                                  return val;
                         })[0];
+                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(order.receiver_address);
+
                         let current = {
                             owner: ownerId,
+                            plataform: currentPlataform,
                             id: order.id,
                             status: statusMapped,
                             dateCreated: new Date(order.date_created),
                             shippingMethod: order.shipping.shipping_mode,
-                            shippingAddress: order.shipping.receiver_address,
-                            buyer: order.buyer,
+                            shippingAddress: currentAddress,
+                            buyer: customer,
                             orderItems: order.order_items,
                             totalAmount: order.total_amount
                         }
@@ -73,20 +84,20 @@ var getOrdersML = function(req, res, _offset=0){
                 _offset=_offset+50;
                return getOrdersML(req,res,_offset);
             }
-            else 
+            else
                 return;
             }
         }
     );
 };
 
-let saveOrderMapped = function(req, orders){
+/* let saveOrderMapped = function(req, orders){
     Order.code='teste';
     console.log(Order);
     let db = req.db;
-    const ownerId = req.decoded._id;    
+    const ownerId = req.decoded._id;
     return orders.forEach(order=>{
-        db.collection('ordersMercadoLivre').update({ id: order.id, owner: ownerId}, order, { upsert:true },
+        db.collection('orders').update({ id: order.id, owner: ownerId}, order, { upsert:true },
             function(err, result){
                 if(err)
                     console.log(err);
@@ -95,34 +106,37 @@ let saveOrderMapped = function(req, orders){
             }
         );
     });
-};
+}; */
 
 let saveOrder = function(req, order){
     console.log(order.id);
     let db = req.db;
-    const ownerId = req.decoded._id;    
-    return db.collection('ordersMercadoLivre').update({ id: order.id, owner: ownerId}, order, { upsert:true },
+    const ownerId = req.decoded._id;
+    return db.collection('orders').update(
+            { id: order.id, owner: ownerId },
+            order,
+            { upsert:true },
             function(err, result){
                 if(err)
                     fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
                 else
                     return;
             }
-        );
+    );
 };
 
 let setSyncOrder = function(currentSync, orderId){
     console.log(currentSync);
     let db = req.db;
-    const ownerId = req.decoded._id;    
-    return db.collection('ordersMercadoLivre').update({ id: orderId, owner: ownerId}, {sync: currentSync}, { upsert:false },
+    const ownerId = req.decoded._id;
+    return db.collection('orders').update({ id: orderId, owner: ownerId}, {sync: currentSync}, { upsert:false },
             function(err, result){
                 if(err)
                     fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
                 else
                     return;
             }
-        );
+    );
 };
 
 //list orders
@@ -130,9 +144,9 @@ exports.listOrders = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
     const limit = req.query.limit ? req.query.limit : 100;
-    const page = parseInt(req.query.page) * limit - limit;
-    db.collection('ordersMercadoLivre').find({ owner: ownerId }).count(function(err, count){
-        db.collection('ordersMercadoLivre').find({ owner: ownerId  }).sort({id:-1}).limit(limit).skip(page).toArray(
+    const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
+    db.collection('orders').find({ owner: ownerId }).count(function(err, count){
+        db.collection('orders').find({ owner: ownerId  }).sort({id:-1}).limit(limit).skip(page).toArray(
             function(err, orders){
                 if(err)
                 res.json(err);
@@ -152,32 +166,36 @@ exports.getOrder = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
     if(req.params.id)
-        db.collection('ordersMercadoLivre').findOne({_id: new ObjectID(req.params.id)},function(err, order){
-            if(err)
-                res.json(err);
-            else{    
-                res.json(order);
+        db.collection('orders').findOne(
+            { _id: new ObjectID(req.params.id) }, function(err, order){
+                if(err)
+                    res.json(err);
+                else{
+                    res.json(order);
+                }
             }
-        });
+        );
 };
 
 //get orders from mercado livre
-exports.getOrders = function(req, res){
+exports.getOrdersFromMercadoLivre = function(req, res){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
     const _emailCurrent = req.decoded.email;
-    //db.collection('ordersMercadoLivre').drop();
-    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent},  function(err, plataform) {
-        if (err) {
-            res.status(400).send(err);
-        }else {
-            req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-            req.seller = plataform.settings.seller;
-            req.mappedOrderStatus = plataform.mappedOrderStatus;
-            getOrdersML(req,res);
-            res.json('processando...');            
+    db.collection('plataform').findOne(
+        { plataform: 'mercadolivre', owner: _emailCurrent },
+        function(err, plataform) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+                req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+                req.seller = plataform.settings.seller;
+                req.mappedOrderStatus = plataform.mappedOrderStatus;
+                getOrdersML(req,res);
+                res.json('processando...');
+            }
         }
-    });
+    );
 };
 
 exports.getShippingML = function(req, res){
@@ -200,7 +218,7 @@ exports.getShippingML = function(req, res){
                     else{
                         res.json(result);
                     }
-                        
+
                 }
             );
          }
@@ -211,12 +229,12 @@ exports.sendOrderToMagento= function(req, res){
     let db = req.db;
     const _emailCurrent = req.decoded.email;
     const ownerId = req.decoded._id;
-    db.collection('ordersMercadoLivre').find({ owner: ownerId }).sort({id:-1}).toArray(
+    db.collection('orders').find({ owner: ownerId }).sort({id:-1}).toArray(
         function(err, orders){
             if(err)
                 res.json(err);
             else{
-                db.collection('plataform').findOne({owner: _emailCurrent, plataform:'magento'},  
+                db.collection('plataform').findOne({owner: _emailCurrent, plataform:'magento'},
                     function(err,currentPlataform){
                         if(err)
                             console.log(err);
@@ -225,23 +243,25 @@ exports.sendOrderToMagento= function(req, res){
                             console.log(_config);
                             let magento = require('../lib/magento.js')(_config);
                             let i = 0 ;
-                            orders.map(order=>{
-                                i++;
-                                if(i<=4){
-                                    let formatedOrder = helper.magento.formatOrder(order);
-                                    console.log(formatedOrder);                           
-                                    magento.xmlrpc.auto.integrator.order.create('default', JSON.stringify(formatedOrder), function(err, result){
-                                        if(err)
-                                            console.log(err);
-                                        else{
-                                            console.log(result);
-                                            return ;
-                                            //setSyncOrder(result, order.id);
+                            orders.map(order=>
+                                {
+                                    i++;
+                                    if(i<=4){
+                                        let formatedOrder = helper.magento.formatOrder(order);
+                                        console.log(formatedOrder);
+                                        magento.xmlrpc.auto.integrator.order.create('default', JSON.stringify(formatedOrder), function(err, result){
+                                            if(err)
+                                                console.log(err);
+                                            else{
+                                                console.log(result);
+                                                return ;
+                                                //setSyncOrder(result, order.id);
 
-                                        }
-                                    });
-                                } 
-                            });
+                                            }
+                                        });
+                                    }
+                                }
+                            );
                         }
                 });
             }
@@ -257,13 +277,13 @@ exports.getOrdersProductsReports = function(req, res){
     sort[orderBy] = -1;
     let ownerId = req.decoded._id;
     console.log(new Date(new Date().setDate(new Date().getDate()-30)), ownerId);
-    let date = new Date(new Date().setDate(new Date().getDate()-30));    
-    db.collection('ordersMercadoLivre').aggregate(
+    let date = new Date(new Date().setDate(new Date().getDate()-30));
+    db.collection('orders').aggregate(
         [
             {
-                "$match": 
-                { 
-                    owner: ownerId,            
+                "$match":
+                {
+                    owner: ownerId,
                     dateCreated:{
                         $gte: date
                     },
@@ -272,7 +292,7 @@ exports.getOrdersProductsReports = function(req, res){
                 }
             },
             {
-                "$group": 
+                "$group":
                 {
                       _id:"$orderItems.item.seller_custom_field",
                       qty: {$sum: 1},
@@ -281,10 +301,10 @@ exports.getOrdersProductsReports = function(req, res){
                 },
             },
             {
-                $sort:sort
+                $sort: sort
             }
         ]
-        ,  
+        ,
         function(err, orders){
             if(err)
                 res.json(err);
@@ -300,7 +320,7 @@ exports.getOrdersProductsReports = function(req, res){
                 res.json(currentOrders);
             }
         }
-    );        
+    );
 
 };
 
@@ -308,68 +328,67 @@ exports.getOrdersSummaryReports = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
     console.log(new Date(new Date().setDate(new Date().getDate()-30)), ownerId);
-    let date = new Date(new Date().setDate(new Date().getDate()-30));    
-    db.collection('ordersMercadoLivre').aggregate(
+    let date = new Date(new Date().setDate(new Date().getDate()-30));
+    db.collection('orders').aggregate(
+        {
+            "$match":
             {
-                "$match": 
-                { 
-                    owner: ownerId,            
-                    dateCreated:{
-                        $gte: date
-                    },
-                    "status.value":{ $in: ["complete",  "processing"] }
-
-                }
-            },
-            {
-                "$group": 
-                {
-                      _id:"_id",
-                      orderNumber: {$sum: 1},
-                      total: { $sum: "$totalAmount" },
+                owner: ownerId,
+                dateCreated:{
+                    $gte: date
                 },
+                "status.value":{ $in: ["complete",  "processing"] }
+
             }
-        ,  
+        },
+        {
+            "$group":
+            {
+                    _id:"_id",
+                    orderNumber: {$sum: 1},
+                    total: { $sum: "$totalAmount" },
+            },
+        },
         function(err, orders){
             if(err)
             res.json(err);
             else{
-               
+
                 res.json(orders[0]);
             }
         }
-    );        
+    );
 
 };
 
 exports.getOrdersReportsByDate = function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
-    let date = new Date(new Date().setDate(new Date().getDate()-30));    
-    db.collection('ordersMercadoLivre').aggregate(
+    let date = new Date(new Date().setDate(new Date().getDate()-30));
+    db.collection('orders').aggregate(
+        {
+            "$match":
             {
-                "$match": 
-                { 
-                    owner: ownerId,            
-                    dateCreated:{
-                        $gte: date
-                    },
-                    "status.value":{ $in: ["complete",  "processing"] }
-
-                }
-            },
-            {
-                "$group": 
-                {
-                      _id: { $dateToString: { format: "%Y-%m-%d", date: "$dateCreated" } },
-                      qty: {$sum: 1},
-                      total: { $sum: "$totalAmount" },
+                owner: ownerId,
+                dateCreated:{
+                    $gte: date
                 },
-            },
-            {
-                $sort: {_id: 1}
+                "status.value":{ $in: ["complete",  "processing"] }
+
             }
-        ,  
+        },
+        {
+            "$group":
+            {
+                    _id: { $dateToString: { format: "%Y-%m-%d", date: "$dateCreated" } },
+                    qty: {$sum: 1},
+                    total: { $sum: "$totalAmount" },
+            },
+        },
+        {
+            $sort: {_id: 1}
+        }
+        ,
         function(err, orders){
             if(err)
                 res.json(err);
@@ -377,6 +396,6 @@ exports.getOrdersReportsByDate = function(req, res){
                 res.json(orders);
             }
         }
-    );        
+    );
 
 };
