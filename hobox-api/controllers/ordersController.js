@@ -12,101 +12,89 @@ let getOrdersML = function(req, res, _offset=0){
     const currentPlataform = 'mercadolivre';
     req.meliObject.get('orders/search/',{seller : sellerId, offset:_offset, limit:50, sort :'date_desc' },
         function(err, result){
-            if(err)
+            if(err || result.status > 205){
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get orders from api ml'+ '\n');
-            else{
-                if(req.total<result.paging.total || !req.total)
+                if(result)
+                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(result.message);
+            }else{
+                if(req.total < result.paging.total || !req.total)
                     req.total = result.paging.total;
                 let orders = [];
-                result.results.map(order=>{
-                    let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
-                    if(order.shipping.id){
-                        req.meliObject.get(`/shipments/${order.shipping.id}`,{},
-                            function(err, ship){
-                                if(err)
-                                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
-                                else{
-                                   let statusMapped = null;
-                                   statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
-                                   statusMapped = helper.mapping.hoboxStatus.filter(function(val){
-                                       if(val.value == statusMapped)
-                                            return val;
-                                   })[0];
+                result.results.map(order=>
+                    {
+                        let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
+                        if(order.shipping.id){
+                            req.meliObject.get(`/shipments/${order.shipping.id}`,{},
+                                function(err, ship){
+                                    if(err)
+                                        fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
+                                    else{
+                                    let statusMapped = null;
+                                    statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
+                                    statusMapped = helper.mapping.hoboxStatus.filter(function(val){
+                                        if(val.value == statusMapped)
+                                                return val;
+                                    })[0];
 
-                                   let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
+                                    let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
 
-                                   let current = {
-                                        owner: ownerId,
-                                        id: order.id,
-                                        plataform: currentPlataform,
-                                        status: statusMapped,
-                                        dateCreated: new Date(order.date_created),
-                                        shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
-                                        shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
-                                        shippingAddress: currentAddress,
-                                        tracking_number: ship.tracking_number,
-                                        buyer: customer,
-                                        orderItems: order.order_items,
-                                        totalAmount: order.total_amount
+                                    let current = {
+                                            owner: ownerId,
+                                            id: order.id,
+                                            plataform: currentPlataform,
+                                            status: statusMapped,
+                                            dateCreated: new Date(order.date_created),
+                                            shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
+                                            shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
+                                            shippingAddress: currentAddress,
+                                            tracking_number: ship.tracking_number,
+                                            buyer: customer,
+                                            orderItems: order.order_items,
+                                            totalAmount: order.total_amount
+                                        }
+
+                                        saveOrder(req, current);
                                     }
-
-                                    saveOrder(req, current);
                                 }
+                            );
+                        }else{
+                            let statusMapped = null;
+                            statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,'');
+                            statusMapped = helper.mapping.hoboxStatus.filter(function(val){
+                                if(val.value == statusMapped)
+                                    return val;
+                            })[0];
+                            let currentAddress = helper.mapping.getMercadoLivreShippingAddress(order.receiver_address);
+
+                            let current = {
+                                owner: ownerId,
+                                plataform: currentPlataform,
+                                id: order.id,
+                                status: statusMapped,
+                                dateCreated: new Date(order.date_created),
+                                shippingMethod: order.shipping.shipping_mode,
+                                shippingAddress: currentAddress,
+                                buyer: customer,
+                                orderItems: order.order_items,
+                                totalAmount: order.total_amount
                             }
-                        );
-                    }else{
-                        let statusMapped = null;
-                        statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,'');
-                        statusMapped = helper.mapping.hoboxStatus.filter(function(val){
-                            if(val.value == statusMapped)
-                                 return val;
-                        })[0];
-                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(order.receiver_address);
-
-                        let current = {
-                            owner: ownerId,
-                            plataform: currentPlataform,
-                            id: order.id,
-                            status: statusMapped,
-                            dateCreated: new Date(order.date_created),
-                            shippingMethod: order.shipping.shipping_mode,
-                            shippingAddress: currentAddress,
-                            buyer: customer,
-                            orderItems: order.order_items,
-                            totalAmount: order.total_amount
+                            saveOrder(req, current);
                         }
-                        saveOrder(req, current);
                     }
-                });
+                );
 
-            console.log(_offset,'oo',req.total);
-            if(_offset<req.total){
-                _offset=_offset+50;
-               return getOrdersML(req,res,_offset);
-            }
-            else
-                return;
+                console.log(_offset,'oo',req.total);
+                if(_offset<req.total){
+                    _offset=_offset+50;
+                    return getOrdersML(req,res,_offset);
+                }
+                else
+                    return;
             }
         }
     );
 };
 
-/* let saveOrderMapped = function(req, orders){
-    Order.code='teste';
-    console.log(Order);
-    let db = req.db;
-    const ownerId = req.decoded._id;
-    return orders.forEach(order=>{
-        db.collection('orders').update({ id: order.id, owner: ownerId}, order, { upsert:true },
-            function(err, result){
-                if(err)
-                    console.log(err);
-                else
-                    return;
-            }
-        );
-    });
-}; */
 
 let saveOrder = function(req, order){
     console.log(order.id);
@@ -124,6 +112,7 @@ let saveOrder = function(req, order){
             }
     );
 };
+
 
 let setSyncOrder = function(currentSync, orderId){
     console.log(currentSync);
