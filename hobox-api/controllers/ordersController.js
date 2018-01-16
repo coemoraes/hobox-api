@@ -50,7 +50,7 @@ let getOrdersML = function(req, res, _offset=0){
                                             tracking_number: ship.tracking_number,
                                             buyer: customer,
                                             orderItems: order.order_items,
-                                            totalAmount: order.total_amount
+                                            total: order.total_amount
                                         }
 
                                         saveOrder(req, current);
@@ -76,7 +76,7 @@ let getOrdersML = function(req, res, _offset=0){
                                 shippingAddress: currentAddress,
                                 buyer: customer,
                                 orderItems: order.order_items,
-                                totalAmount: order.total_amount
+                                total: order.total_amount
                             }
                             saveOrder(req, current);
                         }
