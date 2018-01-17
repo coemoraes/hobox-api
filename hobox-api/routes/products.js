@@ -16,12 +16,12 @@ router.get('/categories',productHandlers.getCategories);
 router.get('/sync',productHandlers.sync);
 
 //sync products integrator
-router.get('/syncIntegrator',productHandlers.syncIntegrator);
+router.get('/integrator/sync',productHandlers.syncIntegrator);
 
 //sync categories of the products
 router.get('/sync/categories',productHandlers.categories);
 router.get('/sync/info',productHandlers.info);
 router.get('/custom',productHandlers.customapi);
-router.get('/test',productHandlers.getMagentoProducts);      
+router.get('/test',productHandlers.getMagentoProducts);
 
 module.exports = router;
