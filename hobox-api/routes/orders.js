@@ -52,6 +52,10 @@ var orderHandlers = require('../controllers/ordersController');
 *         type: string
 *       plataform:
 *         type: string
+*       status:
+*         type: string
+*       dateCreated:
+*         type: date
 *       items:
 *         type: array
 *         items:
@@ -80,14 +84,9 @@ var orderHandlers = require('../controllers/ordersController');
 *       shippingMethod:
 *          type: string
 *       shippingCost:
-*          type: number
-*
-*
-*
-*
-*
-*
-*
+*         type: number
+*       total:
+*         type: number
 *
 *
 *  Token:
@@ -228,6 +227,7 @@ router.get('/reports/products', orderHandlers.getOrdersProductsReports);
 
 //get reports produts of orders - should be removed
 router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
+
 
 //sync orders hobox with mercado livre
 router.get('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
