@@ -6,7 +6,7 @@ let categoria = [];
 function getValue(attribute, obj){
   if(attribute==obj.key)
     return obj.value;
-  
+
 }
 
 exports.sync = function(req, res){
@@ -24,19 +24,19 @@ exports.sync = function(req, res){
           res.json(error);
         else{
           console.log(items);
-          items.products.map(function(product){            
-            let categories = [];     
+          items.products.map(function(product){
+            let categories = [];
             let categoriesCurrent = product.attributes.filter(obj=>getValue('categories',obj));
             if(categoriesCurrent.length > 0){
-              categoriesCurrent = categoriesCurrent[0].value.replace(/\s/g,'').split(";"); 
+              categoriesCurrent = categoriesCurrent[0].value.replace(/\s/g,'').split(";");
               categoriesCurrent.map(function(category){
                 categoria.map(function(categ){
                     if(categ.category_id == category){
-                      categories.push(categ.name);                        
+                      categories.push(categ.name);
                       return categ.name;
                     }
                 });
-              }); 
+              });
             }
 
             products.push({
@@ -54,7 +54,7 @@ exports.sync = function(req, res){
         }
       });
     }
-  });  
+  });
 };
 
 exports.getMagentoProducts = function(req, res){
@@ -71,35 +71,35 @@ exports.getMagentoProducts = function(req, res){
 
 function organizeCategory(result,parent){
   if(result.length>0){
-     result.map(function(item){      
-      if(item.children.length > 0){  
+     result.map(function(item){
+      if(item.children.length > 0){
         organizeCategory(item.children, item.name);
       }
       categoria.push({
         name:parent+' -> '+item.name,
         category_id: item.category_id
-      });      
+      });
     });
-  }  
+  }
 }
 
 function getCategorie(req){
   let db = req.db;
   var result = [];
   categoria = [];
-  db.collection('category').find().toArray(function(err, items) { 
+  db.collection('category').find().toArray(function(err, items) {
     if(err){
       return ({
         message: err
       });
     }
     else{
-       result = items.map(function(item){         
+       result = items.map(function(item){
          return organizeCategory(item.children,item.name);
        });
-       return categoria;           
-    }     
-  });  
+       return categoria;
+    }
+  });
 }
 
 exports.categories = function(req, res){
@@ -113,7 +113,7 @@ exports.categories = function(req, res){
     }
     else{
       result.children
-      
+
       db.collection('category').insert(result, function(err, items) {
         if(err){
           return res.status(400).send({
@@ -122,8 +122,8 @@ exports.categories = function(req, res){
         }
       });
     }
-    res.json({status:'ok'}); 
-  }); 
+    res.json({status:'ok'});
+  });
 };
 
 exports.getCategories =  function(req, res){
@@ -131,19 +131,19 @@ exports.getCategories =  function(req, res){
   console.log('entrou aqui');
   var result = [];
   categoria = [];
-  db.collection('category').find().toArray(function(err, items) { 
+  db.collection('category').find().toArray(function(err, items) {
     if(err){
       return res.status(400).send({
         message: err
       });
     }
     else{
-       result = items.map(function(item){         
+       result = items.map(function(item){
          return organizeCategory(item.children,item.name);
        });
-       return res.json(categoria);    
-    }     
-  });  
+       return res.json(categoria);
+    }
+  });
 };
 
 exports.getDetails =  function(req, res){
@@ -160,7 +160,7 @@ exports.getDetails =  function(req, res){
           return currentProduct = product.attributes;
       });
       return res.json(currentProduct);
-    }   
+    }
   });
 }
 
@@ -173,17 +173,17 @@ exports.getProducts =  function(req, res){
   db.collection('product').findOne({_id:userId}, function(err, items) {
     if(err)
       return res.json(err);
-    else   
+    else
       return res.json(items.items);
   });
-  
+
 }
 
 
 
 
 /* exports.info = function(req, res){
-    //var filter = magento.xmlrpc.auto.set_filter.sku("406");    
+    //var filter = magento.xmlrpc.auto.set_filter.sku("406");
     //console.log(filter);
     magento.xmlrpc.auto.integrator.product.list('default', null, null, function(error, result) {
       if(error)
@@ -191,9 +191,9 @@ exports.getProducts =  function(req, res){
       else
         return res.json(result);
         //console.log(result);
-     
+
  });
- 
+
 }; */
 
 function info(product_id){
@@ -236,40 +236,54 @@ magento.xmlrpc.auto.catalog.product.list(filter, "default", function (error, res
 
 
 exports.syncIntegrator = function(req, res){
-  //var filter = magento.xmlrpc.auto.set_filter.sku("406");    
+  //var filter = magento.xmlrpc.auto.set_filter.sku("406");
   //console.log(filter);
   let db = req.db;
   getCategorie(req);
-  db.collection('product').drop();
+  const ownerId = req.decoded._id;
   //db.collection('product').drop();
-  magento.xmlrpc.auto.integrator.product.itemsPaged('default', 1, 70, null, null, null, function (error, result) {
+  console.log('entrou aqui');
+  //db.collection('product').drop();
+  magento.xmlrpc.auto.integrator.product.itemsPaged('default', 1, 2, null, null, null, function (error, result) {
     //magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
       if(error)
         res.json(error);
       else{
+        //res.status(202).json(result);
         result.map(function(product){
           //console.log(product.attributes.map(getValue('categories',obj)));
          console.log(product.attributes.filter(obj=>getValue('categories',obj))[0]);
-         let categories = [];     
+         let categories = [];
          let categoriesCurrent = product.attributes.filter(obj=>getValue('categories',obj))[0].value.replace(/\s/g,'').split(";");
-          
+
         // console.log(categoriesCurrent);
        categoriesCurrent.map(function(category){
               categoria.map(function(categ){
                   if(categ.category_id == category){
-                    categories.push(categ.name);                        
+                    categories.push(categ.name);
                     return categ.name;
                   }
               });
-            }); 
+            });
+
             product = {
-              _id : product.attributes.filter(obj=>getValue('product_id',obj))[0].value,
+              _id: product.attributes.filter(obj=>getValue('product_id',obj))[0].value,
+              owner: ownerId,
               name : product.attributes.filter(obj=>getValue('name',obj))[0].value,
-              categories: categories,
+              description: product.attributes.filter(obj=>getValue('description',obj))[0].value,
               sku : product.attributes.filter(obj=>getValue('sku',obj))[0].value,
               price: product.attributes.filter(obj=>getValue('price',obj))[0].value,
+              specialPrice: product.attributes.filter(obj=>getValue('special_price',obj))[0].value,
               qty : product.attributes.filter(obj=>getValue('qty_ml',obj))[0].value,
-              image : product.image_urls[0]
+              status: product.attributes.filter(obj=>getValue('status',obj))[0].value,
+              weight: product.attributes.filter(obj=>getValue('weight',obj))[0].value,
+              height: product.attributes.filter(obj=>getValue('volume_altura',obj))[0].value,
+              width: product.attributes.filter(obj=>getValue('volume_largura',obj))[0].value,
+              length: product.attributes.filter(obj=>getValue('volume_comprimento',obj))[0].value,
+              categories: categories,
+              images: product.image_urls,
+              attributes: product.attributes,
+              option_attributes: product.multiselect_attributes
             };
             db.collection('product').save(product, function(err, product) {
               if (err) {
@@ -279,7 +293,7 @@ exports.syncIntegrator = function(req, res){
               }
             });
         });
-        res.json({status:'ok'});         
+      res.status(202).send('products saved');
      }
   });
 };
@@ -294,7 +308,7 @@ exports.customapi = function(req, res){
 };
 
 exports.info = function(req, res){
-    //var filter = magento.xmlrpc.auto.set_filter.sku("406");    
+    //var filter = magento.xmlrpc.auto.set_filter.sku("406");
     //console.log(filter);
     let db = req.db;
     getCategorie(req);
@@ -302,13 +316,13 @@ exports.info = function(req, res){
     magento.xmlrpc.auto.catalog.product.list(null, "default", function (error, result) {
         if(error)
           res.json(error);
-        else{       
+        else{
           result.map(function(product){
            let categories = [];
               product.category_ids.map(function(category){
                 categoria.map(function(categ){
                     if(categ.category_id == category){
-                      categories.push(categ.name);                        
+                      categories.push(categ.name);
                       return categ.name;
                     }
                 });
@@ -329,7 +343,7 @@ exports.info = function(req, res){
                 }
               });
           });
-          res.json({status:'ok'});         
+          res.json({status:'ok'});
        }
     });
 };
