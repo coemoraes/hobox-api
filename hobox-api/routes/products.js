@@ -2,26 +2,149 @@ var express = require('express');
 var router = express.Router();
 var productHandlers = require('../controllers/productsController.js');
 
+/**
+ *@swagger
+ * definitions:
+ *
+ *  Product:
+ *   type: object
+ *   properties:
+ *      id:
+ *          type: string
+ *      sku:
+ *          type: string
+ *      name:
+ *          type: string
+ *      description:
+ *          type: string
+ *      images:
+ *          type: string
+ *      attributes:
+ *          type: array
+ *          items:
+ *            type: object
+ *            properties:
+ *             key:
+ *               type: string
+ *             value:
+ *               type: string
+ *
+**/
+
+/**
+ *@swagger
+ * /products:
+ *   get:
+ *     tags:
+ *       - Products
+ *     description: Returns all products
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: An array of products
+ *         schema:
+ *              type: array
+ *              items:
+ *                  type: object
+ *                  properties:
+ *                    _id:
+ *                      type: string
+ *                    sku:
+ *                      type: string
+ *                    status:
+ *                      type: string
+ *                    name:
+ *                      type: string
+ *                    description:
+ *                      type: string
+ *                    images:
+ *                      type: string
+ *
+ *
+ */
 
 //get all products
-router.get('/',productHandlers.getProducts);
+router.get('/',productHandlers.getList);
+
+/**
+ *@swagger
+ * /products/{sku}:
+ *   get:
+ *     tags:
+ *       - Products
+ *     description: Returns a product by sku
+ *     parameters:
+ *       - name: sku
+ *         description: product sku
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: A product
+ *         schema:
+ *              type: array
+ *              items:
+ *                 $ref: '#/definitions/Product'
+ *
+ *
+ */
 
 //get a specific product
-router.get('/:id',productHandlers.getDetails);
+router.get('/:sku',productHandlers.getProduct);
 
 //get categories
-router.get('/categories',productHandlers.getCategories);
+//router.get('/categories',productHandlers.getCategories);
+
+/**
+ *@swagger
+ * /products/magento/sync:
+ *   get:
+ *     tags:
+ *       - Products
+ *     description: Synchronize products with magento plataform
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: sync started
+ *
+ */
+//sync products integrator
+router.get('/magento/sync',productHandlers.syncIntegrator);
+
+
+/**@swagger
+* /products/magento/sync/stock:
+*   get:
+*     tags:
+*       - Products
+*     description: Synchronize stock of product from magento plataform
+*     produces:
+*       - application/json
+*     responses:
+*       200:
+*         description: sync started
+*
+*/
+
+//sync stock of products
+router.get('/magento/sync/stock',productHandlers.syncStock);
+
 
 //sync products
-router.get('/sync',productHandlers.sync);
+//router.get('/sync',productHandlers.sync);
 
-//sync products integrator
-router.get('/integrator/sync',productHandlers.syncIntegrator);
+
 
 //sync categories of the products
-router.get('/sync/categories',productHandlers.categories);
-router.get('/sync/info',productHandlers.info);
-router.get('/custom',productHandlers.customapi);
-router.get('/test',productHandlers.getMagentoProducts);
+//router.get('/sync/categories',productHandlers.categories);
+//router.get('/sync/info',productHandlers.info);
+//router.get('/custom',productHandlers.customapi);
+//router.get('/test',productHandlers.getMagentoProducts);
 
 module.exports = router;
