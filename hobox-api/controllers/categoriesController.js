@@ -1,0 +1,108 @@
+var _config = require("../config.json");
+var magento = require('../lib/magento.js')(_config);
+
+function organizeCategory(result,parent){
+  if(result.length>0){
+     result.map(function(item){
+      if(item.children.length > 0){
+        organizeCategory(item.children, item.name);
+      }
+      categories.push({
+        id: item.category_id,
+        name:parent+'>'+item.name
+      });
+    });
+  }
+}
+
+
+exports.updateCategory =  function(req, res){
+  let db = req.db;
+  const ownerId = req.decoded._id;
+  let id = req.params.id;
+  let name = req.body;
+
+  db.collection('category').update(
+    { owner: ownerId, categories: id },
+    { $set: { "categories.$.name": name } },
+     function(err, result) {
+      if(err){
+        return res.status(400).send({
+          message: err
+        });
+      }else{
+        return res.json('ok');
+      }
+    }
+  );
+};
+
+
+exports.removeCategory =  function(req, res){
+  let db = req.db;
+  const ownerId = req.decoded._id;
+  let id = req.params.id;
+
+  db.collection('category').update(
+    { owner: ownerId },
+    { $pull: { categories: { id: id } } },
+    { multi: false},
+     function(err, result) {
+      if(err){
+        return res.status(400).send({
+          message: err
+        });
+      }else{
+        return res.json('ok');
+      }
+    }
+  );
+};
+
+exports.syncCategories = function(req, res){
+  let db = req.db;
+  categories = [];
+  var result = [];
+  const ownerId = req.decoded._id;
+
+  magento.xmlrpc.auto.catalog.category.tree(1,"default", function (error, item) {
+    if(error){
+      return res.status(400).send({
+        message: error
+      });
+    }
+    else{
+      organizeCategory(item.children,item.name);
+      db.collection('category').update(
+        { owner: ownerId },
+        { owner: ownerId, categories: categories },
+        { upsert: true },
+         function(err, items) {
+          if(err){
+            return res.status(400).send({
+              message: err
+            });
+          }else
+            res.json(categories);
+        }
+      );
+    }
+  });
+};
+
+exports.getCategories =  function(req, res){
+  let db = req.db;
+  var result = [];
+  const ownerId = req.decoded._id;
+
+  db.collection('category').findOne({ owner: ownerId }, function(err, items) {
+    if(err){
+      return res.status(400).send({
+        message: err
+      });
+    }
+    else{
+       return res.json(items.categories);
+    }
+  });
+};
