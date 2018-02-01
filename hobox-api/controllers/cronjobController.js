@@ -7,24 +7,28 @@ exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
       cronTime: '0 */2 * * *',
       start: true,
       onTick: function() {
-        db.collection('plataform').find({plataform: 'mercadolivre'}).toArray(function(err, plataforms) {
-          if (err) {
-              console.log(err);
-          }else {
-              plataforms.map( function(plataform){
-              var meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-              meliObject.refreshAccessToken(
-                function(err, result){
-                  if(!err && result.refresh_token){
-                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() + ' - ' + 'RefreshToken'+' - ' + plataform.settings.nickname + ' - '+ result.user_id + '\n');
-                    updateAccessToken(db, plataform._id, result.refresh_token,result.access_token);
-                  }
-                  else
-                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() + ' - ' + 'RefreshToken'+' - ' + plataform.settings.nickname + ' - '+ result.message + '\n');
-                });
-              });
+        db.collection('plataform').find({plataform: 'mercadolivre'}).toArray(
+          function(err, plataforms) {
+            if (err) {
+                console.log(err);
+            }else {
+                plataforms.map(
+                  function(plataform){
+                    var meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+                    meliObject.refreshAccessToken(
+                      function(err, result){
+                        if(!err && result.refresh_token){
+                          fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() + ' - ' + 'RefreshToken'+' - ' + plataform.settings.nickname + ' - '+ result.user_id + '\n');
+                          updateAccessToken(db, plataform._id, result.refresh_token,result.access_token);
+                        }
+                        else
+                          fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() + ' - ' + 'RefreshToken'+' - ' + plataform.settings.nickname + ' - '+ result.message + '\n');
+                      });
+                    }
+                );
+            }
           }
-        });      
+        );
       }
     });
 };
