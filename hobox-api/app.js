@@ -29,6 +29,7 @@ var products = require('./routes/products');
 var plataforms = require('./routes/plataforms');
 var orders = require('./routes/orders');
 let mapping = require('./routes/mapping');
+var categories = require('./routes/categories');
 
 // Database
 var mongo = require('mongoskin');
@@ -70,7 +71,7 @@ var swaggerDefinition = {
         }
     ]
   };
-  
+
   // options for the swagger docs
   var options = {
     // import swaggerDefinitions
@@ -78,7 +79,7 @@ var swaggerDefinition = {
     // path to the API docs
     apis: ['./routes/*.js'],
   };
-  
+
   // initialize swagger-jsdoc
   var swaggerSpec = swaggerJSDoc(options);
 // view engine setup
@@ -127,21 +128,21 @@ app.get('/swagger.json', function(req, res) {
     var token = req.body.token || req.query.token || req.headers['x-access-token'] || req.headers['token'];
         console.log(req.headers);
         if(token) {
-            return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
+            return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {
                 if (err) {
-                return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
+                return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });
                 } else {
                 //se tudo correr bem, salver a requisição para o uso em outras rotas
                 req.decoded = decoded;
-                console.log('aqui - ',req.decoded);               
+                console.log('aqui - ',req.decoded);
                 return next();
                 }
-            });           
+            });
         }else {
-            // se não tiver o token, retornar a mensagem            
-            return res.json({ success: false, message: 'Não há token!' });                 
-        } 
-}); 
+            // se não tiver o token, retornar a mensagem
+            return res.json({ success: false, message: 'Não há token!' });
+        }
+});
 //}
 
 app.use('/', index);
@@ -150,6 +151,7 @@ app.use('/products/', products);
 app.use('/plataforms/', plataforms);
 app.use('/orders/', orders);
 app.use('/mapping/', mapping);
+app.use('/categories/', categories);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
