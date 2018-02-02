@@ -50,32 +50,29 @@ exports.syncIntegrator = function(req, res){
   let db = req.db;
   //getCategorie(req);
   const ownerId = req.decoded._id;
-  //db.collection('product').drop();
-  //magento.xmlrpc.auto.integrator.product.itemsPaged('default', 1, 2, null, null, null, function (error, result) {
+  let categories = [];
+  db.collection('category').findOne({ owner: ownerId }, function(err, items) {
+    if(err){
+      return {
+        message: err
+      };
+    }
+    else{
+       return categories = items.categories;
+    }
+  });
     magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
       if(error)
         res.json(error);
       else{
         res.status(202).send('products has been saved');
-        //res.status(202).json(result);
         result.map(function(product){
-          //console.log(product.attributes.map(getValue('categories',obj)));
-         console.log(product.attributes.filter(obj => helper.products.getValue('categories',obj))[0]);
-         let categories = [];
-         //let categoriesCurrent = product.attributes.filter(obj=>getValue('categories',obj))[0].value.replace(/\s/g,'').split(";");
-
-        // console.log(categoriesCurrent);
-       /*categoriesCurrent.map(function(category){
-              categoria.map(function(categ){
-                  if(categ.category_id == category){
-                    categories.push(categ.name);
-                    return categ.name;
-                  }
-              });
-            });
-            */
-
-            product = {
+        let categoriesCurrent = product.attributes.filter(obj=> helper.products.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
+        let filtered = [];
+        if(categoriesCurrent){
+           filtered = categories.filter(f => categoriesCurrent.includes(f.id));
+        }
+              product = {
               id: product.attributes.filter(obj => helper.products.getValue('product_id',obj))[0].value,
               owner: ownerId,
               name : product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
@@ -83,7 +80,7 @@ exports.syncIntegrator = function(req, res){
               sku : product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
               status: product.attributes.filter(obj => helper.products.getValue('status',obj))[0].value,
               price: parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]),
-              //categories: categories,
+              categories: filtered,
               images: product.image_urls,
               attributes: product.attributes.filter(obj => helper.products.getAttributes(obj)),
               option_attributes: product.multiselect_attributes
