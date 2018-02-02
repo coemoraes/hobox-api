@@ -45,12 +45,13 @@ var productHandlers = require('../controllers/productsController.js');
  *             value:
  *               type: string
  *      options_attributes:
- *        schema:
  *          type: array
  *          items:
  *             $ref: '#/definitions/Attribute'
  *      price:
- *          type: number
+ *        type: number
+ *      qty:
+ *        type: number
  *
  *
  *
@@ -86,10 +87,13 @@ var productHandlers = require('../controllers/productsController.js');
  *                    images:
  *                      type: string
  *                    categories:
- *                      schema:
  *                        type: array
  *                        items:
  *                          $ref: '#/definitions/Category'
+ *                    price:
+ *                      type: number
+ *                    qty:
+ *                      type: number
  *
  *
  *
