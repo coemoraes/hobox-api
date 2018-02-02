@@ -6,6 +6,15 @@ var productHandlers = require('../controllers/productsController.js');
  *@swagger
  * definitions:
  *
+ *  Attribute:
+ *   type: object
+ *   properties:
+ *      key:
+ *          type: string
+ *      name:
+ *          type: string
+ *
+ *
  *  Product:
  *   type: object
  *   properties:
@@ -13,12 +22,19 @@ var productHandlers = require('../controllers/productsController.js');
  *          type: string
  *      sku:
  *          type: string
+ *      status:
+ *          type: string
  *      name:
  *          type: string
  *      description:
  *          type: string
  *      images:
  *          type: string
+ *      categories:
+ *        schema:
+ *          type: array
+ *          items:
+ *            $ref: '#/definitions/Category'
  *      attributes:
  *          type: array
  *          items:
@@ -28,6 +44,15 @@ var productHandlers = require('../controllers/productsController.js');
  *               type: string
  *             value:
  *               type: string
+ *      options_attributes:
+ *        schema:
+ *          type: array
+ *          items:
+ *             $ref: '#/definitions/Attribute'
+ *      price:
+ *          type: number
+ *
+ *
  *
 **/
 
@@ -60,6 +85,12 @@ var productHandlers = require('../controllers/productsController.js');
  *                      type: string
  *                    images:
  *                      type: string
+ *                    categories:
+ *                      schema:
+ *                        type: array
+ *                        items:
+ *                          $ref: '#/definitions/Category'
+ *
  *
  *
  */
@@ -115,7 +146,7 @@ router.get('/:sku',productHandlers.getProduct);
  *
  */
 //sync products integrator
-router.get('/magento/sync',productHandlers.syncIntegrator);
+router.get('/magento/sync',productHandlers.syncProductIntegrator);
 
 
 /**@swagger
