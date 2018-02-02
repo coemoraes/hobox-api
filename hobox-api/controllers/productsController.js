@@ -22,7 +22,9 @@ exports.getList =  function(req, res){
             name: item.name,
             description: item.description,
             images: item.images[0],
-            price: item.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]
+            categories: item.categories,
+            price: item.price,
+            qty: item.qty
           }
         }
       ));
@@ -74,15 +76,16 @@ exports.syncProductIntegrator = function(req, res){
               product = {
               owner: ownerId,
               id: product.attributes.filter(obj => helper.products.getValue('product_id',obj))[0].value,
-              sku : product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
-              name : product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
-              description: product.attributes.filter(obj => helper.products.getValue('description',obj))[0].value,
+              sku: product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
               status: product.attributes.filter(obj => helper.products.getValue('status',obj))[0].value,
-              price: parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]),
-              categories: filtered,
+              name: product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
+              description: product.attributes.filter(obj => helper.products.getValue('description',obj))[0].value,
               images: product.image_urls,
+              categories: filtered,
               attributes: product.attributes.filter(obj => helper.products.getAttributes(obj)),
-              option_attributes: product.multiselect_attributes
+              option_attributes: product.multiselect_attributes,
+              price: parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]),
+
             };
             db.collection('product').update(
               { id: product.id, owner: ownerId },
