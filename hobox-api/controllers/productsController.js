@@ -45,10 +45,9 @@ exports.getProduct =  function(req, res){
 
 }
 
-exports.syncIntegrator = function(req, res){
-  //var filter = magento.xmlrpc.auto.set_filter.sku("406");
+//synchonize product magento
+exports.syncProductIntegrator = function(req, res){
   let db = req.db;
-  //getCategorie(req);
   const ownerId = req.decoded._id;
   let categories = [];
   db.collection('category').findOne({ owner: ownerId }, function(err, items) {
@@ -61,7 +60,7 @@ exports.syncIntegrator = function(req, res){
        return categories = items.categories;
     }
   });
-    magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
+  magento.xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
       if(error)
         res.json(error);
       else{
@@ -73,11 +72,11 @@ exports.syncIntegrator = function(req, res){
            filtered = categories.filter(f => categoriesCurrent.includes(f.id));
         }
               product = {
-              id: product.attributes.filter(obj => helper.products.getValue('product_id',obj))[0].value,
               owner: ownerId,
+              id: product.attributes.filter(obj => helper.products.getValue('product_id',obj))[0].value,
+              sku : product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
               name : product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
               description: product.attributes.filter(obj => helper.products.getValue('description',obj))[0].value,
-              sku : product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
               status: product.attributes.filter(obj => helper.products.getValue('status',obj))[0].value,
               price: parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]),
               categories: filtered,
