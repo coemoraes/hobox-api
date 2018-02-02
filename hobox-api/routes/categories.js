@@ -74,11 +74,14 @@ router.get('/magento/sync',categoriesHandlers.syncCategories);
  *         schema:
  *           type: string
  *       - in: body
- *         name: body
- *         description: name of the category
- *         required: true
+ *         name: category
+ *         description: category name
  *         schema:
- *          type: string
+ *          type: object
+ *          properties:
+ *            name:
+ *              type: string
+ *
  *     produces:
  *       - application/json
  *     responses:
@@ -88,6 +91,7 @@ router.get('/magento/sync',categoriesHandlers.syncCategories);
  *           type: string
  *
  */
+
 //update category
 router.put('/:id',categoriesHandlers.updateCategory);
 

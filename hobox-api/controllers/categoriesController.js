@@ -20,18 +20,19 @@ exports.updateCategory =  function(req, res){
   let db = req.db;
   const ownerId = req.decoded._id;
   let id = req.params.id;
-  let name = req.body;
+  let name = req.body.name;
 
-  db.collection('category').update(
-    { owner: ownerId, categories: id },
+  db.collection('category').findOneAndUpdate(
+    { owner: ownerId, "categories.id": id },
     { $set: { "categories.$.name": name } },
+    { returnOriginal: false },
      function(err, result) {
       if(err){
         return res.status(400).send({
           message: err
         });
       }else{
-        return res.json('ok');
+        return res.json(result.value);
       }
     }
   );
