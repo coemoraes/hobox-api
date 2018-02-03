@@ -128,6 +128,7 @@ exports.syncStock = function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
   let productsIds=[];
+  const _emailCurrent = req.decoded.email;
 
   db.collection('product').find({ owner: ownerId }).toArray(
     function(err, products){
@@ -137,13 +138,23 @@ exports.syncStock = function(req, res){
             return product.id;
           }
         );
-        magento.xmlrpc.auto.catalog.product.stock.list(productsIds,
-          function(error, result) {
-            if(!error)
-              result.map(product => {
-                updateStock(product.product_id, product.qty, req);
-              });
-              return res.json('sync started');
+        db.collection('plataform').findOne(
+          { plataform: 'magento', owner: _emailCurrent },
+          function(err, plataform) {
+            if (err) {
+                res.status(400).send(err);
+            }else {
+              magento(helper.magento.getConfig(plataform)).xmlrpc.auto.catalog.product.stock.list(
+                productsIds,
+                function(error, result) {
+                  if(!error)
+                    result.map(product => {
+                      updateStock(product.product_id, product.qty, req);
+                    });
+                    return res.status(202).send('sync started');
+                }
+              );
+            }
           }
         );
       }
