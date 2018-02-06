@@ -11,7 +11,7 @@ exports.getList =  function(req, res){
   let db = req.db;
   let userId = req.decoded._id;
 
-  db.collection('product').find({owner: userId}).toArray( function(err, items) {
+  db.collection('product').find({owner: userId}).toArray(function(err, items) {
     if(err)
       return res.json(err);
     else
@@ -95,6 +95,7 @@ exports.syncProductIntegrator = function(req, res){
                   status: product.attributes.filter(obj => helper.products.getValue('status',obj))[0].value,
                   name: product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
                   description: product.attributes.filter(obj => helper.products.getValue('description',obj))[0].value,
+                  weight: parseFloat(product.attributes.filter(obj => helper.products.getValue('weight',obj)).map(obj => { return obj.value } )[0]),
                   images: product.image_urls,
                   categories: filtered,
                   attributes: product.attributes.filter(obj => helper.products.getAttributes(obj)),

@@ -11,7 +11,8 @@ exports.getAttributes =  function(obj){
       obj.key!='name' &&
       obj.key!='sku' &&
       obj.key!='product_id' &&
-      obj.key!= 'description'
+      obj.key!= 'description' &&
+      obj.key!= 'weight'
     )
       return obj;
 }
