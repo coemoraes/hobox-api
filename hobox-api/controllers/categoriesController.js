@@ -1,5 +1,6 @@
 
 let magento = require('../lib/magento.js');
+const meli = require('mercadolibre');
 const helper = require('../helpers/index');
 
 function organizeCategory(result,parent){
@@ -116,4 +117,35 @@ exports.getCategories =  function(req, res){
        return res.json(items.categories);
     }
   });
+};
+
+
+exports.syncCategoriesML = function(req, res){
+  let db = req.db;
+  categories = [];
+  var result = [];
+  const ownerId = req.decoded._id;
+  const mercadolivreCredentials = req.mercadolivreCredentials;
+
+  db.collection('plataform').findOne(
+    { plataform: 'mercadolivre', owner: ownerId },
+    function(err, plataform) {
+        if (err) {
+            res.status(400).send(err);
+        }else {
+          let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+          let sellerId = plataform.settings.seller;
+          meliObject.get('/sites/MLB/categories',
+              function(err, result){
+                  if(err)
+                      res.json(err);
+                  else{
+                      res.json(result);
+                  }
+
+              }
+          );
+        }
+    }
+  )
 };
