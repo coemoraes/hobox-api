@@ -53,7 +53,6 @@ exports.syncProductIntegrator = function(req, res){
   let db = req.db;
   const ownerId = req.decoded._id;
   let categories = [];
-  const _emailCurrent = req.decoded.email;
 
   //get categories
   db.collection('category').findOne({ owner: ownerId }, function(err, items) {
@@ -69,7 +68,7 @@ exports.syncProductIntegrator = function(req, res){
 
   //get plataform config
   db.collection('plataform').findOne(
-    { plataform: 'magento', owner: _emailCurrent },
+    { plataform: 'magento', owner: ownerId },
     function(err, plataform) {
         if (err) {
             res.status(400).send(err);
@@ -129,7 +128,6 @@ exports.syncStock = function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
   let productsIds=[];
-  const _emailCurrent = req.decoded.email;
 
   db.collection('product').find({ owner: ownerId }).toArray(
     function(err, products){
@@ -140,7 +138,7 @@ exports.syncStock = function(req, res){
           }
         );
         db.collection('plataform').findOne(
-          { plataform: 'magento', owner: _emailCurrent },
+          { plataform: 'magento', owner: ownerId },
           function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
