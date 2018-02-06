@@ -29,30 +29,29 @@ let getOrdersML = function(req, res, _offset=0){
                                     if(err)
                                         fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
                                     else{
-                                    let statusMapped = null;
-                                    statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
-                                    statusMapped = helper.mapping.hoboxStatus.filter(function(val){
-                                        if(val.value == statusMapped)
-                                                return val;
-                                    })[0];
+                                        let statusMapped = null;
+                                        statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
+                                        statusMapped = helper.mapping.hoboxStatus.filter(function(val){
+                                            if(val.value == statusMapped)
+                                                    return val;
+                                        })[0];
 
-                                    let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
+                                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
 
-                                    let current = {
-                                            owner: ownerId,
-                                            id: order.id,
-                                            plataform: currentPlataform,
-                                            status: statusMapped,
-                                            dateCreated: new Date(order.date_created),
-                                            shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
-                                            shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
-                                            shippingAddress: currentAddress,
-                                            tracking_number: ship.tracking_number,
-                                            buyer: customer,
-                                            orderItems: order.order_items,
-                                            total: order.total_amount
+                                        let current = {
+                                                owner: ownerId,
+                                                id: order.id,
+                                                plataform: currentPlataform,
+                                                status: statusMapped,
+                                                dateCreated: new Date(order.date_created),
+                                                shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
+                                                shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
+                                                shippingAddress: currentAddress,
+                                                tracking_number: ship.tracking_number,
+                                                buyer: customer,
+                                                orderItems: order.order_items,
+                                                total: order.total_amount
                                         }
-
                                         saveOrder(req, current);
                                     }
                                 }
@@ -170,9 +169,9 @@ exports.getOrder = function(req, res){
 exports.getOrdersFromMercadoLivre = function(req, res){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
-    const _emailCurrent = req.decoded.email;
+    const ownerId = req.decoded._id;
     db.collection('plataform').findOne(
-        { plataform: 'mercadolivre', owner: _emailCurrent },
+        { plataform: 'mercadolivre', owner: ownerId },
         function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
@@ -190,10 +189,9 @@ exports.getOrdersFromMercadoLivre = function(req, res){
 exports.getShippingML = function(req, res){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
-    const _emailCurrent = req.decoded.email;
     const ownerId = req.decoded._id;
     console.log('entrou');
-    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: _emailCurrent},  function(err, plataform) {
+    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: ownerId},  function(err, plataform) {
         if (err) {
             res.status(400).send(err);
         }else {
@@ -216,14 +214,13 @@ exports.getShippingML = function(req, res){
 
 exports.sendOrderToMagento= function(req, res){
     let db = req.db;
-    const _emailCurrent = req.decoded.email;
     const ownerId = req.decoded._id;
     db.collection('orders').find({ owner: ownerId }).sort({id:-1}).toArray(
         function(err, orders){
             if(err)
                 res.json(err);
             else{
-                db.collection('plataform').findOne({owner: _emailCurrent, plataform:'magento'},
+                db.collection('plataform').findOne({owner: ownerId, plataform:'magento'},
                     function(err,currentPlataform){
                         if(err)
                             console.log(err);
