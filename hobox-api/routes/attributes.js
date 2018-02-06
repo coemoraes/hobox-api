@@ -19,7 +19,7 @@ var attributesHandlers = require('../controllers/attributesController');
 /**
  *@swagger
  * /attributes/magento/sync:
- *   get:
+ *   post:
  *     tags:
  *       - Attributes
  *     description: sync categories
@@ -35,7 +35,7 @@ var attributesHandlers = require('../controllers/attributesController');
  */
 
 //get all attributes from magento plataform
-router.get('/magento/sync',attributesHandlers.syncAttributes);
+router.post('/magento/sync',attributesHandlers.syncAttributes);
 
 
 /**

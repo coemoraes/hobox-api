@@ -52,6 +52,8 @@ var productHandlers = require('../controllers/productsController.js');
  *        type: number
  *      qty:
  *        type: number
+ *      weight:
+ *        type: number
  *
  *
  *
@@ -97,6 +99,7 @@ var productHandlers = require('../controllers/productsController.js');
  *
  *
  *
+ *
  */
 
 //get all products
@@ -132,13 +135,10 @@ router.get('/',productHandlers.getList);
 //get a specific product
 router.get('/:sku',productHandlers.getProduct);
 
-//get categories
-//router.get('/categories',productHandlers.getCategories);
-
 /**
  *@swagger
  * /products/magento/sync:
- *   get:
+ *   post:
  *     tags:
  *       - Products
  *     description: Synchronize products with magento plataform
@@ -150,12 +150,12 @@ router.get('/:sku',productHandlers.getProduct);
  *
  */
 //sync products integrator
-router.get('/magento/sync',productHandlers.syncProductIntegrator);
+router.post('/magento/sync',productHandlers.syncProductIntegrator);
 
 
 /**@swagger
 * /products/magento/sync/stock:
-*   get:
+*   post:
 *     tags:
 *       - Products
 *     description: Synchronize stock of product from magento plataform
@@ -168,7 +168,7 @@ router.get('/magento/sync',productHandlers.syncProductIntegrator);
 */
 
 //sync stock of products
-router.get('/magento/sync/stock',productHandlers.syncStock);
+router.post('/magento/sync/stock',productHandlers.syncStock);
 
 
 //sync products

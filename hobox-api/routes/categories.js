@@ -41,7 +41,7 @@ router.get('/',categoriesHandlers.getCategories);
 /**
  *@swagger
  * /categories/magento/sync:
- *   get:
+ *   post:
  *     tags:
  *       - Categories
  *     description: sync categories
@@ -57,7 +57,7 @@ router.get('/',categoriesHandlers.getCategories);
  */
 
 //get all categories from magento plataform
-router.get('/magento/sync',categoriesHandlers.syncCategories);
+router.post('/magento/sync',categoriesHandlers.syncCategories);
 
 /**
  *@swagger
