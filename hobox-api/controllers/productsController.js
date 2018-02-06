@@ -1,9 +1,6 @@
-//var _config = require("../config.json");
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 let magento = require('../lib/magento.js');
 const helper = require('../helpers/index');
-let categoria = [];
-
 
 
 //get list of products

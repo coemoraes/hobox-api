@@ -1,6 +1,3 @@
-var _config = require("../config.json");
-var magento = require('../lib/magento.js')(_config);
-
 
 exports.updateAttribute =  function(req, res){
   let db = req.db;
@@ -9,7 +6,7 @@ exports.updateAttribute =  function(req, res){
   let name = req.body.name;
 
   db.collection('attibute').findOneAndUpdate(
-    { owner: ownerId, "categories.name": name },
+    { owner: ownerId, "attributes.name": name },
     { $set: { "attibute.$.label": label } },
     { returnOriginal: false },
      function(err, result) {
