@@ -4,20 +4,20 @@ const mappingController = require('../controllers/mappingController');
 exports.setMagento = function(req, res){
     let db = req.db;
     var fs = require("fs");
-    const _emailCurrent = req.decoded.email;
+    const ownerId = req.decoded._id;
     let plataform = req.body.plataform;
-    plataform.owner = _emailCurrent;
+    plataform.owner = ownerId;
     console.log(plataform);
 
     if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
-      
-        if(!plataform._id != null && db.collection('plataform').find( plataform=>{ plataform: 'magento' } ).count() > 0) {      
+
+        if(!plataform._id != null && db.collection('plataform').find( plataform=>{ plataform: 'magento' } ).count() > 0) {
             return res.status(400).send({
                 status:'not allowed',
                 message: 'plataforma já cadastrada'
-            });    
+            });
         }
-        else{ 
+        else{
             db.collection('plataform').save(plataform,  function(err, plataform) {
                 if (err) {
                     return res.status(400).send({
@@ -25,7 +25,7 @@ exports.setMagento = function(req, res){
                     });
                 }
             });
-            db.collection('plataform').findOne({plataform:'magento'}, 
+            db.collection('plataform').findOne({plataform:'magento'},
                 function(err, plataform) {
                     if (err) {
                         console.log(err);
@@ -38,14 +38,14 @@ exports.setMagento = function(req, res){
                             login: plataform.settings.username,
                             pass: plataform.settings.password
                         };
-                        
+
                         fs.writeFile("./config.json",JSON.stringify(config) , (err) => {
                             if (err) {
                                 console.error(err);
                                 return;
                             };
                             console.log("File has been created");
-                        });             
+                        });
                         }
                         else{
                             console.log('There is not a plataform');
@@ -53,13 +53,13 @@ exports.setMagento = function(req, res){
                     }
                 }
             );
-            res.json({status:'ok'});   
+            res.json({status:'ok'});
         }
     }else{
         res.status(400).json({
             status: 'fail',
             message: 'dados incompletos'
-        });   
+        });
     }
 
   };
@@ -67,8 +67,8 @@ exports.setMagento = function(req, res){
    //should be removed
   exports.getMagento = function(req, res){
     let db = req.db;
-    const _emailCurrent = req.decoded.email; 
-    db.collection('plataform').findOne({_id: req.params.id, owner: _emailCurrent}, function(err, plataform) {
+    const ownerId = req.decoded._id;
+    db.collection('plataform').findOne({_id: req.params.id, owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -80,11 +80,11 @@ exports.setMagento = function(req, res){
 
 exports.delPlataform = function(req, res){
     let db = req.db;
-    const _emailCurrent = req.decoded.email;
-    const id  = JSON.parse(req.params.id); 
-    
-    
-    db.collection('plataform').deleteOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+    const ownerId = req.decoded._id;
+    const id  = JSON.parse(req.params.id);
+
+
+    db.collection('plataform').deleteOne({_id: id, owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -93,16 +93,16 @@ exports.delPlataform = function(req, res){
         }
     );
   };
-  
+
 exports.list = function(req, res){
     let db = req.db;
     //db.collection('plataform').drop();
-    const _emailCurrent = req.decoded.email;
-    db.collection('plataform').find({owner: _emailCurrent}).toArray(function(err, plataforms) {
+    const ownerId = req.decoded._id;
+    db.collection('plataform').find({owner: ownerId}).toArray(function(err, plataforms) {
             if (err) {
                 res.status(400).send(err);
             }else {
-               let result =  plataforms.map( function(plataform){                    
+               let result =  plataforms.map( function(plataform){
                     return ({
                         _id: plataform._id,
                         url: plataform.settings.url,
@@ -123,8 +123,8 @@ exports.authMercadoLivre = function(req, res){
 
 exports.setMercadoLivre = function(req, res){
     let db = req.db;
-    const _emailCurrent = req.decoded.email; 
-    const id  = JSON.parse(req.body.plataform._id); 
+    const ownerId = req.decoded._id;
+    const id  = JSON.parse(req.body.plataform._id);
     const emailMl  = req.body.plataform.settings.email;
     let mappingOrderStatus = helper.mapping.mercadolivreStatus();
     //console.log(mappingOrderStatus);
@@ -133,7 +133,7 @@ exports.setMercadoLivre = function(req, res){
         if(err)
             return res.send(err);
         else{
-            plataform.owner = _emailCurrent;
+            plataform.owner = ownerId;
             plataform.mappedOrderStatus = mappingOrderStatus;
             if(plataform.settings.email != emailMl)
                 res.send('error');
@@ -151,8 +151,8 @@ exports.setMercadoLivre = function(req, res){
 exports.getMercadoLivre = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
-    const _emailCurrent = req.decoded.email; 
-    db.collection('plataform').findOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+    const ownerId = req.decoded._id;
+    db.collection('plataform').findOne({_id: id, owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -165,8 +165,8 @@ exports.getMercadoLivre = function(req, res){
 exports.getPLataformById = function(req, res){
             let db = req.db;
             const id  = JSON.parse(req.params.id);
-            const _emailCurrent = req.decoded.email; 
-            db.collection('plataform').findOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+            const ownerId = req.decoded._id;
+            db.collection('plataform').findOne({_id: id, owner: ownerId}, function(err, plataform) {
                     if (err) {
                         res.status(400).send(err);
                     }else {
@@ -180,8 +180,8 @@ exports.getPLataformById = function(req, res){
 exports.getOrderStatus = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
-    const _emailCurrent = req.decoded.email; 
-    db.collection('plataform').findOne({_id: id, owner: _emailCurrent}, function(err, plataform) {
+    const ownerId = req.decoded._id;
+    db.collection('plataform').findOne({_id: id, owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -197,10 +197,10 @@ exports.getOrderStatus = function(req, res){
 exports.updateOrderStatus = function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
-    const _emailCurrent = req.decoded.email;
+    const ownerId = req.decoded._id;
     const orderStatusUpdated = req.body.mappedStatus;
     db.collection('plataform').update(
-        { _id: id, owner: _emailCurrent }, 
+        { _id: id, owner: ownerId },
         {
             $set:{mappedOrderStatus: orderStatusUpdated}
         },
