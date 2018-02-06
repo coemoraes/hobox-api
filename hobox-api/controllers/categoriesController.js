@@ -1,5 +1,6 @@
-var _config = require("../config.json");
-var magento = require('../lib/magento.js')(_config);
+
+let magento = require('../lib/magento.js');
+const helper = require('../helpers/index');
 
 function organizeCategory(result,parent){
   if(result.length>0){
@@ -66,29 +67,38 @@ exports.syncCategories = function(req, res){
   var result = [];
   const ownerId = req.decoded._id;
 
-  magento.xmlrpc.auto.catalog.category.tree(1,"default", function (error, item) {
-    if(error){
-      return res.status(400).send({
-        message: error
-      });
-    }
-    else{
-      organizeCategory(item.children,item.name);
-      db.collection('category').update(
-        { owner: ownerId },
-        { owner: ownerId, categories: categories },
-        { upsert: true },
-         function(err, items) {
-          if(err){
-            return res.status(400).send({
-              message: err
-            });
-          }else
-            res.json(categories);
+  db.collection('plataform').findOne(
+    { plataform: 'magento', owner: ownerId },
+    function(err, plataform) {
+        if (err) {
+            res.status(400).send(err);
+        }else {
+          magento(helper.magento.getConfig(plataform)).xmlrpc.auto.catalog.category.tree(1,"default", function (error, item) {
+              if(error){
+                return res.status(400).send({
+                  message: error
+                });
+              }
+              else{
+                organizeCategory(item.children,item.name);
+                db.collection('category').update(
+                  { owner: ownerId },
+                  { owner: ownerId, categories: categories },
+                  { upsert: true },
+                  function(err, items) {
+                    if(err){
+                      return res.status(400).send({
+                        message: err
+                      });
+                    }else
+                      res.json(categories);
+                  }
+                );
+              }
+          });
         }
-      );
     }
-  });
+  )
 };
 
 exports.getCategories =  function(req, res){
