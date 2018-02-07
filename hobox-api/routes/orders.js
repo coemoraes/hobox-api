@@ -162,7 +162,7 @@ router.get('/shipping',orderHandlers.getShippingML);
 router.get('/sync',orderHandlers.sendOrderToMagento);
 
 //get summary of orders
-router.get('/summary', orderHandlers.getOrdersSummaryReports);
+router.get('/reports/summary', orderHandlers.getOrdersSummaryReports);
 
 /**
  *@swagger
@@ -192,7 +192,7 @@ router.get('/summary', orderHandlers.getOrdersSummaryReports);
  */
 
 //get reports of orders
-router.get('/reports/dates', orderHandlers.getOrdersReportsByDate);
+router.get('/reports/lastMonth', orderHandlers.getOrdersReportsByDate);
 
 /**
  *@swagger
@@ -230,7 +230,7 @@ router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
 
 
 //sync orders hobox with mercado livre
-router.get('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
+router.post('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
 
 
 module.exports = router;
