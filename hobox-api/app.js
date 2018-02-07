@@ -30,6 +30,7 @@ var plataforms = require('./routes/plataforms');
 var orders = require('./routes/orders');
 let mapping = require('./routes/mapping');
 var categories = require('./routes/categories');
+var attributes = require('./routes/attributes');
 
 // Database
 var mongo = require('mongoskin');
@@ -152,6 +153,7 @@ app.use('/plataforms/', plataforms);
 app.use('/orders/', orders);
 app.use('/mapping/', mapping);
 app.use('/categories/', categories);
+app.use('/attributes/', attributes);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
