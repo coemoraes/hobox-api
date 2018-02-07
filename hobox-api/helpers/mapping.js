@@ -59,13 +59,13 @@ exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusS
 exports.getMercadoLivreCustomer = function(buyer){
 
     return {
-        firstName: buyer.firstName,
-        lastName: buyer.LastName,
+        firstName: buyer.first_name,
+        lastName: buyer.last_name,
         nickname: buyer.nickname,
         email: buyer.email,
         vatNumber: buyer.billing_info.doc_number,
         phones: [
-            `${buyer.phone.area_code} ${buyer.phone.number}`,
+            `${buyer.phone.area_code ? buyer.phone.area_code : ''} ${buyer.phone.number ? buyer.phone.number : ''}`,
             `${buyer.alternative_phone.area_code} ${buyer.alternative_phone.number}`
         ],
     }
@@ -78,7 +78,7 @@ exports.getMercadoLivreShippingAddress = function(address){
         street: address.address_line,
         number: address.street_number,
         neighborhood: address.neighborhood.name,
-        complement: adddress.comment,
+        complement: address.comment,
         city: address.city.name,
         region: address.state,
         postcode: address.zip_code,

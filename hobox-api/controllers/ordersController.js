@@ -44,7 +44,7 @@ let getOrdersML = function(req, res, _offset=0){
                                                 plataform: currentPlataform,
                                                 status: statusMapped,
                                                 dateCreated: new Date(order.date_created),
-                                                shippingMethod: `${order.shipping.shipping_mode} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
+                                                shippingMethod: `${order.shipping.shipping_mode ? order.shipping.shipping_mode : ''} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
                                                 shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
                                                 shippingAddress: currentAddress,
                                                 tracking_number: ship.tracking_number,
@@ -63,7 +63,7 @@ let getOrdersML = function(req, res, _offset=0){
                                 if(val.value == statusMapped)
                                     return val;
                             })[0];
-                            let currentAddress = helper.mapping.getMercadoLivreShippingAddress(order.receiver_address);
+                            let currentAddress = '';
 
                             let current = {
                                 owner: ownerId,
@@ -129,6 +129,7 @@ let setSyncOrder = function(currentSync, orderId){
 
 //list orders
 exports.listOrders = function(req, res){
+    console.log('entrou orders');
     let db = req.db;
     let ownerId = req.decoded._id;
     const limit = req.query.limit ? req.query.limit : 100;
@@ -176,11 +177,15 @@ exports.getOrdersFromMercadoLivre = function(req, res){
             if (err) {
                 res.status(400).send(err);
             }else {
-                req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-                req.seller = plataform.settings.seller;
-                req.mappedOrderStatus = plataform.mappedOrderStatus;
-                getOrdersML(req,res);
-                res.json('processando...');
+                if(plataform){
+                    req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+                    req.seller = plataform.settings.seller;
+                    req.mappedOrderStatus = plataform.mappedOrderStatus;
+                    getOrdersML(req,res);
+                    res.json('processando...');
+                }else{
+                    return res.status().send('There is not mercado livre platform registred ')
+                }
             }
         }
     );
@@ -283,7 +288,7 @@ exports.getOrdersProductsReports = function(req, res){
                       _id:"$orderItems.item.seller_custom_field",
                       qty: {$sum: 1},
                       itemsSold: { $addToSet: "$orderItems.item.title"},
-                      total: { $sum: "$totalAmount" }
+                      total: { $sum: "$total" }
                 },
             },
             {
@@ -332,12 +337,12 @@ exports.getOrdersSummaryReports = function(req, res){
             {
                     _id:"_id",
                     orderNumber: {$sum: 1},
-                    total: { $sum: "$totalAmount" },
+                    total: { $sum: "$total" },
             },
         },
         function(err, orders){
             if(err)
-            res.json(err);
+                res.json(err);
             else{
 
                 res.json(orders[0]);
@@ -368,7 +373,7 @@ exports.getOrdersReportsByDate = function(req, res){
             {
                     _id: { $dateToString: { format: "%Y-%m-%d", date: "$dateCreated" } },
                     qty: {$sum: 1},
-                    total: { $sum: "$totalAmount" },
+                    total: { $sum: "$total" },
             },
         },
         {
