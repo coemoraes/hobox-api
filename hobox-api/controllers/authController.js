@@ -7,13 +7,13 @@ exports.sign_in = function(req, res) {
     const key = req.app.get('superNode-auth');
     //console.log(req.body);
     //clear body request
-    req.body.email = req.body.email.trim();
-    req.body.password = req.body.password.trim();
+    const currentEmail = req.body.credentials.email.trim();
+    const currentPassword =  req.body.credentials.password.trim();
 
-    db.collection('user').findOne({ email: req.body.email},
+    db.collection('user').findOne({ email: currentEmail},
         function(err, user) {
             if (err) throw err;
-            if (!user || !bcrypt.compareSync(req.body.password, user.password)) {
+            if (!user || !bcrypt.compareSync(currentPassword, user.password)) {
                 return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
             }
             return res.json({ username: user.fullName, token: jwt.sign({ email: user.email, fullName: user.fullName, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
