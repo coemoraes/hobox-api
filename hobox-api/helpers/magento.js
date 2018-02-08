@@ -1,5 +1,5 @@
 
-exports.setConfig = function(plataform){
+exports.getConfig = function(plataform){
     let config = {
         host:  plataform.settings.url,
         port: "443",
@@ -67,7 +67,7 @@ exports.formatOrder = function(order){
                 secondary_phone: order.buyer.alternative_phone.area_code+' '+order.buyer.alternative_phone.number,
                 fax: '',
             },
-            items: itemsCurrent        
+            items: itemsCurrent
         }
     }else{
         formatedOrder = {
@@ -111,7 +111,7 @@ exports.formatOrder = function(order){
                 secondary_phone: order.buyer.alternative_phone.area_code+' '+order.buyer.alternative_phone.number,
                 fax: '',
             },
-            items: itemsCurrent        
+            items: itemsCurrent
         }
     }
 
