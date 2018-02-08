@@ -73,7 +73,9 @@ exports.getMercadoLivreCustomer = function(buyer){
 };
 
 exports.getMercadoLivreShippingAddress = function(address){
-
+    if(!address){
+        return null;
+    }
     return {
         street: address.address_line,
         number: address.street_number,
