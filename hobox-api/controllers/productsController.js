@@ -6,27 +6,35 @@ const helper = require('../helpers/index');
 //get list of products
 exports.getList =  function(req, res){
   let db = req.db;
-  let userId = req.decoded._id;
-
-  db.collection('product').find({owner: userId}).toArray(function(err, items) {
-    if(err)
-      return res.json(err);
-    else
-      return res.json(items.map(item =>
-        {
-          return {
-            id: item.id,
-            sku: item.sku,
-            status: item.status,
-            name: item.name,
-            description: item.description,
-            images: item.images[0],
-            categories: item.categories,
-            price: item.price,
-            qty: item.qty
+  let ownerId = req.decoded._id;
+  const limit = req.query.limit ? req.query.limit : 100;
+  const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
+  db.collection('product').find({ owner: ownerId }).count(function(err, count){
+    db.collection('product').find({owner: ownerId}).sort({'id': 1}).limit(limit).skip(page).toArray(function(err, items) {
+      if(err)
+        return res.json(err);
+      else
+        return res.json(
+          {
+            products: items.map(item =>
+              {
+                return {
+                  id: item.id,
+                  sku: item.sku,
+                  status: item.status,
+                  name: item.name,
+                  description: item.description,
+                  image: item.images[0],
+                  categories: item.categories,
+                  price: item.price,
+                  qty: item.qty
+                }
+              }),
+            total: count,
+            pages: Math.ceil(count/limit)
           }
-        }
-      ));
+        );
+    });
   });
 
 }
