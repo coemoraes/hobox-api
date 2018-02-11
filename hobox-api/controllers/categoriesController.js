@@ -75,12 +75,14 @@ exports.syncCategories = function(req, res){
             res.status(400).send(err);
         }else {
           magento(helper.magento.getConfig(plataform)).xmlrpc.auto.catalog.category.tree(1,"default", function (error, item) {
-              if(error){
+            if(error){
+                console.log('entrou erro');
                 return res.status(400).send({
-                  message: error
+                  message: 'dados da plataforma estão incorretos'
                 });
               }
               else{
+                console.log(item);
                 organizeCategory(item.children,item.name);
                 db.collection('category').update(
                   { owner: ownerId },
@@ -92,11 +94,16 @@ exports.syncCategories = function(req, res){
                         message: err
                       });
                     }else
-                      res.json(categories);
+                      res.json(
+                        {
+                          message: 'dados salvos com sucesso',
+                          categories: categories
+                        }
+                      );
                   }
                 );
               }
-          });
+          })
         }
     }
   )
