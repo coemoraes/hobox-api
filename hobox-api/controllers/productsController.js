@@ -9,8 +9,14 @@ exports.getList =  function(req, res){
   let ownerId = req.decoded._id;
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
-  db.collection('product').find({ owner: ownerId }).count(function(err, count){
-    db.collection('product').find({owner: ownerId}).sort({'id': 1}).limit(limit).skip(page).toArray(function(err, items) {
+  let filter = [];
+  req.query.sku ? filter.push({ sku: req.query.sku }) : null;
+  req.query.name ? filter.push({ name: {$regex : /tubo/} }) : null;
+  if(filter.length < 1)
+    filter.push({})
+
+  db.collection('product').find({ owner: ownerId,  $or: filter }).count(function(err, count){
+    db.collection('product').find({owner: ownerId, $or: filter}).sort({'id': 1}).limit(limit).skip(page).toArray(function(err, items) {
       if(err)
         return res.json(err);
       else
@@ -78,19 +84,20 @@ exports.syncProductIntegrator = function(req, res){
         if (err) {
             res.status(400).send(err);
         }else {
+          res.status(202).send('products has been saved');
           //call magento - receive list of products from magento
           magento(helper.magento.getConfig(plataform)).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
             if(error)
               res.json(error);
             else{
-              res.status(202).send('products has been saved');
-
               result.map(function(product){
                 let categoriesCurrent = product.attributes.filter(obj=> helper.products.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
                 let filtered = [];
                 if(categoriesCurrent){
                   filtered = categories.filter(f => categoriesCurrent.includes(f.id));
                 }
+
+                const priceCurrent = parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]);
 
                 product = {
                   owner: ownerId,
@@ -104,7 +111,7 @@ exports.syncProductIntegrator = function(req, res){
                   categories: filtered,
                   attributes: product.attributes.filter(obj => helper.products.getAttributes(obj)),
                   option_attributes: product.multiselect_attributes,
-                  price: parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]),
+                  price: !isNaN(priceCurrent) ? priceCurrent : 0
                 };
 
                 //save product
