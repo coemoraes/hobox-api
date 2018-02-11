@@ -1,6 +1,7 @@
 const helper = require('../helpers/index');
 const mappingController = require('../controllers/mappingController');
 const categoriesController = require('./categoriesController');
+const ObjectId = require('mongodb').ObjectId;
 
 exports.setMagento = function(req, res){
     let db = req.db;
@@ -60,31 +61,17 @@ exports.setMagento = function(req, res){
 
   };
 
-   //should be removed
-  exports.getMagento = function(req, res){
-    let db = req.db;
-    const ownerId = req.decoded._id;
-    db.collection('plataform').findOne({_id: JSON.parse(req.params.id), owner: ownerId}, function(err, plataform) {
-            if (err) {
-                res.status(400).send(err);
-            }else {
-                res.status(200).send(plataform);
-            }
-        }
-    );
-  };
 
 exports.delPlataform = function(req, res){
     let db = req.db;
     const ownerId = req.decoded._id;
-    const id  = JSON.parse(req.params.id);
-
+    const id = req.params.id.length === 24 ? ObjectId(req.params.id) : JSON.parse(req.params.id);
 
     db.collection('plataform').deleteOne({_id: id, owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
-                res.status(200).send('ok');
+                res.status(200).send('plataform deleted');
             }
         }
     );
@@ -92,7 +79,6 @@ exports.delPlataform = function(req, res){
 
 exports.list = function(req, res){
     let db = req.db;
-    //db.collection('plataform').drop();
     const ownerId = req.decoded._id;
     db.collection('plataform').find({owner: ownerId}).toArray(function(err, plataforms) {
             if (err) {
@@ -111,20 +97,21 @@ exports.list = function(req, res){
     );
   };
 
+
 exports.authMercadoLivre = function(req, res){
     let db = req.db;
     const mercadolivreCredentials = req.mercadolivreCredentials;
     res.json("http://auth.mercadolivre.com.br/authorization?response_type=code&client_id=" +  mercadolivreCredentials.clientId);
-  }
+}
+
 
 exports.setMercadoLivre = function(req, res){
     let db = req.db;
     const ownerId = req.decoded._id;
-    const id  = JSON.parse(req.body.plataform._id);
+    const idClient  = JSON.parse(req.body.plataform._id);
     const emailMl  = req.body.plataform.settings.email;
     let mappingOrderStatus = helper.mapping.mercadolivreStatus();
-    //console.log(mappingOrderStatus);
-    db.collection('plataform').findOne({_id: id},
+    db.collection('plataform').findOne({_id: idClient},
         function(err, plataform){
         if(err)
             return res.send(err);
@@ -143,42 +130,26 @@ exports.setMercadoLivre = function(req, res){
     });
   };
 
-  //should be removed
-exports.getMercadoLivre = function(req, res){
+
+exports.getPLataformById = function(req, res){
     let db = req.db;
-    const id  = JSON.parse(req.params.id);
+    const id = req.params.id.length === 24 ? ObjectId(req.params.id) : JSON.parse(req.params.id);
     const ownerId = req.decoded._id;
     db.collection('plataform').findOne({_id: id, owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
+                console.log(plataform);
                 res.status(200).send(plataform);
             }
         }
     );
-  };
-
-exports.getPLataformById = function(req, res){
-            let db = req.db;
-            const ObjectId = require('mongodb').ObjectId;
-            const id  = req.params.id;
-            console.log(id);
-            const ownerId = req.decoded._id;
-            db.collection('plataform').findOne({_id: ObjectId(id), owner: ownerId}, function(err, plataform) {
-                    if (err) {
-                        res.status(400).send(err);
-                    }else {
-                        console.log(plataform);
-                        res.status(200).send(plataform);
-                    }
-                }
-            );
 };
 
 
 exports.getOrderStatus = function(req, res){
     let db = req.db;
-    const id  = JSON.parse(req.params.id);
+    const id = req.params.id.length === 24 ? ObjectId(req.params.id) : JSON.parse(req.params.id);
     const ownerId = req.decoded._id;
     db.collection('plataform').findOne({_id: id, owner: ownerId}, function(err, plataform) {
             if (err) {
