@@ -1,60 +1,56 @@
 const helper = require('../helpers/index');
 const mappingController = require('../controllers/mappingController');
+const categoriesController = require('./categoriesController');
 
 exports.setMagento = function(req, res){
     let db = req.db;
     var fs = require("fs");
     const ownerId = req.decoded._id;
-    let plataform = req.body.plataform;
-    plataform.owner = ownerId;
+
+    let plataform = {
+        owner: ownerId,
+        plataform: req.body.plataform.plataform,
+        settings: req.body.plataform.settings,
+        port: "443"
+    };
     console.log(plataform);
 
     if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
-
-        if(!plataform._id != null && db.collection('plataform').find( plataform=>{ plataform: 'magento' } ).count() > 0) {
-            return res.status(400).send({
-                status:'not allowed',
-                message: 'plataforma já cadastrada'
-            });
-        }
-        else{
-            db.collection('plataform').save(plataform,  function(err, plataform) {
+        db.collection('plataform').update(
+            { owner: ownerId, plataform:'magento' },
+            plataform,
+            { upsert: true },
+            function(err, plataform) {
                 if (err) {
-                    return res.status(400).send({
-                        message: err
-                    });
-                }
-            });
-            db.collection('plataform').findOne({plataform:'magento'},
-                function(err, plataform) {
-                    if (err) {
-                        console.log(err);
-                    }else {
-                        if (plataform) {
-                        let config = {
+                    console.log(err);
+                }else {
+                    if (plataform) {
+                        /* let config = {
                             host:  plataform.settings.url,
                             port: "443",
                             xmlrpc_path: plataform.settings.url_api,
                             login: plataform.settings.username,
                             pass: plataform.settings.password
-                        };
+                        }; */
+                        categoriesController.syncCategories(req,res);
 
-                        fs.writeFile("./config.json",JSON.stringify(config) , (err) => {
-                            if (err) {
-                                console.error(err);
-                                return;
-                            };
-                            console.log("File has been created");
-                        });
-                        }
-                        else{
-                            console.log('There is not a plataform');
-                        }
+                    /*fs.writeFile("./config.json",JSON.stringify(config) , (err) => {
+                        if (err) {
+                            console.error(err);
+                            return;
+                        };
+                        console.log("File has been created");
+                    });*/
+                    }
+                    else{
+                        console.log('There is not a plataform');
                     }
                 }
-            );
-            res.json({status:'ok'});
-        }
+            }
+        );
+
+
+            //res.json({status:'ok'});
     }else{
         res.status(400).json({
             status: 'fail',
@@ -68,7 +64,7 @@ exports.setMagento = function(req, res){
   exports.getMagento = function(req, res){
     let db = req.db;
     const ownerId = req.decoded._id;
-    db.collection('plataform').findOne({_id: req.params.id, owner: ownerId}, function(err, plataform) {
+    db.collection('plataform').findOne({_id: JSON.parse(req.params.id), owner: ownerId}, function(err, plataform) {
             if (err) {
                 res.status(400).send(err);
             }else {
@@ -164,17 +160,20 @@ exports.getMercadoLivre = function(req, res){
 
 exports.getPLataformById = function(req, res){
             let db = req.db;
-            const id  = JSON.parse(req.params.id);
+            const ObjectId = require('mongodb').ObjectId;
+            const id  = req.params.id;
+            console.log(id);
             const ownerId = req.decoded._id;
-            db.collection('plataform').findOne({_id: id, owner: ownerId}, function(err, plataform) {
+            db.collection('plataform').findOne({_id: ObjectId(id), owner: ownerId}, function(err, plataform) {
                     if (err) {
                         res.status(400).send(err);
                     }else {
+                        console.log(plataform);
                         res.status(200).send(plataform);
                     }
                 }
             );
-    };
+};
 
 
 exports.getOrderStatus = function(req, res){
