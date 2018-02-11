@@ -184,7 +184,7 @@ exports.getOrdersFromMercadoLivre = function(req, res){
                     getOrdersML(req,res);
                     res.json('processando...');
                 }else{
-                    return res.status().send('There is not mercado livre platform registred ')
+                    return res.status(400).send({message: 'There is not mercado livre platform registred '})
                 }
             }
         }
