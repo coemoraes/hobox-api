@@ -18,7 +18,7 @@ module.exports = function(config) {
           else{
             magento.manual.init(function(err) {
               if (err) { throw err; }
-              magento.manual.customapi.productOperationList(cb);              
+              magento.manual.customapi.productOperationList(cb);
             });
           }
 
@@ -92,7 +92,7 @@ module.exports = function(config) {
               magento.manual.catalog_category.tree(parentId, storeView, cb);
             else {
               magento.manual.init(function(err) {
-                if (err) { throw err; }
+                if (err) { return cb(err); }
                 magento.manual.catalog_category.tree(parentId, storeView, cb);
               });
             }
