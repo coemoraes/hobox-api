@@ -61,6 +61,28 @@ router.post('/magento/sync',categoriesHandlers.syncCategories);
 
 /**
  *@swagger
+ * /categories/mercadolivre/sync:
+ *   post:
+ *     tags:
+ *       - Categories
+ *     description: sync categories
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: An array of categories synced
+ *         schema:
+ *              type: array
+ *              items:
+ *                  $ref: '#/definitions/Category'
+ */
+
+//get all categories from magento plataform
+router.post('/mercadolivre/sync',categoriesHandlers.syncCategoriesML);
+
+
+/**
+ *@swagger
  * /categories/{id}:
  *   put:
  *     tags:

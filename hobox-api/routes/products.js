@@ -63,6 +63,27 @@ var productHandlers = require('../controllers/productsController.js');
  *@swagger
  * /products:
  *   get:
+ *     parameters:
+ *      - in: query
+ *        name: page
+ *        schema:
+ *          type: integer
+ *        description: The page of collection
+ *      - in: query
+ *        name: limit
+ *        schema:
+ *          type: integer
+ *        description: The numbers of items to return
+ *      - in: query
+ *        name: sku
+ *        schema:
+ *          type: string
+ *        description: product sku
+ *      - in: query
+ *        name: name
+ *        schema:
+ *          type: string
+ *        description: product name
  *     tags:
  *       - Products
  *     description: Returns all products
