@@ -47,6 +47,7 @@ let getOrdersML = function(req, res, _offset=0){
                                                 shippingMethod: `${order.shipping.shipping_mode ? order.shipping.shipping_mode : ''} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
                                                 shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
                                                 shippingAddress: currentAddress,
+                                                billingAddress: currentAddress,
                                                 tracking_number: ship.tracking_number,
                                                 buyer: customer,
                                                 orderItems: order.order_items,
@@ -73,6 +74,7 @@ let getOrdersML = function(req, res, _offset=0){
                                 dateCreated: new Date(order.date_created),
                                 shippingMethod: order.shipping.shipping_mode,
                                 shippingAddress: currentAddress,
+                                billingAddress: currentAddress,
                                 buyer: customer,
                                 orderItems: order.order_items,
                                 total: order.total_amount
