@@ -18,7 +18,9 @@ var authHandlers = require('../controllers/authController');
  *              required: true
  *              schema:
  *                type: object
- *                $ref: '#/definitions/User'
+ *                properties:
+ *                  credentials:
+ *                    $ref: '#/definitions/Credentials'
  *          responses:
  *              '200':
  *               description: Login Success
@@ -36,7 +38,7 @@ var authHandlers = require('../controllers/authController');
  *               schema:
  *                $ref: '#/definitions/Error'
 * definitions:
-*   User:
+*   Credentials:
 *     name: user
 *     type: object
 *     properties:
