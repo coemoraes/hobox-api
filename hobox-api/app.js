@@ -6,20 +6,25 @@ var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 var jwt = require("jsonwebtoken");
-const mercadolivreConfig = require('./config/mercadolivre.json');
 var swaggerJSDoc = require('swagger-jsdoc');
+const agenda = require('./controllers/agendaController');
+const mercadolivreConfig = require('./config/mercadolivre.json');
 let host = 'localhost:3000';
-
+let protocol = 'https';
 
 if(process.env && process.env && process.env.NODE_ENV=='production'){
     var mercadolivreCredentials = mercadolivreConfig.production;
-    host = 'https://www.hobox.com.br:8080'
+    host = 'https://www.hobox.com.br:8080';
+
 }else{
     var mercadolivreCredentials = mercadolivreConfig.development;
+    protocol = 'http';
 }
+
 
 //controllers
 var cronJobs = require('./controllers/cronjobController');
+var ordersController = require('./controllers/ordersController');
 
 //routes
 var index = require('./routes/index');
@@ -36,7 +41,32 @@ var attributes = require('./routes/attributes');
 var mongo = require('mongoskin');
 var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
 
+
+
+
+
 var app = express();
+
+
+agenda.define('hello', (o) => {
+  let data = o.attrs.data;
+  console.log('Hello, World!',data.variable);
+  //process.exit(0);
+});
+agenda.on('ready', function() {
+  agenda.every('2 minutes', 'hello',{variable:'teste'});
+  agenda.start();
+});
+
+agenda.define('getOrdersFromMercadoLivre', function(job, done) {
+  cronJobs.getOrderFromMlScheduled(db, mercadolivreCredentials);
+  done();
+});
+
+agenda.on('ready', function() {
+  agenda.every('30 minutes', 'getOrdersFromMercadoLivre',{variable:'teste'});
+  agenda.start();
+});
 
 // swagger definition
 var swaggerDefinition = {
@@ -45,6 +75,9 @@ var swaggerDefinition = {
       version: '1.0.0',
       description: 'Api para integração de marketplaces',
     },
+    schemes: [
+      protocol
+     ],
     securityDefinitions: {
       token: {
         type: 'apiKey',
@@ -114,6 +147,7 @@ app.use(function(req,res,next){
 
 //cronjobs instances
 cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
+
 //define routes
 app.use('/login/', auth);
 
