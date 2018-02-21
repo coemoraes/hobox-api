@@ -2,8 +2,11 @@ var cron = require('cron');
 const meli = require('mercadolibre');
 var fs = require('fs');
 const helper = require('../helpers');
+let magento = require('../lib/magento.js');
+
 
 exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
+
   return new cron.CronJob({
       cronTime: '0 */2 * * *',
       start: true,
@@ -32,30 +35,75 @@ exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
         );
       }
     });
+
+    function updateAccessToken(db, plataformId, refreshToken, accessToken){
+        console.log(plataformId,refreshToken, accessToken );
+        db.collection('plataform').update(
+          {_id: plataformId},
+          {
+            $set: {
+              "settings.refreshToken": refreshToken,
+              "settings.accessToken": accessToken
+            }
+          },
+          function(err, result){
+              if(err)
+                  return fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error'+ '\n');
+              else{
+                  return  fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' saved'+ '\n');
+              }
+          }
+        );
+    };
+
 };
 
+//get and update stock from magento
+//get data from marketplaces
+//get products id from hobox
+//get stock from magento
+//save stock hobox
+exports.syncStock = async function(db){
 
-let updateAccessToken = function(db, plataformId, refreshToken, accessToken){
-      console.log(plataformId,refreshToken, accessToken );
-      db.collection('plataform').update(
-        {_id: plataformId},
-        {
-          $set: {
-            "settings.refreshToken": refreshToken,
-            "settings.accessToken": accessToken
-          }
-        },
-        function(err, result){
-            if(err)
-                return fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error'+ '\n');
-            else{
-                return  fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' saved'+ '\n');
+    let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
+    let ownerId = marketplaces.owner;
+    marketplaces.forEach(main);
+
+    async function main(element){
+        let products = await db.collection('product').find({ owner: element.owner }).toArrayAsync();
+        let productsIds = products.map(product =>  { return product.id; });
+        magento(helper.magento.getConfig(element)).xmlrpc.auto.catalog.product.stock.list(
+            productsIds,
+            function(err, result){
+                if(!err && result)
+                    updateStock(result);
             }
-        }
-      );
-  };
+        );
+    }
+
+    function updateStock(result){
+        result.map(product => {
+            db.collection('product').update(
+                { id: product.id, owner: ownerId },
+                {$set : { qty: product.qty }},
+                {upsert:false},
+                function(err, result){
+                    if(err)
+                        fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
+                        write(new Date() +' error on update stock of the product: '+  productId+ '\n');
+                    else{
+                        return;
+                    }
+                }
+            );
+        });
+    }
+
+}
 
 
+
+//get orders from mercado livre
 exports.getOrderFromMlScheduled =  function(db, mercadolivreCredentials){
   var req= {};
   req.db = db;
@@ -191,3 +239,4 @@ let saveOrder = function(req, order){
           }
   );
 };
+
