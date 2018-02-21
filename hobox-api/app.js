@@ -39,6 +39,8 @@ var attributes = require('./routes/attributes');
 
 // Database
 var mongo = require('mongoskin');
+
+//allow access mongodb async await
 var Promise = require("bluebird");
 Object.keys(mongo).forEach(function(key) {
   var value = mongo[key];
@@ -51,11 +53,9 @@ Promise.promisifyAll(mongo);
 
 var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
 
-
-
 var app = express();
 
-
+//agenda
 agenda.define('hello', (o) => {
   let data = o.attrs.data;
   console.log('Hello, World!',data.variable);
@@ -86,6 +86,15 @@ agenda.on('ready', function() {
   agenda.start();
 });
 
+agenda.define('updateProduct', function(job, done) {
+  cronJobs.syncProductsMagento(db);
+  done();
+});
+
+agenda.on('ready', function() {
+  agenda.every('20 minutes', 'updateProduct',{variable:'teste'});
+  agenda.start();
+});
 
 // swagger definition
 var swaggerDefinition = {
