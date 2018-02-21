@@ -39,9 +39,17 @@ var attributes = require('./routes/attributes');
 
 // Database
 var mongo = require('mongoskin');
+var Promise = require("bluebird");
+Object.keys(mongo).forEach(function(key) {
+  var value = mongo[key];
+  if (typeof value === "function") {
+    Promise.promisifyAll(value);
+    Promise.promisifyAll(value.prototype);
+  }
+});
+Promise.promisifyAll(mongo);
+
 var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
-
-
 
 
 
@@ -67,6 +75,17 @@ agenda.on('ready', function() {
   agenda.every('30 minutes', 'getOrdersFromMercadoLivre',{variable:'teste'});
   agenda.start();
 });
+
+agenda.define('updateStock', function(job, done) {
+  cronJobs.syncStock(db);
+  done();
+});
+
+agenda.on('ready', function() {
+  agenda.every('15 minutes', 'updateStock',{variable:'teste'});
+  agenda.start();
+});
+
 
 // swagger definition
 var swaggerDefinition = {
