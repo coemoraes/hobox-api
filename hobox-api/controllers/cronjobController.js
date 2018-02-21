@@ -66,22 +66,22 @@ exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
 exports.syncStock = async function(db){
 
     let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
-    let ownerId = marketplaces.owner;
     marketplaces.forEach(main);
 
     async function main(element){
-        let products = await db.collection('product').find({ owner: element.owner }).toArrayAsync();
+        let ownerId =  element.owner;
+        let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
         let productsIds = products.map(product =>  { return product.id; });
         magento(helper.magento.getConfig(element)).xmlrpc.auto.catalog.product.stock.list(
             productsIds,
             function(err, result){
                 if(!err && result)
-                    updateStock(result);
+                    updateStock(result, ownerId);
             }
         );
     }
 
-    function updateStock(result){
+    function updateStock(result, ownerId){
         result.map(product => {
             db.collection('product').update(
                 { id: product.id, owner: ownerId },
@@ -101,6 +101,64 @@ exports.syncStock = async function(db){
 
 }
 
+//sync products
+exports.syncProductsMagento = async function(db){
+    let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
+    marketplaces.forEach(main);
+    async function main(element){
+        let ownerId =  element.owner;
+        magento(helper.magento.getConfig(element)).xmlrpc.auto.integrator.product.items('default', null, null,
+            function(err, result){
+                if(!err && result)
+                    updateProducts(result, ownerId);
+            }
+        );
+    }
+
+    async function updateProducts(result, ownerId){
+        const cat = await db.collection('category').findOneAsync({ owner: ownerId });
+        const categories = cat.categories;
+        console.log(categories);
+        result.map(function(product){
+            let categoriesCurrent = product.attributes.filter(obj=> helper.products.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
+            let filtered = [];
+            if(categoriesCurrent){
+              filtered = categories.filter(f => categoriesCurrent.includes(f.id));
+            }
+            const priceCurrent = parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]);
+
+            product = {
+              owner: ownerId,
+              id: product.attributes.filter(obj => helper.products.getValue('product_id',obj))[0].value,
+              sku: product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
+              status: product.attributes.filter(obj => helper.products.getValue('status',obj))[0].value,
+              name: product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
+              description: product.attributes.filter(obj => helper.products.getValue('description',obj))[0].value,
+              weight: parseFloat(product.attributes.filter(obj => helper.products.getValue('weight',obj)).map(obj => { return obj.value } )[0]),
+              images: product.image_urls,
+              categories: filtered,
+              attributes: product.attributes.filter(obj => helper.products.getAttributes(obj)),
+              option_attributes: product.multiselect_attributes,
+              price: !isNaN(priceCurrent) ? priceCurrent : 0
+            };
+
+            //save product
+            db.collection('product').update(
+                { id: product.id, owner: ownerId },
+                { $set: product },
+                { upsert: true },
+                function(err, result){
+                  if(err)
+                      fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
+                      write(new Date() +' error on update/insert product from magento: '+  product.id+ '\n');
+                  else{
+                      return;
+                  }
+                }
+            );
+        });
+    }
+}
 
 
 //get orders from mercado livre
