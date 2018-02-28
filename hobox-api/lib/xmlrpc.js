@@ -66,11 +66,11 @@ module.exports = function(config) {
           },
           create: function(store, order, cb){
             if (magento.manual.integrator_order)
-              magento.manual.integrator_order.create(store, order, cb);
+              magento.manual.integratorapi_order.create(store, order, cb);
             else
               magento.manual.init(function(err) {
                 if (err) { throw err; }
-                  magento.manual.integrator_order.create(store, order, cb);
+                  magento.manual.integratorapi_order.create(store, order, cb);
               });
           }
         }
