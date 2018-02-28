@@ -3,6 +3,7 @@ const meli = require('mercadolibre');
 var fs = require('fs');
 const helper = require('../helpers');
 let magento = require('../lib/magento.js');
+const xml2js = require('xml2js');
 
 
 exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
@@ -161,140 +162,152 @@ exports.syncProductsMagento = async function(db){
 }
 
 
+exports.sendOrderToMagento = async function(db){
+    let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
+    marketplaces.forEach(main);
+
+    async function main(marketplace){
+        const orders = await db.collection('orders').find({ owner: marketplace.owner,  $or: [ {sync: 'error'}, {sync: 'ns'} ] }).sort({id:-1}).toArrayAsync();
+        orders.map( order => {
+            console.log(order);
+            if(order.shippingMethod!=null)
+                setInterval( sendMagento(order, marketplace),3000);
+
+        });
+    }
+
+    async function sendMagento(order, marketplace){
+        let  formatedOrder = helper.magento.formatOrder(order);
+        console.log(JSON.stringify(formatedOrder));
+        var xmlValues = new xml2js.Builder({rootname : 'objects'});
+        let convertedObjects = xmlValues.buildObject(formatedOrder);
+        console.log(convertedObjects);
+       await magento(helper.magento.getConfig(marketplace)).xmlrpc.auto.integrator.order.create(
+           'default',
+           JSON.stringify(formatedOrder),
+           function(err, result){
+               if(err)
+                   throw console.log('err',err);
+               else{
+                   return setSyncOrder(result, order);
+               }
+           }
+       );
+    }
+
+
+    function setSyncOrder(stateSync, order){
+        const orderId = order._id;
+        const currentStateSync = stateSync > 0 ? 'error' : 'ok';
+        const currentMessage = stateSync > 0 ? stateSync : 'sent';
+        return db.collection('orders').update({ id: orderId },
+            { sync: currentStateSync,  $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }   },
+            { upsert: false },
+            function(err, result){
+                if(err)
+                   fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
+                else
+                   return ;
+            }
+        );
+    }
+
+}
+
 //get orders from mercado livre
-exports.getOrderFromMlScheduled =  function(db, mercadolivreCredentials){
-  var req= {};
-  req.db = db;
-  db.collection('plataform').find({ plataform: 'mercadolivre' }).toArray(
-    function(err, result) {
-        if (err) {
-           console.log(err);
-        }else {
-          if(result.length > 0)
-            result.map(
-              function(result){
-                req.ownerId = result.owner;
-                req.meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, result.settings.accessToken, result.settings.refreshToken);
-                req.seller = result.settings.seller;
-                req.mappedOrderStatus = result.mappedOrderStatus;
-                getOrdersML(req);
-              }
+exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
+
+    try{
+        let marketplaces = await db.collection('plataform').find({ plataform: 'mercadolivre' }).toArrayAsync();
+        if(marketplaces.length > 0)
+            marketplaces.forEach(result=> main(result));
+    }catch(err){
+        throw err;
+    }
+
+    async function main(marketplace){
+        let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, marketplace.settings.accessToken, marketplace.settings.refreshToken);
+        let mappedOrderStatus = marketplace.mappedOrderStatus;
+        let sellerId = marketplace.settings.seller;
+        let ownerId = marketplace.owner;
+        let _offset = 0;
+        let total = 1;
+        await requestOrders(_offset, total);
+
+        async function requestOrders(_offset, total){
+           meliObject.get(`orders/search/recent`,{seller : sellerId, offset:_offset, limit:50, sort :'date_desc'},
+                async function(err, mlResult){
+                    if(err)
+                        console.log(err);
+                    else{
+                        total = total < mlResult.paging.total ? mlResult.paging.total : total;
+                        mlResult.results.forEach((order)=>mapOrder(order));
+                        while(_offset < total && _offset < 1000){
+                            _offset = _offset + 50;
+                            console.log(_offset);
+                            setInterval(requestOrders(_offset, total),2000);
+                        }
+                    }
+                }
             );
-          else{
-                console.log('There is not mercado livre platform registred')
+        }
+
+        async function saveOrder(order){
+           const ownerId = order.owner;
+            await db.collection('orders').update(
+                    { id: order.id, owner: ownerId },
+                    order,
+                    { upsert: true },
+                    function(err, result){
+                        if(err)
+                            console.log(err);
+                    }
+            );
+        }
+
+        async function mapOrder(order){
+            let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
+            let statusMapped = null;
+            let current = {
+                owner: ownerId,
+                id: order.id,
+                plataform: 'mercadolivre',
+                dateCreated: new Date(order.date_created),
+                dateUpdated: new Date(order.date_last_updated),
+                dateClosed: new Date(order.date_closed),
+                shippingMethod: 'A combinar',
+                shippingCost: 0,
+                tracking_number: '',
+                buyer: customer,
+                orderItems: order.order_items,
+                total: order.total_amount
+            };
+
+            if(order.shipping.id){
+               meliObject.get(`/shipments/${order.shipping.id}`,{},function(err, shipping){
+
+                    if(shipping){
+                        statusMapped = helper.mapping.getMercadoLivreStatus(mappedOrderStatus,order.status,order.shipping.status);
+                        statusMapped = helper.mapping.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(shipping.receiver_address);
+                        current.shippingAddress = currentAddress;
+                        current.billingAddress = currentAddress;
+                        current.status = statusMapped;
+                        current.shippingMethod =  `${order.shipping.shipping_mode ? order.shipping.shipping_mode : ''} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`;
+                        current.shippingCost = order.shipping.shipping_option? order.shipping.shipping_option.cost:'';
+                        current.tracking_number = shipping.tracking_number;
+                        saveOrder(current);
+                    }
+               });
+            }else{
+                statusMapped = helper.mapping.getMercadoLivreStatus(mappedOrderStatus,order.status);
+                statusMapped = helper.mapping.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+                saveOrder(current);
             }
         }
     }
-  );
-};
 
-let getOrdersML = function(req, _offset=0){
-  let db = req.db;
-  const sellerId = req.seller;
-  const ownerId = req.ownerId;
-  const currentPlataform = 'mercadolivre';
-
-  req.meliObject.get('orders/search/',{seller : sellerId, offset:_offset, limit:50, sort :'date_desc' },
-      function(err, result){
-          if(err || result.status > 205){
-              fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get orders from api ml'+ '\n');
-              if(result)
-                  fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(result.message);
-          }else{
-              if(req.total < result.paging.total || !req.total)
-                  req.total = result.paging.total;
-              let orders = [];
-              result.results.map(order=>
-                  {
-                      let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
-                      if(order.shipping.id){
-                          req.meliObject.get(`/shipments/${order.shipping.id}`,{},
-                              function(err, ship){
-                                  if(err)
-                                      fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get shipping from api ml'+ '\n');
-                                  else{
-                                      let statusMapped = null;
-                                      statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,order.shipping.status);
-                                      statusMapped = helper.mapping.hoboxStatus.filter(function(val){
-                                          if(val.value == statusMapped)
-                                                  return val;
-                                      })[0];
-
-                                      let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
-
-                                      let current = {
-                                              owner: ownerId,
-                                              id: order.id,
-                                              plataform: currentPlataform,
-                                              status: statusMapped,
-                                              dateCreated: new Date(order.date_created),
-                                              shippingMethod: `${order.shipping.shipping_mode ? order.shipping.shipping_mode : ''} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
-                                              shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
-                                              shippingAddress: currentAddress,
-                                              billingAddress: currentAddress,
-                                              tracking_number: ship.tracking_number,
-                                              buyer: customer,
-                                              orderItems: order.order_items,
-                                              total: order.total_amount
-                                      }
-                                      saveOrder(req, current);
-                                  }
-                              }
-                          );
-                      }else{
-                          let statusMapped = null;
-                          statusMapped = helper.mapping.getMercadoLivreStatus(req.mappedOrderStatus,order.status,'');
-                          statusMapped = helper.mapping.hoboxStatus.filter(function(val){
-                              if(val.value == statusMapped)
-                                  return val;
-                          })[0];
-                          let currentAddress = '';
-
-                          let current = {
-                              owner: ownerId,
-                              plataform: currentPlataform,
-                              id: order.id,
-                              status: statusMapped,
-                              dateCreated: new Date(order.date_created),
-                              shippingMethod: order.shipping.shipping_mode,
-                              shippingAddress: currentAddress,
-                              billingAddress: currentAddress,
-                              buyer: customer,
-                              orderItems: order.order_items,
-                              total: order.total_amount
-                          }
-                          saveOrder(req, current);
-                      }
-                  }
-              );
-
-              console.log(_offset,'oo',req.total);
-              if(_offset<req.total && _offset<100){
-                  _offset=_offset+50;
-                  return getOrdersML(req,_offset);
-              }
-              else
-                  return;
-          }
-      }
-  );
 };
 
 
-let saveOrder = function(req, order){
-  console.log(order.id);
-  let db = req.db;
-  const ownerId = req.ownerId;
-  return db.collection('orders').update(
-          { id: order.id, owner: ownerId },
-          order,
-          { upsert: true },
-          function(err, result){
-              if(err)
-                  fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
-              else
-                  return;
-          }
-  );
-};
 
