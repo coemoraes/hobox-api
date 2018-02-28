@@ -38,7 +38,7 @@ exports.mercadolivreStatus = function(){
     return mapping;
 };
 
-exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusShipping){
+exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusShipping =''){
     let size = mappedOrderStatus.length;
     let currentStatus = undefined;
     for(let i=0; i<size; i++){
@@ -74,7 +74,17 @@ exports.getMercadoLivreCustomer = function(buyer){
 
 exports.getMercadoLivreShippingAddress = function(address){
     if(!address){
-        return null;
+       return{
+            street: 'Não informado',
+            number: 'Não informado',
+            neighborhood: 'Não informado',
+            complement: 'Não informado',
+            city: 'Não informado',
+            region: 'Não informado',
+            postcode: 'Não informado',
+            country: 'Não informado',
+            phone: 'Não informado',
+       }
     }
     return {
         street: address.address_line,
