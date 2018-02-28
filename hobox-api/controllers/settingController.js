@@ -12,9 +12,9 @@ exports.setMagento = function(req, res){
         owner: ownerId,
         plataform: req.body.plataform.plataform,
         settings: req.body.plataform.settings,
-        port: "443"
+        port: 443
     };
-    console.log(plataform);
+    plataform.settings.url_api = plataform.settings.url_api.match(/^\//)? plataform.settings.url_api : '/'+plataform.settings.url_api;
 
     if(plataform.settings.url &&  plataform.settings.url_api && plataform.settings.username && plataform.settings.password){
         db.collection('plataform').update(
