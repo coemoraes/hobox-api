@@ -72,7 +72,7 @@ exports.getMercadoLivreCustomer = function(buyer){
 
 };
 
-exports.getMercadoLivreShippingAddress = function(address){
+exports.getMercadoLivreShippingAddress = function(address, customer){
     if(!address){
        return{
             street: 'Não informado',
@@ -80,10 +80,10 @@ exports.getMercadoLivreShippingAddress = function(address){
             neighborhood: 'Não informado',
             complement: 'Não informado',
             city: 'Não informado',
-            region: 'Não informado',
+            region:  { id: 'SP', name:"São Paulo" },
             postcode: 'Não informado',
-            country: 'Não informado',
-            phone: 'Não informado',
+            country: { id: 'BR', name:"Brasil" },
+            phone: customer.phones[0],
        }
     }
     return {
@@ -95,7 +95,7 @@ exports.getMercadoLivreShippingAddress = function(address){
         region: address.state,
         postcode: address.zip_code,
         country: address.country,
-        phone: address.receiver_phone,
+        phone: address.receiver_phone? address.receiver_phone : customer.phones[0],
     }
 
 };
