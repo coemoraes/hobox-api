@@ -66,13 +66,23 @@ agenda.on('ready', function() {
   agenda.start();
 });
 
-agenda.define('getOrdersFromMercadoLivre', function(job, done) {
+agenda.define('sendOrdersToMagento', function(job, done) {
+  cronJobs.sendOrderToMagento(db);
+  done();
+});
+
+agenda.on('ready', function() {
+  agenda.every('15 minutes', 'sendOrdersToMagento',{variable:'teste'});
+  agenda.start();
+});
+
+ agenda.define('getOrdersFromMercadoLivre', function(job, done) {
   cronJobs.getOrderFromMlScheduled(db, mercadolivreCredentials);
   done();
 });
 
 agenda.on('ready', function() {
-  agenda.every('30 minutes', 'getOrdersFromMercadoLivre',{variable:'teste'});
+  agenda.every('15 minute', 'getOrdersFromMercadoLivre',{variable:'teste'});
   agenda.start();
 });
 
