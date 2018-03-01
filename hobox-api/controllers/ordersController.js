@@ -3,6 +3,7 @@ const meli = require('mercadolibre');
 const fs = require('fs');
 const helper = require('../helpers/index');
 let Order = require('../model/Order');
+const agenda =  require ('./agendaController');
 
 
 let getOrdersML = function(req, res, _offset=0){
@@ -10,7 +11,8 @@ let getOrdersML = function(req, res, _offset=0){
     const sellerId = req.seller;
     const ownerId = req.decoded._id;
     const currentPlataform = 'mercadolivre';
-    req.meliObject.get('orders/search/',{seller : sellerId, offset:_offset, limit:50, sort :'date_desc' },
+
+    req.meliObject.get('orders/search/recent',{seller : sellerId, offset:_offset, limit:50, sort :'date_desc' },
         function(err, result){
             if(err || result.status > 205){
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error get orders from api ml'+ '\n');
@@ -36,7 +38,7 @@ let getOrdersML = function(req, res, _offset=0){
                                                     return val;
                                         })[0];
 
-                                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address);
+                                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(ship.receiver_address, customer);
 
                                         let current = {
                                                 owner: ownerId,
@@ -44,8 +46,10 @@ let getOrdersML = function(req, res, _offset=0){
                                                 plataform: currentPlataform,
                                                 status: statusMapped,
                                                 dateCreated: new Date(order.date_created),
-                                                shippingMethod: `${order.shipping.shipping_mode ? order.shipping.shipping_mode : ''} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`,
-                                                shippingCost: order.shipping.shipping_option? order.shipping.shipping_option.cost:'',
+                                                dateUpdated: new Date(order.date_last_updated),
+                                                dateClosed: new Date(order.date_closed),
+                                                shippingMethod: `${ship.mode ? ship.mode : ''} - ${ship.shipping_option? ship.shipping_option.name:''}`,
+                                                shippingCost: ship.shipping_option? ship.shipping_option.cost:'',
                                                 shippingAddress: currentAddress,
                                                 billingAddress: currentAddress,
                                                 tracking_number: ship.tracking_number,
@@ -64,7 +68,7 @@ let getOrdersML = function(req, res, _offset=0){
                                 if(val.value == statusMapped)
                                     return val;
                             })[0];
-                            let currentAddress = '';
+                            let currentAddress = helper.mapping.getMercadoLivreShippingAddress(null, customer);
 
                             let current = {
                                 owner: ownerId,
@@ -72,7 +76,11 @@ let getOrdersML = function(req, res, _offset=0){
                                 id: order.id,
                                 status: statusMapped,
                                 dateCreated: new Date(order.date_created),
-                                shippingMethod: order.shipping.shipping_mode,
+                                dateUpdated: new Date(order.date_last_updated),
+                                dateClosed: new Date(order.date_closed),
+                                shippingMethod: 'A combinar',
+                                shippingCost: 0,
+                                tracking_number: '',
                                 shippingAddress: currentAddress,
                                 billingAddress: currentAddress,
                                 buyer: customer,
@@ -103,8 +111,8 @@ let saveOrder = function(req, order){
     const ownerId = req.decoded._id;
     return db.collection('orders').update(
             { id: order.id, owner: ownerId },
-            order,
-            { upsert:true },
+            {$set: order},
+            { upsert: true },
             function(err, result){
                 if(err)
                     fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
@@ -222,6 +230,7 @@ exports.getShippingML = function(req, res){
 exports.sendOrderToMagento= function(req, res){
     let db = req.db;
     const ownerId = req.decoded._id;
+    //adicionar filter status de sincronização - apenas produtos nao enviados
     db.collection('orders').find({ owner: ownerId }).sort({id:-1}).toArray(
         function(err, orders){
             if(err)
@@ -392,3 +401,39 @@ exports.getOrdersReportsByDate = function(req, res){
     );
 
 };
+
+exports.getOrdersFromMercadoLivreSchedule = function(req, res){
+    const db = req.db;
+    const mercadolivreCredentials = req.mercadolivreCredentials;
+    const ownerId = req.decoded._id;
+    agenda.define('outro', (o) => {
+        let data = o.attrs.data;
+        console.log('ts',data.variable);
+
+        //process.exit(0);
+      });
+      agenda.on('ready', function() {
+        agenda.every('2 minutes', 'outro',{variable:'teste'});
+        agenda.start();
+      });
+    db.collection('plataform').findOne({plataform: 'mercadolivre', owner: ownerId},  function(err, plataform) {
+        if(!err){
+            console.log('entrou');
+            agenda.define('teste', (o) => {
+                let data = o.attrs.data;
+                console.log('ts',data.variable);
+
+                //process.exit(0);
+              });
+              agenda.on('ready', function() {
+                agenda.every('2 minutes', 'teste',{variable:'teste'});
+                agenda.start();
+              });
+              res.send('ok');
+
+        }
+        else
+            res.send('erro');
+    });
+
+}
