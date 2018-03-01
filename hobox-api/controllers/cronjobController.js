@@ -2,8 +2,18 @@ var cron = require('cron');
 const meli = require('mercadolibre');
 var fs = require('fs');
 const helper = require('../helpers');
+var Promise = require("bluebird");
 let magento = require('../lib/magento.js');
-const xml2js = require('xml2js');
+Promise.promisifyAll(magento);
+Object.keys(magento).forEach(function(key) {
+    var value = magento[key];
+    if (typeof value === "function") {
+      Promise.promisifyAll(value);
+      Promise.promisifyAll(value.prototype);
+    }
+  });
+
+const ObjectId = require('mongodb').ObjectId;
 
 
 exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
@@ -60,10 +70,10 @@ exports.mercadolivreRefreshToken =  function(db, mercadolivreCredentials){
 };
 
 //get and update stock from magento
-//get data from marketplaces
-//get products id from hobox
-//get stock from magento
-//save stock hobox
+    //get data from marketplaces
+    //get products id from hobox
+    //get stock from magento
+    //save stock hobox
 exports.syncStock = async function(db){
 
     let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
@@ -167,51 +177,61 @@ exports.sendOrderToMagento = async function(db){
     marketplaces.forEach(main);
 
     async function main(marketplace){
-        const orders = await db.collection('orders').find({ owner: marketplace.owner,  $or: [ {sync: 'error'}, {sync: 'ns'} ] }).sort({id:-1}).toArrayAsync();
-        orders.map( order => {
-            console.log(order);
-            if(order.shippingMethod!=null)
-                setInterval( sendMagento(order, marketplace),3000);
+        const orders = await db.collection('orders').find({ owner: marketplace.owner }).sort({id:-1}).toArrayAsync();
+        let i = 0;
+        sendMagento(i, marketplace);
 
-        });
+
+        function sendMagento(i, marketplace){
+            if(i < orders.length){
+                let order = orders[i];
+                if(order.sync!='ok'){
+                    let  formatedOrder = helper.magento.formatOrder(order);
+                    magento(helper.magento.getConfig(marketplace)).xmlrpc.auto.integrator.order.create(
+                        'default',
+                        JSON.stringify(formatedOrder),
+                        function(err, result){
+                            if(err)
+                                throw console.log('err',err);
+                            else{
+                                setSyncOrder(result, order, formatedOrder.hobox_code);
+                                return sendMagento(i+1, marketplace);
+                            }
+                        }
+                    );
+                } else
+                    return sendMagento(i+1, marketplace);
+            } else
+                return;
+        }
+
+        function setSyncOrder(stateSync, order, hoboxCode){
+            console.log(stateSync);
+            console.log('entrou set', order.id);
+            const orderId = ObjectId(order._id);
+            let currentStateSync = stateSync.length > 0 ? 'error' : 'ok';
+            const currentMessage = stateSync.length > 0 ? stateSync[0] : 'sent';
+
+            currentMessage === "Pedido já importado" ? currentStateSync = 'ok' : '';
+
+            return db.collection('orders').update({ _id: orderId },
+                {
+                    $set : { sync: currentStateSync, code: hoboxCode},
+                    $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+                },
+                function(err, result){
+                    if(err){
+                    fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
+                        console.log(err);
+                    }   else{
+                        console.log('salvou', orderId);
+                    return ;
+                    }
+                }
+            );
+        }
+
     }
-
-    async function sendMagento(order, marketplace){
-        let  formatedOrder = helper.magento.formatOrder(order);
-        console.log(JSON.stringify(formatedOrder));
-        var xmlValues = new xml2js.Builder({rootname : 'objects'});
-        let convertedObjects = xmlValues.buildObject(formatedOrder);
-        console.log(convertedObjects);
-       await magento(helper.magento.getConfig(marketplace)).xmlrpc.auto.integrator.order.create(
-           'default',
-           JSON.stringify(formatedOrder),
-           function(err, result){
-               if(err)
-                   throw console.log('err',err);
-               else{
-                   return setSyncOrder(result, order);
-               }
-           }
-       );
-    }
-
-
-    function setSyncOrder(stateSync, order){
-        const orderId = order._id;
-        const currentStateSync = stateSync > 0 ? 'error' : 'ok';
-        const currentMessage = stateSync > 0 ? stateSync : 'sent';
-        return db.collection('orders').update({ id: orderId },
-            { sync: currentStateSync,  $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }   },
-            { upsert: false },
-            function(err, result){
-                if(err)
-                   fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error save order: '+  order.id+ '\n');
-                else
-                   return ;
-            }
-        );
-    }
-
 }
 
 //get orders from mercado livre
@@ -240,6 +260,7 @@ exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
                     if(err)
                         console.log(err);
                     else{
+                        //console.log(mlResult);
                         total = total < mlResult.paging.total ? mlResult.paging.total : total;
                         mlResult.results.forEach((order)=>mapOrder(order));
                         while(_offset < total && _offset < 1000){
@@ -256,7 +277,7 @@ exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
            const ownerId = order.owner;
             await db.collection('orders').update(
                     { id: order.id, owner: ownerId },
-                    order,
+                    { $set: order},
                     { upsert: true },
                     function(err, result){
                         if(err)
@@ -267,7 +288,8 @@ exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
 
         async function mapOrder(order){
             let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
-            let statusMapped = null;
+            let currentAddress = helper.mapping.getMercadoLivreShippingAddress(null, customer);
+            let statusMapped = undefined;
             let current = {
                 owner: ownerId,
                 id: order.id,
@@ -280,7 +302,9 @@ exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
                 tracking_number: '',
                 buyer: customer,
                 orderItems: order.order_items,
-                total: order.total_amount
+                total: order.total_amount,
+                shippingAddress : currentAddress,
+                billingAddress : currentAddress
             };
 
             if(order.shipping.id){
@@ -289,12 +313,12 @@ exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
                     if(shipping){
                         statusMapped = helper.mapping.getMercadoLivreStatus(mappedOrderStatus,order.status,order.shipping.status);
                         statusMapped = helper.mapping.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
-                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(shipping.receiver_address);
+                        let currentAddress = helper.mapping.getMercadoLivreShippingAddress(shipping.receiver_address, customer);
                         current.shippingAddress = currentAddress;
                         current.billingAddress = currentAddress;
                         current.status = statusMapped;
-                        current.shippingMethod =  `${order.shipping.shipping_mode ? order.shipping.shipping_mode : ''} - ${order.shipping.shipping_option? order.shipping.shipping_option.name:''}`;
-                        current.shippingCost = order.shipping.shipping_option? order.shipping.shipping_option.cost:'';
+                        current.shippingMethod= `${shipping.mode ? shipping.mode : ''} - ${shipping.shipping_option? shipping.shipping_option.name:''}`,
+                        current.shippingCost = shipping.shipping_option? shipping.shipping_option.cost:'';
                         current.tracking_number = shipping.tracking_number;
                         saveOrder(current);
                     }
@@ -302,6 +326,7 @@ exports.getOrderFromMlScheduled =  async function(db, mercadolivreCredentials){
             }else{
                 statusMapped = helper.mapping.getMercadoLivreStatus(mappedOrderStatus,order.status);
                 statusMapped = helper.mapping.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+                current.status = statusMapped;
                 saveOrder(current);
             }
         }
