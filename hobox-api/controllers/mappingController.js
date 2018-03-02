@@ -1,21 +1,20 @@
 const helper = require('../helpers/index');
 const fs = require('fs');
 const meli = require('mercadolibre');
+const magento = require('../lib/magento.js');
 
 exports.getOrderStatusMagento = function(req, res){
     let db =  req.db;
     const _emailCurrent = req.decoded.email;
-    const ownerId = req.decoded._id;    
+    const ownerId = req.decoded._id;
 
-    db.collection('plataform').findOne({owner: _emailCurrent, plataform:'magento'},  
+    db.collection('plataform').findOne({owner: _emailCurrent, plataform:'magento'},
         function(err,currentPlataform){
             if(err)
                 console.log(err);
             else{
-                let _config = helper.magento.setConfig(currentPlataform);
-                console.log(_config);
-                let magento = require('../lib/magento.js')(_config);
-                magento.xmlrpc.auto.integrator.order.listStatus(function(err, status){
+                const _config = helper.magento.getConfig(currentPlataform);
+                magento(_config).xmlrpc.auto.integrator.order.listStatus(function(err, status){
                     if(err){
                         console.log(err);
                     }else{
@@ -37,7 +36,7 @@ exports.getOrderStatusMagento = function(req, res){
 exports.getCategories =  function(req, plataform){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
-    const _emailCurrent = req.decoded.email;  
+    const _emailCurrent = req.decoded.email;
     let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
 
     meliObject.get('/sites/MLB/categories',
@@ -49,7 +48,7 @@ exports.getCategories =  function(req, plataform){
                 categories.map(cat=> getChildremCategories(cat.id, meliObject));
                 console.log(categories);
             }
-            
+
         }
   );
 
@@ -66,13 +65,13 @@ let getChildremCategories = function(category, meliObject){
                 let categories = result.children_categories;
                 if(result.children_categories.length > 0 )
                     return categories;
-                    categories.map(cat=> 
+                    categories.map(cat=>
                         {
                             getChildremCategories(cat.id)
                         }
                     )
             }
-            
+
         }
     );
 
