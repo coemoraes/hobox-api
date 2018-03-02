@@ -10,7 +10,7 @@ exports.mercadolivreStatus = function(){
             'status': 'payment_in_process'
         },
         {
-            hobox: 'processing',
+            hobox: 'pending_payment',
             'status': 'confirmed'
         },
         {
