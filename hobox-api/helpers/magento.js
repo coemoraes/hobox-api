@@ -20,10 +20,7 @@ exports.formatOrder = function(order){
         }
     });
 
-    let formatedOrder;
-
-     if(order.shippingAddress){
-        formatedOrder = {
+    let formatedOrder = {
             status: order.status.value,
             customer_firstname: order.buyer.firstName,
             customer_lastname: order.buyer.lastName,
@@ -45,7 +42,7 @@ exports.formatOrder = function(order){
                 region: order.billingAddress.region.id.replace('BR-',''),
                 postcode: order.billingAddress.postcode,
                 country_id: order.billingAddress.country.id,
-                telephone: order.billingAddress.phone,
+                telephone: order.billingAddress.phone ? order.billingAddress.phone :'99 9999999',
                 secondary_phone: '',
                 fax: '',
             },
@@ -68,51 +65,6 @@ exports.formatOrder = function(order){
             },
             items: itemsCurrent
         }
-    }else{
-        formatedOrder = {
-            status: order.status.value,
-            customer_firstname: order.buyer.firstName,
-            customer_lastname: order.buyer.lastName,
-            customer_email: order.buyer.email,
-            customer_dob: '',
-            hobox_code: 'Mercadolivre-' + order.id,
-            billing_address: {
-                firstname: order.buyer.firstName,
-                lastname: order.buyer.lastName,
-                company: '',
-                vat_number: order.buyer.vatNumber,
-                street: '',
-                number: '',
-                complement: '',
-                neighborhood: '',
-                city: '',
-                region: '',
-                postcode: '',
-                country_id: '',
-                telephone: order.buyer.phones[0],
-                secondary_phone:'',
-                fax: '',
-            },
-            shipping_address: {
-                firstname: order.buyer.firstName,
-                lastname: order.buyer.lastName,
-                company: '',
-                vat_number: order.buyer.vatNumber,
-                street: '',
-                number: '',
-                complement:'',
-                neighborhood: '',
-                city: '',
-                region: '',
-                postcode: '',
-                country_id: '',
-                telephone: order.buyer.phones[0],
-                secondary_phone: '',
-                fax: '',
-            },
-            items: itemsCurrent
-        }
-    }
 
     return formatedOrder;
 }
