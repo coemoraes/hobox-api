@@ -4,6 +4,7 @@ const fs = require('fs');
 const helper = require('../helpers/index');
 let Order = require('../model/Order');
 const agenda =  require ('./agendaController');
+let magento = require('../lib/magento.js');
 
 
 let getOrdersML = function(req, res, _offset=0){
@@ -437,3 +438,27 @@ exports.getOrdersFromMercadoLivreSchedule = function(req, res){
     });
 
 }
+
+exports.listStatus= async function(req, res){
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    let marketplace =  await  db.collection('plataform').findOneAsync({ plataform: 'magento', owner: ownerId});
+    console.log(marketplace);
+    magento(helper.magento.getConfig(marketplace)).xmlrpc.auto.integrator.order.listStatus(
+        function(err, result){
+            if(err){
+             console.log(err);
+             return res.json(err);
+            }
+
+            else{
+             console.log(result);
+             return res.json(result);
+            }
+
+        }
+    );
+
+
+
+};
