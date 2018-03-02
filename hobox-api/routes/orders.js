@@ -232,5 +232,11 @@ router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
 //sync orders hobox with mercado livre
 router.post('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
 
+router.post('/sync/status',orderHandlers.listStatus);
+
+
+router.post('/sync/mercadolivre/schedule',orderHandlers.getOrdersFromMercadoLivreSchedule);
+
+
 
 module.exports = router;
