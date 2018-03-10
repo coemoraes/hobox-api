@@ -129,6 +129,9 @@ var orderHandlers = require('../controllers/ordersController');
 //get orders  - replace params page for query param
 router.get('/',orderHandlers.listOrders);
 
+router.get('/status',orderHandlers.getOrderStatus);
+
+
 
 /**
  *@swagger
@@ -232,7 +235,7 @@ router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
 //sync orders hobox with mercado livre
 router.post('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
 
-router.post('/sync/status',orderHandlers.listStatus);
+router.post('/status/magento/sync',orderHandlers.listStatus);
 
 
 router.post('/sync/mercadolivre/schedule',orderHandlers.getOrdersFromMercadoLivreSchedule);
