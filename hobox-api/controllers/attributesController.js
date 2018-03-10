@@ -35,11 +35,19 @@ exports.syncAttributes = function(req, res){
       });
     }
     else{
+      console.log('entrou');
       items.map(elements =>
         elements.attributes.map(att =>
           db.collection('attribute').update(
             { owner: ownerId },
-            { $addToSet: { attributes: att.key } },
+            { $addToSet:
+                {
+                   attributes: {
+                      name: att.key,
+                      label: att.key
+                    }
+                }
+            },
             { upsert: true },
             function(err, result) {
               if(err){
@@ -50,6 +58,7 @@ exports.syncAttributes = function(req, res){
           )
         )
       );
+      return res.json('synced');
     }
   });
 };
