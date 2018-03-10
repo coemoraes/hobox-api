@@ -450,7 +450,6 @@ exports.listStatus= async function(req, res){
              console.log(err);
              return res.json(err);
             }
-
             else{
              console.log(result);
              return res.json(result);
@@ -459,6 +458,21 @@ exports.listStatus= async function(req, res){
         }
     );
 
+};
+
+exports.getOrderStatus = function(req, res){
+    let db = req.db;
+    let ownerId = req.decoded._id;
+    //let marketplace =  await  db.collection('plataform').findOneAsync({ plataform: 'magento', owner: ownerId});
+
+    db.collection('ordersMagentoStatus').findOne({owner: ownerId},
+        function(err,result){
+            if(err)
+                return res.status(400).send(err);
+            else
+               return res.json(result? result.status : []);
+
+    });
 
 
 };
