@@ -2,6 +2,57 @@ module.exports = function(config) {
   var magento = {
     manual: require('./soap_core.js')(config),
     auto: {
+      integrator: {
+        product: {
+          items: function(storedCode, updatedFrom, attributeSet, cb) {
+            if (magento.manual.integrator_product)
+              magento.manual.integrator_product.items(storedCode, updatedFrom, attributeSet, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { throw err; }
+                magento.manual.integrator_product.items(storedCode, updatedFrom, attributeSet, cb);
+              });
+          },
+          itemsPaged: function(storedCode, curPage, pageSize, updated_from, attribute_set, getVariationPrices, cb) {
+            if (magento.manual.integrator_product)
+              magento.manual.integrator_product.itemsPaged(storedCode, curPage, pageSize, updated_from, attribute_set, getVariationPrices, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { throw err; }
+                magento.manual.integrator_product.itemsPaged(storedCode, curPage, pageSize, updated_from, attribute_set, getVariationPrices, cb);
+              });
+          }
+        },
+        order: {
+          info: function(orderIncrementId, cb){
+            if (magento.manual.integrator_product)
+               magento.manual.integrator_order.info(orderIncrementId, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { throw err; }
+                magento.manual.integrator_order.info(orderIncrementId, cb);
+            });
+          },
+          listStatus: function(cb){
+            if (magento.manual.integrator_order)
+              magento.manual.integrator_order.listStatus(cb);
+            else
+              magento.manual.init(function(err) {
+              if (err) { throw err; }
+                magento.manual.integrator_order.listStatus(cb);
+              });
+          },
+          create: function(store, order, cb){
+            if (magento.manual.integrator_order)
+              magento.manual.integrator_order.create(store, order, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { throw err; }
+                  magento.manual.integrator_order.create(store, order, cb);
+              });
+          }
+        }
+      },
       catalog: {
         category: {
           level: function(website, storeView ,parentCategory, cb) {
