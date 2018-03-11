@@ -60,7 +60,7 @@ module.exports = function(config) {
               magento.manual.integrator_order.listStatus(cb);
             else
               magento.manual.init(function(err) {
-              if (err) { throw err; }
+              if (err) { return cb(err); }
                 magento.manual.integrator_order.listStatus(cb);
               });
           },
