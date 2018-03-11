@@ -232,11 +232,11 @@ router.get('/reports/products', orderHandlers.getOrdersProductsReports);
 router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
 
 
-//sync orders hobox with mercado livre
+//sync orders hobox with Mercado Livre
 router.post('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
 
-router.post('/status/magento/sync',orderHandlers.listStatus);
-
+//sync orders hobox with Magento
+router.post('/status/magento/sync',orderHandlers.getOrderStatusMagento);
 
 router.post('/sync/mercadolivre/schedule',orderHandlers.getOrdersFromMercadoLivreSchedule);
 
