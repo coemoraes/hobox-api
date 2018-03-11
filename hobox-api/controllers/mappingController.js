@@ -18,7 +18,12 @@ exports.getOrderStatusMagento = function(req, res){
                     if(err){
                         console.log(err);
                     }else{
-                        db.collection('ordersMagentoStatus').update({ owner: ownerId}, {owner: ownerId, status}, { upsert:true },
+                        db.collection('ordersMagentoStatus').update(
+                            { owner: ownerId },
+                            { owner: ownerId,
+                              status
+                            },
+                            { upsert:true },
                             function(err, result){
                                 if(err)
                                     console.log(err);
