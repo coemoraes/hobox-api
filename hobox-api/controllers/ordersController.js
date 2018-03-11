@@ -439,20 +439,32 @@ exports.getOrdersFromMercadoLivreSchedule = function(req, res){
 
 }
 
-exports.listStatus= async function(req, res){
+exports.getOrderStatusMagento = async function(req, res){
     let db = req.db;
     let ownerId = req.decoded._id;
     let marketplace =  await  db.collection('plataform').findOneAsync({ plataform: 'magento', owner: ownerId});
     console.log(marketplace);
     magento(helper.magento.getConfig(marketplace)).xmlrpc.auto.integrator.order.listStatus(
-        function(err, result){
+        function(err, status){
             if(err){
-             console.log(err);
-             return res.json(err);
+                return res.status(400).send({
+                    message: err
+                });
             }
             else{
-             console.log(result);
-             return res.json(result);
+                db.collection('ordersMagentoStatus').update(
+                    { owner: ownerId },
+                    { owner: ownerId,
+                      status
+                    },
+                    { upsert: true },
+                    function(err, result){
+                        if(err)
+                            return res.status(400).send(err);
+                        else
+                            return res.json('synced');
+                    }
+                );
             }
 
         }
