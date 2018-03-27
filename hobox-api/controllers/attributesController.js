@@ -1,3 +1,4 @@
+const meli = require('mercadolibre');
 
 exports.updateAttribute =  function(req, res){
   let db = req.db;
@@ -22,20 +23,90 @@ exports.updateAttribute =  function(req, res){
 };
 
 
-exports.syncAttributes = function(req, res){
+
+exports.syncAttributes = async function(req, res){
   let db = req.db;
   categories = [];
   var result = [];
   const ownerId = req.decoded._id;
 
-  db.collection('product').find({owner: ownerId}).toArray(function (error, items) {
+  let defaultAttributes = [];
+  defaultAttributes.push({name:'name',label:'Nome'});
+  defaultAttributes.push({name:'description',label:'Descrição'});
+  defaultAttributes.push({name:'sku',label:'SKU'});
+  defaultAttributes.push({name:'status',label:'Status',options:[1,0]});
+  defaultAttributes.push({name:'price',label:'Preço'});
+  defaultAttributes.push({name:'qty',label:'Quantidade'});
+  defaultAttributes.push({name:'categories',label:'Categorias'});
+  defaultAttributes.push({name:'weight',label:'Peso'});
+  defaultAttributes.push({name:'images',label:'Imagens'});
+
+  defaultAttributes.map(att =>
+    db.collection('attribute').update(
+      { owner: ownerId, name: att.name },
+      { $set: att },
+      { upsert: true },
+      function(err, result) {
+        if(err){
+            console.log(err);
+        }else
+          return;
+      }
+    )
+);
+
+  //agregate
+  let attributes = await db.collection('product').aggregateAsync(
+    {
+      $match : { owner : ownerId }
+    },
+    {
+      $unwind : "$attributes",
+    },
+    {
+      $group: {
+        _id: "$attributes.key",
+
+        options: {$addToSet: "$attributes.value"}
+      }
+    }
+    /* ,function(err, result){
+      if(err)
+        return res.json(err);
+      else
+        return res.json(result);
+    } */
+
+  );
+
+  attributes.map(att =>
+      db.collection('attribute').update(
+        { owner: ownerId, name: att._id },
+        { $set:
+            {
+              name: att._id,
+              label: att._id,
+              options: att.options
+            }
+        },
+        { upsert: true },
+        function(err, result) {
+          if(err){
+              console.log(err);
+          }else
+            return;
+        }
+      )
+  );
+  return res.json('synced');
+
+  /* db.collection('product').find({owner: ownerId}).toArray(function (error, items) {
     if(error){
       return res.status(400).send({
         message: error
       });
     }
     else{
-      console.log('entrou');
       items.map(elements =>
         elements.attributes.map(att =>
           db.collection('attribute').update(
@@ -60,7 +131,7 @@ exports.syncAttributes = function(req, res){
       );
       return res.json('synced');
     }
-  });
+  }); */
 };
 
 exports.getAttributes =  function(req, res){
@@ -68,14 +139,142 @@ exports.getAttributes =  function(req, res){
   var result = [];
   const ownerId = req.decoded._id;
 
-  db.collection('attribute').findOne({ owner: ownerId }, function(err, items) {
+  db.collection('attribute').find({ owner: ownerId }).toArray(function(err, items) {
     if(err){
       return res.status(400).send({
         message: err
       });
     }
     else{
-       return res.json(items.attributes);
+       return res.json(items);
     }
   });
+};
+
+exports.getAttributesML = async function(req, res){
+  let db = req.db;
+  let mercadolivreCredentials = req.mercadolivreCredentials;
+  let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret);
+
+  meliObject.get('/sites/MLB/listing_types',
+      function(err,listingTypes){
+          if(err)
+              console.log(err);
+          else{
+              listingTypes =  listingTypes.map(a=> { return {label: a.id, value: a.name} });
+              attributesML.push(
+                {
+                name: "listing_type_id",
+                label: "Tipo de anuncio",
+                options: listingTypes
+                }
+              );
+              return res.json(attributesML);
+          }
+      }
+  );
+
+  //const ownerId = req.decoded._id;
+
+  let attributesML = [
+    {
+      name: "title",
+      label: "Título"
+    },
+    {
+      name: "description",
+      label: "Descrição"
+    },
+    {
+      name: "condition",
+      label: "Estado do Produto",
+      options: [
+        {
+          label: "Novo",
+          value: 'new'
+        },
+        {
+          label: "Usado",
+          value: 'used'
+        },
+        {
+          label: "Não especificado",
+          value: "not_specified"
+        }
+      ]
+    },
+    {
+      name: "available_quantity",
+      label: "Quantidade"
+    },
+    {
+      name: "price",
+      label: "Preço"
+    },
+    {
+      name: "promotional_price",
+      label: "Preço promocional"
+    },
+    {
+      name: "status",
+      label: "Status",
+      options: [
+        {
+          label: "Pausado",
+          value: 'paused'
+        },
+        {
+          label: "Ativo",
+          value: 'active'
+        }
+      ]
+    },
+    {
+      name: "video_id",
+      label: "ID Vídeo Youtube"
+    },
+
+/*     {
+      name: "buying_mode",
+      label: "Modo de pagamento"
+    }, */
+    {
+      name: "warranty",
+      label: "Garantia"
+    },
+    {
+      name: "height",
+      label: "Altura"
+    },
+    {
+      name: "width",
+      label: "Largura"
+    },
+    {
+      name: "length",
+      label: "Comprimento"
+    },
+    {
+      name: "shipping_mode",
+      label: "Modo de Entrega"
+    },
+    {
+      name: "express_free_shipping",
+      label: "Frete grátis (expresso)"
+    },
+    {
+      name: "normal_free_shipping",
+      label: "Frete grátis (normal)"
+    },
+    {
+      name: "custom_free_shipping",
+      label: "Frete grátis (a combinar)"
+    },
+    {
+      name: "local_pick_up",
+      label: "Retirada na Loja"
+    }
+  ];
+
+
 };
