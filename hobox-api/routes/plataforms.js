@@ -1,11 +1,13 @@
 var express = require('express');
 var router = express.Router();
 var settingHandlers = require('../controllers/settingController');
+let attributesHandlers = require('../controllers/attributesController');
+
 
 /**
  * @swagger
  *  definitions:
- * 
+ *
  *   Plataform:
  *     properties:
  *       id:
@@ -16,7 +18,7 @@ var settingHandlers = require('../controllers/settingController');
  *         type: string
  *       url:
  *         type: string
- * 
+ *
  *   MagentoSettings:
  *      properties:
  *          url:
@@ -29,15 +31,15 @@ var settingHandlers = require('../controllers/settingController');
  *              type: string
  *          store:
  *              type: string
- *    
- *      
- *          
  *
- * 
- * 
- * 
- * 
- * 
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
  */
 
  /**
@@ -81,7 +83,7 @@ router.get('/',settingHandlers.list);
  *         description: a single plataform
  *         schema:
  *              $ref: '#/definitions/Plataform'
- * 
+ *
  */
 
 //get plataform
@@ -152,8 +154,19 @@ router.get('/:id/orderStatus',settingHandlers.getOrderStatus);
 //update orders status mapped for mercado livre
 router.put('/:id/orderStatus',settingHandlers.updateOrderStatus);
 
+//update mappedAttributes for mercado livre
+router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
+
+router.get('/:id/mapped-attributes',settingHandlers.getAttributesMapped);
+
+
 //auth mercado livre
 router.get('/mercadolivre/auth',settingHandlers.authMercadoLivre);
+
+
+//list attributes from Mercado livre
+router.get('/:id/attributes/mercadolivre',attributesHandlers.getAttributesML);
+
 
 //should be removed
 /* router.get('/mercadolivre/:id',settingHandlers.getMercadoLivre);
