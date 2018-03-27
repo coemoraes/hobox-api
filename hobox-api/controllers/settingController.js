@@ -59,7 +59,7 @@ exports.setMagento = function(req, res){
         });
     }
 
-  };
+};
 
 
 exports.delPlataform = function(req, res){
@@ -162,7 +162,7 @@ exports.getOrderStatus = function(req, res){
             }
         }
     );
-  };
+};
 
 exports.updateOrderStatus = function(req, res){
     let db = req.db;
@@ -181,4 +181,53 @@ exports.updateOrderStatus = function(req, res){
                res.status(200).send('updated');
         }
     );
-  };
+};
+
+exports.updateMappedAttributes = function(req, res){
+    let db = req.db;
+    const id  = JSON.parse(req.params.id);
+    const ownerId = req.decoded._id;
+    console.log('req',req.body);
+    const attributesUpdated =  req.body.mappedAttributes;
+    console.log(attributesUpdated);
+
+    db.collection('plataform').update(
+        { _id: id, owner: ownerId },
+        {
+            $set:{mappedAtributes: attributesUpdated}
+        },
+        function(err, result) {
+            if (err) {
+                res.status(400).send(err);
+            }else
+               res.status(200).send('updated');
+        }
+    );
+};
+
+exports.getAttributesMapped = function(req, res){
+    let db = req.db;
+    var result = [];
+    const ownerId = req.decoded._id;
+    const id  = JSON.parse(req.params.id);
+
+
+    db.collection('plataform').findOne(
+        { _id: id, owner: ownerId },
+        function(err, plataform) {
+        if(err){
+            return res.status(400).send({
+            message: err
+            });
+        }
+        else{
+            if(plataform.mappedAtributes){
+                console.log(plataform.mappedAtributes);
+                res.status(200).json(plataform.mappedAtributes);
+            }
+            else
+                res.status(400).send('error');
+        }
+        }
+    );
+};
