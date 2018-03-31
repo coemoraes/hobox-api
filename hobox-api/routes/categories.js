@@ -78,7 +78,7 @@ router.post('/magento/sync',categoriesHandlers.syncCategories);
  */
 
 //get all categories from magento plataform
-router.post('/mercadolivre/sync',categoriesHandlers.syncCategoriesML);
+router.get('/mercadolivre/:id',categoriesHandlers.getCategoriesML);
 
 
 /**
