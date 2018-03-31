@@ -127,32 +127,63 @@ exports.getCategories =  function(req, res){
 };
 
 
-exports.syncCategoriesML = function(req, res){
+exports.getCategoriesML = async function(req, res){
   let db = req.db;
-  categories = [];
+  let categories = [];
   var result = [];
   const ownerId = req.decoded._id;
   const mercadolivreCredentials = req.mercadolivreCredentials;
+  const id = JSON.parse(req.params.id);
+  const categoryId = req.params.categoryId;
+  console.log('en',id);
 
-  db.collection('plataform').findOne(
-    { plataform: 'mercadolivre', owner: ownerId },
-    function(err, plataform) {
-        if (err) {
-            res.status(400).send(err);
-        }else {
-          let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-          let sellerId = plataform.settings.seller;
-          meliObject.get('/sites/MLB/categories',
-              function(err, result){
-                  if(err)
-                      res.json(err);
-                  else{
-                      res.json(result);
-                  }
-
-              }
-          );
-        }
+  let platform = await db.collection('plataform').findOneAsync({_id:id, owner: ownerId },
+    function(err, platform) {
+        if (err)
+            return err;
+        else
+          return platform;
     }
-  )
+  );
+  console.log('plat',platform);
+  let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, platform.settings.accessToken,platform.settings.refreshToken);
+
+  if(!!categoryId && categoryId!= 0)
+    meliObject.get(`/categories/${categoryId}`,
+      function(err, result){
+          if(err)
+              console.log(err);
+          else{
+            return res.json(result);
+          }
+      }
+    );
+  else
+    meliObject.get('/sites/MLB/categories',
+      function(err, result){
+            if(err)
+                console.log(err);
+            else{
+              res.json(result);
+            }
+        }
+    );
+
+
+  function getCategoriesChildren(category){
+    const id = category.id;
+    meliObject.get(`/categories/${id}`,
+      function(err, result){
+          if(err)
+              console.log(err);
+          else{
+              //console.log(result);
+              if(result.children_categories.length > 0){
+                result.children_categories.map(ch=>getCategoriesChildren(ch));
+                return category.children = result.children_categories;
+              }
+          }
+      }
+    );
+  }
 };

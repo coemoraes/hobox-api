@@ -2,6 +2,8 @@ var express = require('express');
 var router = express.Router();
 var settingHandlers = require('../controllers/settingController');
 let attributesHandlers = require('../controllers/attributesController');
+let categoriesHandlers = require('../controllers/categoriesController');
+
 
 
 /**
@@ -166,6 +168,8 @@ router.get('/mercadolivre/auth',settingHandlers.authMercadoLivre);
 
 //list attributes from Mercado livre
 router.get('/:id/attributes/mercadolivre',attributesHandlers.getAttributesML);
+
+router.get('/:id/categories/mercadolivre/:categoryId',categoriesHandlers.getCategoriesML);
 
 
 //should be removed
