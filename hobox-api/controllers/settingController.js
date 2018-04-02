@@ -251,20 +251,23 @@ exports.updateMappedCategories = async function(req, res){
         }
     );
 
-    db.collection('plataform').update(
-        { _id: id, owner: ownerId },
-        {
-            $addToSet: {
-                 "mappedCategories": mappedCategoriesUpdated
+    if(mappedCategoriesUpdated.marketplace==undefined)
+        res.json('updated');
+    else
+        db.collection('plataform').update(
+            { _id: id, owner: ownerId },
+            {
+                $addToSet: {
+                    "mappedCategories": mappedCategoriesUpdated
+                }
+            },
+            function(err, result){
+                if(err)
+                    res.send(err);
+                else
+                    res.json('updated');
             }
-        },
-        function(err, result){
-            if(err)
-                res.send(err);
-            else
-                res.json('updated');
-        }
-    );
+        );
 };
 
 exports.getCategoriesMapped = function(req, res){
@@ -285,7 +288,7 @@ exports.getCategoriesMapped = function(req, res){
         else{
             if(plataform.mappedCategories){
                 console.log(plataform.mappedCategories);
-                res.status(200).json(plataform.mappedAtributes);
+                res.status(200).json(plataform.mappedCategories);
             }
             else
                 res.status(400).send('error');
