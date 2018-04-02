@@ -232,23 +232,37 @@ exports.getAttributesMapped = function(req, res){
     );
 };
 
-exports.updateMappedCategories = function(req, res){
+exports.updateMappedCategories = async function(req, res){
     let db = req.db;
     const id  = JSON.parse(req.params.id);
     const ownerId = req.decoded._id;
     console.log('req',req.body);
     let mappedCategoriesUpdated =  req.body.mappedCategories;
+    console.log(mappedCategoriesUpdated.hobox);
+
+   await db.collection('plataform').updateAsync(
+       { _id: id, owner: ownerId },
+        {
+             $pull:{
+                mappedCategories : {
+                    hobox: mappedCategoriesUpdated.hobox
+                }
+            }
+        }
+    );
 
     db.collection('plataform').update(
-        { _id: id, owner: ownerId, "mappedCategories.$hobox":mappedCategoriesUpdated },
+        { _id: id, owner: ownerId },
         {
-            $set: { "mappedCategories.$": mappedCategoriesUpdated}
+            $addToSet: {
+                 "mappedCategories": mappedCategoriesUpdated
+            }
         },
-        function(err, result) {
-            if (err) {
-                res.status(400).send(err);
-            }else
-               res.status(200).send('updated');
+        function(err, result){
+            if(err)
+                res.send(err);
+            else
+                res.json('updated');
         }
     );
 };
