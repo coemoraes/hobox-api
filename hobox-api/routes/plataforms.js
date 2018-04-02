@@ -171,8 +171,11 @@ router.get('/:id/attributes/mercadolivre',attributesHandlers.getAttributesML);
 
 router.get('/:id/categories/mercadolivre/:categoryId',categoriesHandlers.getCategoriesML);
 
-//update mappedAttributes for mercado livre
+//update mapped categories for mercado livre
 router.put('/:id/mapped-categories',settingHandlers.updateMappedCategories);
+
+//get mapped categories for mercado livre
+router.get('/:id/mapped-categories',settingHandlers.getCategoriesMapped);
 
 
 
