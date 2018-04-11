@@ -153,6 +153,9 @@ router.get('/',productHandlers.getList);
  *
  */
 
+//get products from Mercado livre
+router.get('/mercadolivre',productHandlers.getProductsML);
+
 //get a specific product
 router.get('/:sku',productHandlers.getProduct);
 
@@ -170,6 +173,10 @@ router.get('/:sku',productHandlers.getProduct);
  *         description: sync started
  *
  */
+
+
+
+
 //sync products integrator
 router.post('/magento/sync',productHandlers.syncProductIntegrator);
 
@@ -190,6 +197,10 @@ router.post('/magento/sync',productHandlers.syncProductIntegrator);
 
 //sync stock of products
 router.post('/magento/sync/stock',productHandlers.syncStock);
+
+//sync products from Mercado livre
+router.post('/mercadolivre/sync',productHandlers.syncProductFromML);
+
 
 
 //sync products

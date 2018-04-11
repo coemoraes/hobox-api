@@ -1,6 +1,11 @@
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 let magento = require('../lib/magento.js');
 const helper = require('../helpers/index');
+const meli = require('mercadolibre');
+var Promise = require("bluebird");
+
+
+//const Async  = require('async');
 
 
 //get list of products
@@ -202,6 +207,96 @@ exports.info = function(req, res){
       return res.json(error);
     else
       return res.json(result);
+  });
+
+};
+
+//get list of product or product by sku from Mercado livre
+exports.getProductsML = async function(req, res){
+  const db = req.db;
+  const ownerId = req.decoded._id;
+  console.log('entrou aqui');
+  let sku = req.query.sku? req.query.sku: null;
+  console.log(sku);
+
+  try{
+    let products = null;
+    if(sku)
+      products = await db.collection('mercadolivre.product').findOneAsync({"info.seller_custom_field": sku, owner: ownerId });
+    else
+      products = await db.collection('mercadolivre.product').find({ owner: ownerId }).toArrayAsync();
+
+    res.json(products);
+  }catch(err){
+    res.status(400).send(err);
+  }
+};
+
+//syncronize products from mercado livre
+exports.syncProductFromML = async function(req, res){
+  const db = req.db;
+  let mercadolivreCredentials = req.mercadolivreCredentials;
+  const ownerId = req.decoded._id;
+  let plataform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId},  function(err, plataform) {return plataform;});
+  let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+  Promise.promisifyAll(meliObject);
+
+  let sellerId = plataform.settings.seller;
+  const pageSize = 100;
+  let itemsTotal = 100;
+  for(let i=0; i<itemsTotal; i=i+pageSize){
+    let items = await meliObject.getAsync(`/sites/MLB/search`,{seller_id: sellerId, limit: pageSize, offset:i});
+    itemsTotal = items.paging.total;
+    items.results.map(async item => await getDetailsAboutItem(item));
+  }
+
+  async function getDetailsAboutItem(item){
+    let itemCurrent = await meliObject.getAsync(`/items/${item.id}`,{});
+    saveItem(itemCurrent);
+  }
+
+  function saveItem(item){
+    db.collection('mercadolivre.product').update(
+      {owner: ownerId, id: item.id},
+      {owner: ownerId, info: item},
+      {upsert: true},
+      function(err, item) {
+        if(err){
+          fs.createWriteStream('./logs/mercadolivre.log', {flags: 'a'}).
+          write(new Date() +' error on update product of mercadolivre.product: '+  item.id+ '\n');
+        }
+        else
+          return;
+      }
+    );
+  }
+
+};
+
+exports.sendProductToML = function(req, res){
+
+  function mappingProduct(product,mappedCategories, mappedAttributes){
+    //formato de produto do mercado livre
+   let formatedML = {
+      title:'',
+      description: '',
+      category: '',
+      price: double,
+      custom_field_id: ''
+   };
+
+  }
+
+  const db = req.db;
+  let mercadolivreCredentials = req.mercadolivreCredentials;
+  const ownerId = req.decoded._id;
+  db.collection('plataform').findOne({plataform: 'mercadolivre', owner: ownerId},  function(err, plataform) {
+    if (err) {
+        res.status(400).send(err);
+    }else {
+        let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+        let sellerId = plataform.settings.seller;
+     }
   });
 
 };
