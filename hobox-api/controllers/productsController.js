@@ -245,13 +245,13 @@ exports.syncProductFromML = async function(req, res){
   const pageSize = 100;
   let itemsTotal = 100;
   for(let i=0; i<itemsTotal; i=i+pageSize){
-    let items = await meliObject.getAsync(`/sites/MLB/search`,{seller_id: sellerId, limit: pageSize, offset:i});
+    let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
     itemsTotal = items.paging.total;
     items.results.map(async item => await getDetailsAboutItem(item));
   }
 
   async function getDetailsAboutItem(item){
-    let itemCurrent = await meliObject.getAsync(`/items/${item.id}`,{});
+    let itemCurrent = await meliObject.getAsync(`/items/${item}`,{});
     saveItem(itemCurrent);
   }
 
