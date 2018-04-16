@@ -14,6 +14,8 @@ exports.getList =  function(req, res){
   let ownerId = req.decoded._id;
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
+  const sort = req.query.sort ? req.query.sort : 'id';
+
   let filter = [];
   req.query.priceTo ? filter.push({ price: { $lte: parseFloat(req.query.priceTo) }}) : null;
   req.query.priceFrom ? filter.push({ price: { $gte: parseFloat(req.query.priceFrom) }}) : null;
@@ -24,8 +26,12 @@ exports.getList =  function(req, res){
   if(filter.length < 1)
     filter.push({})
 
+  console.log(sort);
+  let currentSort={};
+  currentSort[sort] = 1;
+
   db.collection('product').find({ owner: ownerId,  $and: filter }).count(function(err, count){
-    db.collection('product').find({owner: ownerId, $and: filter}).sort({'id': 1}).limit(limit).skip(page).toArray(function(err, items) {
+    db.collection('product').find({owner: ownerId, $and: filter}).sort(currentSort).limit(limit).skip(page).toArray(function(err, items) {
       if(err)
         return res.json(err);
       else
