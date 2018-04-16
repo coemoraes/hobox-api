@@ -15,13 +15,14 @@ exports.getList =  function(req, res){
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
   let filter = [];
+  //req.query.name = 'camera';
   req.query.sku ? filter.push({ sku: req.query.sku }) : null;
-  req.query.name ? filter.push({ name: {$regex : /tubo/} }) : null;
+  req.query.name ? filter.push({ name: {$regex: `.*${req.query.name}.*`, $options: 'i'}}) : null;
   if(filter.length < 1)
     filter.push({})
 
-  db.collection('product').find({ owner: ownerId,  $or: filter }).count(function(err, count){
-    db.collection('product').find({owner: ownerId, $or: filter}).sort({'id': 1}).limit(limit).skip(page).toArray(function(err, items) {
+  db.collection('product').find({ owner: ownerId,  $and: filter }).count(function(err, count){
+    db.collection('product').find({owner: ownerId, $and: filter}).sort({'id': 1}).limit(limit).skip(page).toArray(function(err, items) {
       if(err)
         return res.json(err);
       else
