@@ -15,7 +15,10 @@ exports.getList =  function(req, res){
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
   let filter = [];
-  //req.query.name = 'camera';
+  req.query.priceTo ? filter.push({ price: { $lte: parseFloat(req.query.priceTo) }}) : null;
+  req.query.priceFrom ? filter.push({ price: { $gte: parseFloat(req.query.priceFrom) }}) : null;
+  req.query.qtyTo ? filter.push({ qty: { $lte: parseInt(req.query.qtyTo) }}) : null;
+  req.query.qtyFrom ? filter.push({ qty: { $gte: parseInt(req.query.qtyFrom) }}) : null;
   req.query.sku ? filter.push({ sku: req.query.sku }) : null;
   req.query.name ? filter.push({ name: {$regex: `.*${req.query.name}.*`, $options: 'i'}}) : null;
   if(filter.length < 1)
