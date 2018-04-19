@@ -5,9 +5,6 @@ const meli = require('mercadolibre');
 var Promise = require("bluebird");
 
 
-//const Async  = require('async');
-
-
 //get list of products
 exports.getList =  function(req, res){
   let db = req.db;
@@ -25,10 +22,18 @@ exports.getList =  function(req, res){
   req.query.qtyFrom ? filter.push({ qty: { $gte: parseInt(req.query.qtyFrom) }}) : null;
   req.query.sku ? filter.push({ sku: req.query.sku }) : null;
   req.query.name ? filter.push({ name: {$regex: `.*${req.query.name}.*`, $options: 'i'}}) : null;
+
   if(filter.length < 1)
     filter.push({})
 
-  console.log(sort);
+  function getAllProperties(obj) {
+    let properties = [];
+    for (property in obj) {
+      properties.push(property);
+    }
+    return(properties);
+  }
+
   let currentSort={};
   currentSort[sort] = direction;
 
@@ -50,7 +55,8 @@ exports.getList =  function(req, res){
                   image: item.images[0],
                   categories: item.categories,
                   price: item.price,
-                  qty: item.qty
+                  qty: item.qty,
+                  marketplaces: getAllProperties(item.markeplaces)
                 }
               }),
             total: count,
@@ -227,18 +233,23 @@ exports.info = function(req, res){
 exports.getProductsML = async function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
-  console.log('entrou aqui');
   let sku = req.query.sku? req.query.sku: null;
-  console.log(sku);
 
   try{
-    let products = null;
-    if(sku)
-      products = await db.collection('mercadolivre.product').findOneAsync({"info.seller_custom_field": sku, owner: ownerId });
-    else
-      products = await db.collection('mercadolivre.product').find({ owner: ownerId }).toArrayAsync();
-
-    res.json(products);
+    if(sku){
+      let product = null;
+      product = await db.collection('product').findOneAsync(
+        {
+          "mercadolivre.seller_custom_field": sku,
+          owner: ownerId
+        }
+      );
+      let result = product? product.mercadolivre : null;
+      res.json(result);
+     }else{
+      let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
+      res.json(products.map(result=>result.mercadolivre));
+     }
   }catch(err){
     res.status(400).send(err);
   }
@@ -268,10 +279,10 @@ exports.syncProductFromML = async function(req, res){
   }
 
   function saveItem(item){
-    db.collection('mercadolivre.product').update(
-      {owner: ownerId, id: item.id},
-      {owner: ownerId, info: item},
-      {upsert: true},
+    db.collection('product').update(
+      {owner: ownerId, sku: item.seller_custom_field},
+      { $set: {"markeplaces.mercadolivre": item}},
+      {upsert: false},
       function(err, item) {
         if(err){
           fs.createWriteStream('./logs/mercadolivre.log', {flags: 'a'}).
