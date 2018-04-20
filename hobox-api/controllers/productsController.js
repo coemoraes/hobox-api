@@ -56,7 +56,7 @@ exports.getList =  function(req, res){
                   categories: item.categories,
                   price: item.price,
                   qty: item.qty,
-                  marketplaces: getAllProperties(item.markeplaces)
+                  marketplaces: getAllProperties(item.marketplaces)
                 }
               }),
             total: count,
@@ -240,7 +240,7 @@ exports.getProductsML = async function(req, res){
       let product = null;
       product = await db.collection('product').findOneAsync(
         {
-          "mercadolivre.seller_custom_field": sku,
+          "marketplaces.mercadolivre.seller_custom_field": sku,
           owner: ownerId
         }
       );
@@ -281,7 +281,7 @@ exports.syncProductFromML = async function(req, res){
   function saveItem(item){
     db.collection('product').update(
       {owner: ownerId, sku: item.seller_custom_field},
-      { $set: {"markeplaces.mercadolivre": item}},
+      { $set: {"marketplaces.mercadolivre": item}},
       {upsert: false},
       function(err, item) {
         if(err){
