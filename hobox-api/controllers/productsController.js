@@ -244,11 +244,11 @@ exports.getProductsML = async function(req, res){
           owner: ownerId
         }
       );
-      let result = product? product.mercadolivre : null;
+      let result = product? product.marketplaces.mercadolivre : null;
       res.json(result);
      }else{
       let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
-      res.json(products.map(result=>result.mercadolivre));
+      res.json(products.map(result=>result.marketplaces.mercadolivre));
      }
   }catch(err){
     res.status(400).send(err);
