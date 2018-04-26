@@ -21,15 +21,17 @@ exports.getList =  function(req, res){
 
   if(marketplaces){
 
-    marketplace = {};
     marketplaces.map(m=>{
+      marketplace = {};
       if(m=='none')
-        marketplace['marketplaces.mercadolivre'] =  { $exists: false };
+        marketplace['marketplaces'] =  { $eq: undefined };
       else
         marketplace['marketplaces.'+m] =  { $exists: true };
-    })
 
-    filterOr.push(marketplace);
+      filterOr.push(marketplace);
+    })
+    console.log('aa',filterOr);
+
     filter.push({ $or: filterOr })
   }
 
