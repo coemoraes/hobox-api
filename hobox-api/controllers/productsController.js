@@ -13,9 +13,26 @@ exports.getList =  function(req, res){
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
   const sort = req.query.sort ? req.query.sort : 'id';
   const direction = req.query.direction ? parseInt(req.query.direction) : 1;
+  let marketplaces =  req.query.marketplaces;
 
 
   let filter = [];
+  let filterOr =[];
+
+  if(marketplaces){
+
+    marketplace = {};
+    marketplaces.map(m=>{
+      if(m=='none')
+        marketplace['marketplaces.mercadolivre'] =  { $exists: false };
+      else
+        marketplace['marketplaces.'+m] =  { $exists: true };
+    })
+
+    filterOr.push(marketplace);
+    filter.push({ $or: filterOr })
+  }
+
   req.query.priceTo ? filter.push({ price: { $lte: parseFloat(req.query.priceTo) }}) : null;
   req.query.priceFrom ? filter.push({ price: { $gte: parseFloat(req.query.priceFrom) }}) : null;
   req.query.qtyTo ? filter.push({ qty: { $lte: parseInt(req.query.qtyTo) }}) : null;
