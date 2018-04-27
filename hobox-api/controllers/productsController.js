@@ -319,8 +319,9 @@ exports.sendProductsToMarketplace = async function(req, res){
 
   const db = req.db;
   const ownerId = req.decoded._id;
+  let selectedProductsSkus = req.body.productList;
   let mappedMarketplace = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
-  let products = await db.collection('product').find({id: '751', owner: ownerId}).toArrayAsync();
+  let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
   const defaultFields = ['name','description','qty','sku','weight','images','categories','price','status'];
   let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAtributes);
   res.json(itemsMapped);
