@@ -321,7 +321,7 @@ exports.sendProductsToMarketplace = async function(req, res){
   const ownerId = req.decoded._id;
   let mappedMarketplace = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
   let products = await db.collection('product').find({id: '751', owner: ownerId}).toArrayAsync();
-
+  const defaultFields = ['name','description','qty','sku','weight','images','categories','price','status'];
   let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAtributes);
   res.json(itemsMapped);
 
@@ -338,10 +338,16 @@ exports.sendProductsToMarketplace = async function(req, res){
   function mapItemforMarketplace(item, mappedMarkteplace){
     return(
       mappedMarkteplace.map((mappedAt) => {
-        return {
-          name:mappedAt.marketplaceName,
-          value: mappingAttributes(mappedAt, item.attributes)
-        }
+        if(defaultFields.includes(mappedAt.hoboxName))
+          return {
+            name:mappedAt.marketplaceName,
+            value: item[mappedAt.hoboxName]
+          }
+        else
+          return {
+            name:mappedAt.marketplaceName,
+            value: mappingAttributes(mappedAt, item.attributes)
+          }
       })
     );
   }
