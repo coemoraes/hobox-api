@@ -2,7 +2,7 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 let magento = require('../lib/magento.js');
 const helper = require('../helpers/index');
 const meli = require('mercadolibre');
-var Promise = require("bluebird");
+let Promise = require("bluebird");
 
 
 //get list of products
@@ -14,7 +14,6 @@ exports.getList =  function(req, res){
   const sort = req.query.sort ? req.query.sort : 'id';
   const direction = req.query.direction ? parseInt(req.query.direction) : 1;
   let marketplaces =  req.query.marketplaces;
-
 
   let filter = [];
   let filterOr =[];
@@ -316,30 +315,55 @@ exports.syncProductFromML = async function(req, res){
 
 };
 
-exports.sendProductToML = function(req, res){
-
-  function mappingProduct(product,mappedCategories, mappedAttributes){
-    //formato de produto do mercado livre
-   let formatedML = {
-      title:'',
-      description: '',
-      category: '',
-      price: double,
-      custom_field_id: ''
-   };
-
-  }
+exports.sendProductsToMarketplace = async function(req, res){
 
   const db = req.db;
-  let mercadolivreCredentials = req.mercadolivreCredentials;
   const ownerId = req.decoded._id;
-  db.collection('plataform').findOne({plataform: 'mercadolivre', owner: ownerId},  function(err, plataform) {
-    if (err) {
-        res.status(400).send(err);
-    }else {
-        let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-        let sellerId = plataform.settings.seller;
-     }
-  });
+  let mappedMarketplace = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
+  let products = await db.collection('product').find({id: '751', owner: ownerId}).toArrayAsync();
+
+  let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAtributes);
+  res.json(itemsMapped);
+
+  //return value of attribute
+  function mappingAttributes(mappedAt,attributes){
+    let value = attributes.reduce((acum, current)=>current.key==mappedAt.hoboxName? acum=current.value: acum);
+    if(mappedAt.options){
+      value = mappedAt.options.reduce((option='', current)=> current.hobox==value? option = current.ml: option);
+    }
+    return value;
+  }
+
+  //return item mapped for marketplace
+  function mapItemforMarketplace(item, mappedMarkteplace){
+    return(
+      mappedMarkteplace.map((mappedAt) => {
+        return {
+          name:mappedAt.marketplaceName,
+          value: mappingAttributes(mappedAt, item.attributes)
+        }
+      })
+    );
+  }
+
+  function mappingProduct(products, mappedAttributesMarketplace){
+    let itemsMapped = products.map(item=>mapItemforMarketplace(item, mappedAttributesMarketplace));
+    return (itemsMapped);
+  }
+
+    //formato de produto do mercado livre
+  /*  let formatedML = {
+      currency_id:"MLB",
+      title:'',
+      description: '',
+      category_id: '',
+      available_quantity:'',
+      video_id:'',
+      pictures:'',
+      price: double,
+      custom_field_id: '',
+      listing_type_id:'',
+      warranty:''
+   }; */
 
 };

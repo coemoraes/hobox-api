@@ -201,6 +201,9 @@ router.post('/magento/sync/stock',productHandlers.syncStock);
 //sync products from Mercado livre
 router.post('/mercadolivre/sync',productHandlers.syncProductFromML);
 
+//sync products with marketplaces
+router.post('/marketplace/send',productHandlers.sendProductsToMarketplace);
+
 
 
 //sync products
