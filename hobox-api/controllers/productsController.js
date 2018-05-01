@@ -14,11 +14,29 @@ exports.getList =  function(req, res){
   const sort = req.query.sort ? req.query.sort : 'id';
   const direction = req.query.direction ? parseInt(req.query.direction) : 1;
   let marketplaces =  req.query.marketplaces;
-
+  let categories = req.query.categories;
   let filter = [];
-  let filterOr =[];
+
+  if(categories){
+    let filterOr =[];
+
+    categories.map(m=>{
+      category = {
+        id: m
+      }
+      filterOr.push(category);
+    })
+    console.log('cat',filterOr);
+
+    filter.push({
+      categories: {
+        "$elemMatch": { $or: filterOr }
+      }
+    });
+  }
 
   if(marketplaces){
+    let filterOr =[];
 
     marketplaces.map(m=>{
       marketplace = {};
@@ -321,10 +339,25 @@ exports.sendProductsToMarketplace = async function(req, res){
   const ownerId = req.decoded._id;
   let selectedProductsSkus = req.body.productList;
   let mappedMarketplace = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
+  let mappedCategories = mappedMarketplace.mappedCategories;
   let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
-  const defaultFields = ['name','description','qty','sku','weight','images','categories','price','status'];
+  const defaultFields = ['name','description','qty','sku','weight','price','status'];
   let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAtributes);
+  itemsMapped = convertToMercadolivreFormat(itemsMapped);
+
   res.json(itemsMapped);
+
+
+  function convertToMercadolivreFormat(items){
+    let mappedItems = items.map(arrayItem =>{
+      let item =  arrayItem.reduce((obj, item) => {
+        obj[item.name] = item.value;
+        return obj;
+      }, {});
+      return item;
+    });
+    return mappedItems;
+  };
 
   //return value of attribute
   function mappingAttributes(mappedAt,attributes){
@@ -337,25 +370,61 @@ exports.sendProductsToMarketplace = async function(req, res){
 
   //return item mapped for marketplace
   function mapItemforMarketplace(item, mappedMarkteplace){
-    return(
-      mappedMarkteplace.map((mappedAt) => {
-        if(defaultFields.includes(mappedAt.hoboxName))
-          return {
-            name:mappedAt.marketplaceName,
-            value: item[mappedAt.hoboxName]
-          }
-        else
-          return {
-            name:mappedAt.marketplaceName,
-            value: mappingAttributes(mappedAt, item.attributes)
-          }
-      })
-    );
+    let categoryMapped = mapCategories(item);
+    let picturesMapped = mapPictures(item);
+
+    let itemMapped =  mappedMarkteplace.map((mappedAt) => {
+      if(defaultFields.includes(mappedAt.hoboxName))
+        return {
+          name:mappedAt.marketplaceName,
+          value: item[mappedAt.hoboxName]
+        }
+      else
+        return {
+          name:mappedAt.marketplaceName,
+          value: mappingAttributes(mappedAt, item.attributes)
+        }
+    });
+
+    itemMapped.push(categoryMapped);//add category mapped
+    itemMapped.push(picturesMapped);
+
+    return itemMapped;
   }
 
   function mappingProduct(products, mappedAttributesMarketplace){
     let itemsMapped = products.map(item=>mapItemforMarketplace(item, mappedAttributesMarketplace));
     return (itemsMapped);
+  }
+
+  function mapPictures(item){
+    let imagesArray = [];
+    imagesArray = item.images.map(img=>{
+      return {"source": img}
+    });
+    return {
+      name: 'pictures',
+      value: imagesArray
+    }
+  }
+
+  function mapCategories(item){
+
+    categoryDefault = 'MLB3530';
+
+    let reducer  = function(cat,current){
+      if(item.categories[0]==current.hobox)
+        return cat=current.marketplace
+      else
+        return cat;
+    };
+
+    let categoryId = mappedCategories.reduce(reducer, categoryDefault);
+
+    return {
+      name: 'category_id',
+      value: categoryId
+    };
   }
 
     //formato de produto do mercado livre
