@@ -111,6 +111,7 @@ exports.setMercadoLivre = function(req, res){
     const idClient  = JSON.parse(req.body.plataform._id);
     const emailMl  = req.body.plataform.settings.email;
     let mappingOrderStatus = helper.mapping.mercadolivreStatus();
+    let mappedAttributesDefault = helper.mapping.mappedAttributesDefault();
     db.collection('plataform').findOne({_id: idClient},
         function(err, plataform){
         if(err)
@@ -118,9 +119,13 @@ exports.setMercadoLivre = function(req, res){
         else{
             plataform.owner = ownerId;
             plataform.mappedOrderStatus = mappingOrderStatus;
+            plataform.mappedAttributes = mappedAttributesDefault;
             if(plataform.settings.email != emailMl)
                 res.send('error');
-            db.collection('plataform').save(plataform, function(err, result){
+            db.collection('plataform').update(
+                { _id: idClient },
+                plataform,
+                function(err, result){
                 if(result){
                     mappingController.getCategories(req, plataform);
                     res.send('updated');
@@ -172,7 +177,7 @@ exports.updateOrderStatus = function(req, res){
     db.collection('plataform').update(
         { _id: id, owner: ownerId },
         {
-            $set:{mappedOrderStatus: orderStatusUpdated}
+            $set: { mappedOrderStatus: orderStatusUpdated }
         },
         function(err, result) {
             if (err) {
@@ -194,7 +199,7 @@ exports.updateMappedAttributes = function(req, res){
     db.collection('plataform').update(
         { _id: id, owner: ownerId },
         {
-            $set:{mappedAtributes: attributesUpdated}
+            $set:{ mappedAttributes: attributesUpdated }
         },
         function(err, result) {
             if (err) {
@@ -221,9 +226,9 @@ exports.getAttributesMapped = function(req, res){
             });
         }
         else{
-            if(plataform.mappedAtributes){
-                console.log(plataform.mappedAtributes);
-                res.status(200).json(plataform.mappedAtributes);
+            if(plataform.mappedAttributes){
+                console.log(plataform.mappedAttributes);
+                res.status(200).json(plataform.mappedAttributes);
             }
             else
                 res.status(400).send('error');
