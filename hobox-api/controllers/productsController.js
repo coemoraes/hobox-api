@@ -317,9 +317,9 @@ exports.syncProductFromML = async function(req, res){
 
   function saveItem(item){
     db.collection('product').update(
-      {owner: ownerId, sku: item.seller_custom_field},
+      { owner: ownerId, sku: item.seller_custom_field },
       { $set: {"marketplaces.mercadolivre": item}},
-      {upsert: false},
+      { upsert: false },
       function(err, item) {
         if(err){
           fs.createWriteStream('./logs/mercadolivre.log', {flags: 'a'}).
@@ -338,15 +338,26 @@ exports.sendProductsToMarketplace = async function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
   let selectedProductsSkus = req.body.productList;
+  const configuration = req.body.configuration;
   let mappedMarketplace = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
   let mappedCategories = mappedMarketplace.mappedCategories;
   let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
   const defaultFields = ['name','description','qty','sku','weight','price','status'];
-  let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAtributes);
+  let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAttributes);
   itemsMapped = convertToMercadolivreFormat(itemsMapped);
+  itemsMapped = setConfiguration(itemsMapped,configuration);
 
   res.json(itemsMapped);
 
+  function setConfiguration(items, configuration){
+    let itemsMapped =  items.map(item=>{
+      item.listing_type_id = configuration.listingType;
+      item.shipping_mode = configuration.shippingType;
+      item.free_shipping = configuration.shippingFree;
+      return item
+    });
+    return itemsMapped;
+  }
 
   function convertToMercadolivreFormat(items){
     let mappedItems = items.map(arrayItem =>{
@@ -387,7 +398,7 @@ exports.sendProductsToMarketplace = async function(req, res){
     });
 
     itemMapped.push(categoryMapped);//add category mapped
-    itemMapped.push(picturesMapped);
+    itemMapped.push(picturesMapped);//add pictures mapped
 
     return itemMapped;
   }
@@ -429,17 +440,22 @@ exports.sendProductsToMarketplace = async function(req, res){
 
     //formato de produto do mercado livre
   /*  let formatedML = {
-      currency_id:"MLB",
-      title:'',
-      description: '',
-      category_id: '',
-      available_quantity:'',
-      video_id:'',
-      pictures:'',
-      price: double,
-      custom_field_id: '',
-      listing_type_id:'',
-      warranty:''
+      currency_id:"MLB", ob usar id de moedda
+      title:'', ob
+      description: '', ob
+      condition:'',
+      category_id: '', ob
+      available_quantity:'', ob
+      pictures:'', ob
+      price: double, ob
+      custom_field_id: '', ob
+
+      listing_type_id:'', ob
+      warranty:'' verificar type and time
+      payment type verificar
+      shipping verificar
+
+      attributos optativos depois
    }; */
 
 };
