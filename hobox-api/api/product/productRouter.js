@@ -1,6 +1,8 @@
-var express = require('express');
-var router = express.Router();
-var productHandlers = require('./productController.js');
+const express = require('express');
+const router = express.Router();
+const productHandlers = require('./controller/product.js');
+const productMercadolivreHandlers = require('./controller/product.mercadolivre.js');
+
 
 /**
  *@swagger
@@ -54,8 +56,6 @@ var productHandlers = require('./productController.js');
  *        type: number
  *      weight:
  *        type: number
- *
- *
  *
 **/
 
@@ -118,13 +118,19 @@ var productHandlers = require('./productController.js');
  *                    qty:
  *                      type: number
  *
- *
- *
- *
  */
 
 //get all products
 router.get('/',productHandlers.getList);
+
+/*Mercado livre */
+//get products from Mercado livre
+router.get('/mercadolivre',productMercadolivreHandlers.getProductsML);
+//sync products from Mercado livre
+router.post('/mercadolivre/sync',productMercadolivreHandlers.syncProductFromML);
+//sync products with marketplaces
+router.post('/marketplace/send',productMercadolivreHandlers.sendProductsToMarketplace);
+
 
 /**
  *@swagger
@@ -152,10 +158,6 @@ router.get('/',productHandlers.getList);
  *
  *
  */
-
-//get products from Mercado livre
-router.get('/mercadolivre',productHandlers.getProductsML);
-
 //get a specific product
 router.get('/:sku',productHandlers.getProduct);
 
@@ -173,9 +175,6 @@ router.get('/:sku',productHandlers.getProduct);
  *         description: sync started
  *
  */
-
-
-
 
 //sync products integrator
 router.post('/magento/sync',productHandlers.syncProductIntegrator);
@@ -198,11 +197,6 @@ router.post('/magento/sync',productHandlers.syncProductIntegrator);
 //sync stock of products
 router.post('/magento/sync/stock',productHandlers.syncStock);
 
-//sync products from Mercado livre
-router.post('/mercadolivre/sync',productHandlers.syncProductFromML);
-
-//sync products with marketplaces
-router.post('/marketplace/send',productHandlers.sendProductsToMarketplace);
 
 
 
