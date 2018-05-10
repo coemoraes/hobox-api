@@ -80,6 +80,11 @@ exports.mappedAttributesDefault = function(){
             "options" : null
         },
         {
+            "marketplaceName" : "weight",
+            "hoboxName" : "weight",
+            "options" : null
+        },
+        {
             "marketplaceName" : "status",
             "hoboxName" : "status",
             "options" : [

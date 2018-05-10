@@ -243,6 +243,10 @@ exports.getAttributesML = async function(req, res){
       label: "Garantia"
     },
     {
+      name: "weight",
+      label: "Peso"
+    },
+    {
       name: "height",
       label: "Altura"
     },
@@ -254,7 +258,7 @@ exports.getAttributesML = async function(req, res){
       name: "length",
       label: "Comprimento"
     },
-    {
+    /* {
       name: "shipping_mode",
       label: "Modo de Entrega",
       options: [
@@ -275,7 +279,7 @@ exports.getAttributesML = async function(req, res){
           value: 'me2'
         }
       ]
-    },
+    }, */
  /*    {
       name: "express_free_shipping",
       label: "Frete grátis (expresso)"
@@ -302,7 +306,7 @@ exports.getAttributesML = async function(req, res){
         }
       ]
     },
-    {
+    /* {
       name: "listing_type_id",
       label: "Tipo de anuncio",
       options: [
@@ -319,7 +323,7 @@ exports.getAttributesML = async function(req, res){
           value: 'free'
         }
       ]
-    }
+    }*/
   ];
 
   return res.json(attributesML);
