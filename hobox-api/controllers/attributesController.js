@@ -156,7 +156,7 @@ exports.getAttributesML = async function(req, res){
   let mercadolivreCredentials = req.mercadolivreCredentials;
   let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret);
 
-  meliObject.get('/sites/MLB/listing_types',
+ /*  meliObject.get('/sites/MLB/listing_types',
       function(err,listingTypes){
           if(err)
               console.log(err);
@@ -164,15 +164,15 @@ exports.getAttributesML = async function(req, res){
               listingTypes =  listingTypes.map(a=> { return {label: a.id, value: a.name} });
               attributesML.push(
                 {
-                name: "listing_type_id",
-                label: "Tipo de anuncio",
-                options: listingTypes
+                  name: "listing_type_id",
+                  label: "Tipo de anuncio",
+                  options: listingTypes
                 }
               );
               return res.json(attributesML);
           }
       }
-  );
+  ); */
 
   //const ownerId = req.decoded._id;
 
@@ -256,9 +256,27 @@ exports.getAttributesML = async function(req, res){
     },
     {
       name: "shipping_mode",
-      label: "Modo de Entrega"
+      label: "Modo de Entrega",
+      options: [
+        {
+          label: 'Não especificado',
+          value: 'not_specified'
+        },
+        {
+          label: 'A combinar',
+          value: 'custom'
+        },
+        {
+          label: 'ME1',
+          value: 'me1'
+        },
+        {
+          label: 'Me2',
+          value: 'me2'
+        }
+      ]
     },
-    {
+ /*    {
       name: "express_free_shipping",
       label: "Frete grátis (expresso)"
     },
@@ -269,12 +287,41 @@ exports.getAttributesML = async function(req, res){
     {
       name: "custom_free_shipping",
       label: "Frete grátis (a combinar)"
-    },
+    }, */
     {
       name: "local_pick_up",
-      label: "Retirada na Loja"
+      label: "Retirada na Loja",
+      options: [
+        {
+          label: 'Sim',
+          value: true
+        },
+        {
+          label: 'Não',
+          value: false
+        }
+      ]
+    },
+    {
+      name: "listing_type_id",
+      label: "Tipo de anuncio",
+      options: [
+        {
+          label: 'Premium',
+          value: 'gold_pro'
+        },
+        {
+          label: 'Clássico',
+          value: 'gold_special'
+        },
+        {
+          label: 'Grátis',
+          value: 'free'
+        }
+      ]
     }
   ];
 
+  return res.json(attributesML);
 
 };

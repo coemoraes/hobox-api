@@ -59,5 +59,4 @@ router.post('/magento/sync',attributesHandlers.syncAttributes);
 router.get('/',attributesHandlers.getAttributes);
 
 
-
 module.exports = router;

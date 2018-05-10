@@ -81,3 +81,29 @@ let getChildremCategories = function(category, meliObject){
     );
 
 };
+
+exports.getProductFromML = async function(req, res){
+    const mercadolivreCredentials = req.mercadolivreCredentials;
+    const ownerId = req.decoded._id;
+    let marketplace = await req.db.collection('plataform').findOneAsync(
+        { plataform: 'mercadolivre', owner: ownerId }
+    );
+    let meliObject = new meli.Meli(
+        mercadolivreCredentials.clientId,
+        mercadolivreCredentials.clientSecret,
+        marketplace.settings.accessToken,
+        marketplace.settings.refreshToken
+    );
+    meliObject.get(`/items/MLB801750120`,{},
+        function(err, result){
+            if(err)
+                res.json(err);
+            else{
+                res.json(result);
+            }
+
+        }
+    );
+
+
+};

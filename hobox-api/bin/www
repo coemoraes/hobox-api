@@ -24,9 +24,9 @@ app.set('clientUrl', clientUrl);
 if(process.env.NODE_ENV && process.env.NODE_ENV === 'production'){
   var privateKey  = fs.readFileSync('./sslcert/privkey.pem');
   var certificate = fs.readFileSync('./sslcert/fullchain.pem');
-  var credentials = {key: privateKey, cert: certificate};  
+  var credentials = {key: privateKey, cert: certificate};
   var server = https.createServer(credentials, app);
-} 
+}
 else
   var server = http.createServer(app);
 
