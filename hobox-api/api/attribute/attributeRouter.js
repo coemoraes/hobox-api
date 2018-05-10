@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var attributesHandlers = require('../controllers/attributesController');
+var attributesHandlers = require('./attributeController');
 
 /**
  *@swagger

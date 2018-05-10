@@ -1,9 +1,8 @@
 var express = require('express');
 var router = express.Router();
-var settingHandlers = require('../controllers/settingController');
-let attributesHandlers = require('../controllers/attributesController');
-let categoriesHandlers = require('../controllers/categoriesController');
-
+var settingHandlers = require('./platformController');
+let attributesHandlers = require('../attribute/attributeController');
+let categoriesHandlers = require('../category/categoryController');
 
 
 /**
@@ -161,10 +160,8 @@ router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
 
 router.get('/:id/mapped-attributes',settingHandlers.getAttributesMapped);
 
-
 //auth mercado livre
 router.get('/mercadolivre/auth',settingHandlers.authMercadoLivre);
-
 
 //list attributes from Mercado livre
 router.get('/:id/attributes/mercadolivre',attributesHandlers.getAttributesML);

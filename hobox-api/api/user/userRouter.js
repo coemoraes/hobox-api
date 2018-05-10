@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 var jwt = require("jsonwebtoken");
-var userHandlers = require('../controllers/userController.js');
+var userHandlers = require('./userController.js');
 
 
 //add new user
@@ -39,6 +39,6 @@ router.get('/me', ensureAuthorized, function(req, res) {
             res.send(403);
         }
     }
-      
+
 
 module.exports = router;

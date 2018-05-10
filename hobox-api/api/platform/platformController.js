@@ -1,6 +1,5 @@
-const helper = require('../helpers/index');
-const mappingController = require('../controllers/mappingController');
-const categoriesController = require('./categoriesController');
+const helper = require('../../helpers/index');
+const categoriesController = require('../category/categoryController');
 const ObjectId = require('mongodb').ObjectId;
 
 exports.setMagento = function(req, res){
@@ -127,7 +126,7 @@ exports.setMercadoLivre = function(req, res){
                 plataform,
                 function(err, result){
                 if(result){
-                    mappingController.getCategories(req, plataform);
+                    getCategories(req, plataform);
                     res.send('updated');
                 }
             })
@@ -300,4 +299,47 @@ exports.getCategoriesMapped = function(req, res){
         }
         }
     );
+};
+
+exports.getCategories =  function(req, plataform){
+    let db = req.db;
+    let mercadolivreCredentials = req.mercadolivreCredentials;
+    const _emailCurrent = req.decoded.email;
+    let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
+
+    meliObject.get('/sites/MLB/categories',
+        function(err,result){
+            if(err)
+                console.log(err);
+            else{
+                let categories = result;
+                categories.map(cat=> getChildremCategories(cat.id, meliObject));
+                console.log(categories);
+            }
+
+        }
+    );
+
+    function getChildremCategories(category, meliObject){
+
+        meliObject.get('/categories/'+category,
+            function(err,result){
+                if(err)
+                    console.log(err);
+                else{
+                    console.log(result,'asd');
+                    let categories = result.children_categories;
+                    if(result.children_categories.length > 0 )
+                        return categories;
+                        categories.map(cat=>
+                            {
+                                getChildremCategories(cat.id)
+                            }
+                        )
+                }
+
+            }
+        );
+    }
+
 };

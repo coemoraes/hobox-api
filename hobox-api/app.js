@@ -24,18 +24,18 @@ if(process.env && process.env && process.env.NODE_ENV=='production'){
 
 //controllers
 var cronJobs = require('./controllers/cronjobController');
-var ordersController = require('./controllers/ordersController');
+var ordersController = require('./api/order/orderController');
 
 //routes
-var index = require('./routes/index');
-var users = require('./routes/users');
-var auth = require('./routes/auth');
-var products = require('./routes/products');
-var plataforms = require('./routes/plataforms');
-var orders = require('./routes/orders');
-let mapping = require('./routes/mapping');
-var categories = require('./routes/categories');
-var attributes = require('./routes/attributes');
+
+const auth = require('./api/auth');
+const products = require('./api/product');
+const platforms = require('./api/platform');
+const orders = require('./api/order');
+const categories = require('./api/category');
+const users = require('./api/user');
+const index = require('./api/');
+const attributes = require('./api/attribute');
 
 // Database
 var mongo = require('mongoskin');
@@ -149,7 +149,7 @@ var swaggerDefinition = {
     // import swaggerDefinitions
     swaggerDefinition: swaggerDefinition,
     // path to the API docs
-    apis: ['./routes/*.js'],
+    apis: ['./api/*/*.js'],
   };
 
   // initialize swagger-jsdoc
@@ -187,6 +187,7 @@ app.use(function(req,res,next){
 cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
 
 //define routes
+app.use('/', index);
 app.use('/login/', auth);
 
 app.get('/swagger.json', function(req, res) {
@@ -218,12 +219,10 @@ app.get('/swagger.json', function(req, res) {
 });
 //}
 
-app.use('/', index);
 app.use('/users/', users);
 app.use('/products/', products);
-app.use('/plataforms/', plataforms);
+app.use('/plataforms/', platforms);
 app.use('/orders/', orders);
-app.use('/mapping/', mapping);
 app.use('/categories/', categories);
 app.use('/attributes/', attributes);
 

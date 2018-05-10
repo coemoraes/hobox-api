@@ -1,7 +1,7 @@
 
-let magento = require('../lib/magento.js');
+let magento = require('../../lib/magento.js');
 const meli = require('mercadolibre');
-const helper = require('../helpers/index');
+const helper = require('../../helpers/index');
 
 function organizeCategory(result,parent){
   if(result.length>0){

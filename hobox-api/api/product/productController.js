@@ -1,6 +1,6 @@
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-let magento = require('../lib/magento.js');
-const helper = require('../helpers/index');
+let magento = require('../../lib/magento.js');
+const helper = require('../../helpers/index');
 const meli = require('mercadolibre');
 let Promise = require("bluebird");
 

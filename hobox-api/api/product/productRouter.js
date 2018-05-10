@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var productHandlers = require('../controllers/productsController.js');
+var productHandlers = require('./productController.js');
 
 /**
  *@swagger

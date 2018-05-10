@@ -1,10 +1,10 @@
 "use strict";
 const meli = require('mercadolibre');
 const fs = require('fs');
-const helper = require('../helpers/index');
-let Order = require('../model/Order');
-const agenda =  require ('./agendaController');
-let magento = require('../lib/magento.js');
+const helper = require('../../helpers/index');
+let Order = require('./orderModel.js');
+const agenda =  require ('../../controllers/agendaController.js');
+let magento = require('../../lib/magento.js');
 
 
 let getOrdersML = function(req, res, _offset=0){
