@@ -108,12 +108,17 @@ exports.sendProductsToMarketplace = async function(req, res){
   };
 
   //return value of attribute
-  function mappingAttributes(mappedAt,attributes){
-    let value = attributes.reduce((acum, current)=>current.key==mappedAt.hoboxName? acum=current.value: acum);
+  function mappingAttributes(mappedAt, attributes){
+    let value = attributes.reduce((acum, current)=>current.key==mappedAt.hoboxName? acum=current.value: acum,'');
     if(mappedAt.options){
-      value = mappedAt.options.reduce((option='', current)=> current.hobox==value? option = current.ml: option);
+     value = mapOptions(mappedAt.options,value);
     }
     return value;
+  }
+
+  function mapOptions(options, value){
+    return options.reduce((option, current)=> current.hobox==value? option = current.ml: option,'');
+
   }
 
   //return item mapped for marketplace
@@ -122,11 +127,12 @@ exports.sendProductsToMarketplace = async function(req, res){
     let picturesMapped = mapPictures(item);
 
     let itemMapped =  mappedMarkteplace.map((mappedAt) => {
-      if(defaultFields.includes(mappedAt.hoboxName))
+      if(defaultFields.includes(mappedAt.hoboxName)){
         return {
           name:mappedAt.marketplaceName,
-          value: item[mappedAt.hoboxName]
+          value: mappedAt.options ? mapOptions(mappedAt.options,item[mappedAt.hoboxName]) : item[mappedAt.hoboxName]
         }
+      }
       else
         return {
           name:mappedAt.marketplaceName,
