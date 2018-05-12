@@ -1,6 +1,7 @@
 const helper = require('../../helpers/index');
 const categoriesController = require('../category/categoryController');
 const ObjectId = require('mongodb').ObjectId;
+const meli = require('mercadolibre');
 
 exports.setMagento = function(req, res){
     let db = req.db;
@@ -104,7 +105,7 @@ exports.authMercadoLivre = function(req, res){
 }
 
 
-exports.setMercadoLivre = function(req, res){
+module.exports.setMercadoLivre = function(req, res){
     let db = req.db;
     const ownerId = req.decoded._id;
     const idClient  = JSON.parse(req.body.plataform._id);
@@ -126,7 +127,7 @@ exports.setMercadoLivre = function(req, res){
                 plataform,
                 function(err, result){
                 if(result){
-                    getCategories(req, plataform);
+                    module.exports.getCategories(req, plataform);
                     res.send('updated');
                 }
             })
@@ -299,7 +300,7 @@ exports.getCategoriesMapped = function(req, res){
     );
 };
 
-exports.getCategories =  function(req, plataform){
+module.exports.getCategories =  function(req, plataform){
     let db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
     const _emailCurrent = req.decoded.email;
