@@ -3,6 +3,19 @@ const meli = require('mercadolibre');
 let Promise = require("bluebird");
 
 
+  async function getMeli(req){
+    const db = req.db;
+    let mercadolivreCredentials = req.mercadolivreCredentials;
+    const ownerId = req.decoded._id;
+    let platform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId},  function(err, platform) {return platform;});
+    let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, platform.settings.accessToken,platform.settings.refreshToken);
+    Promise.promisifyAll(meliObject);
+    return {
+      meliObject: meliObject,
+      platform: platform
+    }
+}
+
 //get list of product or get product by sku from Mercado livre
 exports.getProductsML = async function(req, res){
   const db = req.db;
@@ -34,9 +47,8 @@ exports.syncProductFromML = async function(req, res){
   const db = req.db;
   let mercadolivreCredentials = req.mercadolivreCredentials;
   const ownerId = req.decoded._id;
-  let plataform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId},  function(err, plataform) {return plataform;});
-  let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret, plataform.settings.accessToken,plataform.settings.refreshToken);
-  Promise.promisifyAll(meliObject);
+  let meliObject = getMeli(req).meliObject;
+  let plataform = getMeli(req).platform;
 
   let sellerId = plataform.settings.seller;
   const pageSize = 100;
@@ -83,14 +95,44 @@ exports.sendProductsToMarketplace = async function(req, res){
   let itemsMapped = mappingProduct(products, mappedMarketplace.mappedAttributes);
   itemsMapped = convertToMercadolivreFormat(itemsMapped);
   itemsMapped = setConfiguration(itemsMapped,configuration);
+  itemsMapped = clearItems(itemsMapped);
+  let Meli = await getMeli(req);
+  const meliObject = Meli.meliObject;
 
-  res.json(itemsMapped);
+  sendApi(itemsMapped, meliObject);
+
+  function clearItems(items){
+    return itemsMapped.map(item=>{
+      if( item['dimensions.height'] && item['dimensions.width'] && item['dimensions.length'] && item.weight)
+        item.shipping.dimensions=`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`;
+      delete item['dimensions.height'];
+      delete item['dimensions.width'];
+      delete item['dimensions.length'];
+      delete item.weight;
+      delete item.promotional_price;
+      item['currency_id'] ='BRL';
+      return item;
+    });
+
+  }
+
+  async function sendApi(items, meliObject){
+    items.forEach(async item => {
+      console.log(item);
+      let result = await meliObject.postAsync(`/items/`,item);
+      res.json(result);
+    });
+  }
+
 
   function setConfiguration(items, configuration){
     let itemsMapped =  items.map(item=>{
+      item.shipping = {
+        mode:  configuration.shippingMode,
+        free_shipping: configuration.shippingFree
+      };
       item.listing_type_id = configuration.listingType;
-      item.shipping_mode = configuration.shippingType;
-      item.free_shipping = configuration.shippingFree;
+
       return item
     });
     return itemsMapped;
@@ -173,7 +215,7 @@ exports.sendProductsToMarketplace = async function(req, res){
         return cat;
     };
 
-    let categoryId = mappedCategories.reduce(reducer, categoryDefault);
+    let categoryId = mappedCategories? mappedCategories.reduce(reducer, categoryDefault) : categoryDefault;
 
     return {
       name: 'category_id',

@@ -3,7 +3,6 @@ let magento = require('../../../lib/magento.js');
 const helper = require('../../../helpers/index');
 let Promise = require("bluebird");
 
-
 //get list of products
 exports.getList =  function(req, res){
   let db = req.db;

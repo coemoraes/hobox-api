@@ -247,15 +247,15 @@ exports.getAttributesML = async function(req, res){
       label: "Peso"
     },
     {
-      name: "height",
+      name: "dimensions.height",
       label: "Altura"
     },
     {
-      name: "width",
+      name: "dimensions.width",
       label: "Largura"
     },
     {
-      name: "length",
+      name: "dimensions.length",
       label: "Comprimento"
     },
     /* {
@@ -293,7 +293,7 @@ exports.getAttributesML = async function(req, res){
       label: "Frete grátis (a combinar)"
     }, */
     {
-      name: "local_pick_up",
+      name: "shipping.local_pick_up",
       label: "Retirada na Loja",
       options: [
         {
