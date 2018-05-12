@@ -51,20 +51,6 @@ exports.mappedAttributesDefault = function(){
             "options" : null
         },
         {
-            "marketplaceName" : "condition",
-            "hoboxName" : "estado_produto",
-            "options" : [
-                {
-                    "hobox" : "",
-                    "ml" : "new"
-                },
-                {
-                    "hobox" : "146",
-                    "ml" : "used"
-                }
-            ]
-        },
-        {
             "marketplaceName" : "available_quantity",
             "hoboxName" : "qty",
             "options" : null
@@ -89,11 +75,11 @@ exports.mappedAttributesDefault = function(){
             "hoboxName" : "status",
             "options" : [
                 {
-                    "hobox" : 1,
+                    "hobox" : '1',
                     "ml" : "active"
                 },
                 {
-                    "hobox" : 0,
+                    "hobox" : '0',
                     "ml" : "paused"
                 }
             ]
