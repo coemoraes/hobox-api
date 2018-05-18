@@ -141,8 +141,7 @@ router.post('/magento',settingHandlers.setMagento);
  *              $ref: '#/definitions/Plataform'
  */
 
-//create and update mercado livre plataform
-router.post('/mercadolivre',settingHandlers.setMercadoLivre);
+
 
 
 
@@ -160,8 +159,7 @@ router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
 
 router.get('/:id/mapped-attributes',settingHandlers.getAttributesMapped);
 
-//auth mercado livre
-router.get('/mercadolivre/auth',settingHandlers.authMercadoLivre);
+
 
 //list attributes from Mercado livre
 router.get('/:id/attributes/mercadolivre',attributesHandlers.getAttributesML);

@@ -1,3 +1,2 @@
-const jobs = require('./job');
-
-module.exports = jobs;
+module.exports = require('./job');
+module.exports = require('./router');

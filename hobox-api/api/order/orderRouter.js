@@ -159,7 +159,7 @@ router.get('/status',orderHandlers.getOrderStatus);
 //get a specific order
 router.get('/:id',orderHandlers.getOrder);
 
-router.get('/shipping',orderHandlers.getShippingML);
+//router.get('/shipping',orderHandlers.getShippingML);
 
 //method sync orders
 router.get('/sync',orderHandlers.sendOrderToMagento);
@@ -232,13 +232,10 @@ router.get('/reports/products', orderHandlers.getOrdersProductsReports);
 router.get('/reportproducts/:orderBy', orderHandlers.getOrdersProductsReports);
 
 
-//sync orders hobox with Mercado Livre
-router.post('/sync/mercadolivre',orderHandlers.getOrdersFromMercadoLivre);
-
 //sync orders hobox with Magento
 router.post('/status/magento/sync',orderHandlers.getOrderStatusMagento);
 
-router.post('/sync/mercadolivre/schedule',orderHandlers.getOrdersFromMercadoLivreSchedule);
+//router.post('/sync/mercadolivre/schedule',orderHandlers.getOrdersFromMercadoLivreSchedule);
 
 
 

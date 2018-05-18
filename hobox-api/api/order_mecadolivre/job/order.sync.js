@@ -1,6 +1,7 @@
 const meli = require('mercadolibre');
-let Promise = require("bluebird");
 const syncLog = require('../../../service/syncLog');
+const parser = require('../parser');
+const data = require('../../../data');
 
 
 //get orders from mercado livre
@@ -57,8 +58,8 @@ module.exports =  async function(db, mercadolivreCredentials){
       }
 
       async function mapOrder(order){
-          let customer = helper.mapping.getMercadoLivreCustomer(order.buyer);
-          let currentAddress = helper.mapping.getMercadoLivreShippingAddress(null, customer);
+          let customer = parser.getMercadoLivreCustomer(order.buyer);
+          let currentAddress = parser.getMercadoLivreShippingAddress(null, customer);
           let statusMapped = undefined;
           let current = {
               owner: ownerId,
@@ -81,9 +82,9 @@ module.exports =  async function(db, mercadolivreCredentials){
              meliObject.get(`/shipments/${order.shipping.id}`,{},function(err, shipping){
 
                   if(shipping){
-                      statusMapped = helper.mapping.getMercadoLivreStatus(mappedOrderStatus,order.status,order.shipping.status);
-                      statusMapped = helper.mapping.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
-                      let currentAddress = helper.mapping.getMercadoLivreShippingAddress(shipping.receiver_address, customer);
+                      statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus,order.status,order.shipping.status);
+                      statusMapped = data.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+                      let currentAddress = parser.getMercadoLivreShippingAddress(shipping.receiver_address, customer);
                       current.shippingAddress = currentAddress;
                       current.billingAddress = currentAddress;
                       current.status = statusMapped;
@@ -94,8 +95,8 @@ module.exports =  async function(db, mercadolivreCredentials){
                   }
              });
           }else{
-              statusMapped = helper.mapping.getMercadoLivreStatus(mappedOrderStatus,order.status);
-              statusMapped = helper.mapping.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+              statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus,order.status);
+              statusMapped = data.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
               current.status = statusMapped;
               saveOrder(current);
           }

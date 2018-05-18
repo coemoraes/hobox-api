@@ -147,6 +147,8 @@ app.use('/users/', users);
 app.use('/products/',product_mercadolivre);
 app.use('/products/', products);
 app.use('/plataforms/', platforms);
+app.use('/plataforms/', platform_mercadolivre);
+app.use('/orders/',order_mercadolivre);
 app.use('/orders/', orders);
 app.use('/categories/', categories);
 app.use('/attributes/', attributes);

@@ -1,4 +1,3 @@
-/* Helpers for products controllers */
 
 exports.getValue = function getValue(attribute, obj){
   if(attribute==obj.key)

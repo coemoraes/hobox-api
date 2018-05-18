@@ -1,7 +1,6 @@
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-let magento = require('../../../lib/magento.js');
-const helper = require('../../../helpers/index');
-let Promise = require("bluebird");
+let magento = require('../../../service/magento');
+const helper = require('../helper');
 
 //get list of products
 exports.getList =  function(req, res){
@@ -144,7 +143,7 @@ exports.syncProductIntegrator = function(req, res){
         }else {
           res.status(202).send('products has been saved');
           //call magento - receive list of products from magento
-          magento(helper.magento.getConfig(plataform)).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
+          magento(plataform).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
             if(error)
               res.json(error);
             else{
@@ -213,7 +212,7 @@ exports.syncStock = function(req, res){
             if (err) {
                 res.status(400).send(err);
             }else {
-              magento(helper.magento.getConfig(plataform)).xmlrpc.auto.catalog.product.stock.list(
+              magento(plataform).xmlrpc.auto.catalog.product.stock.list(
                 productsIds,
                 function(error, result) {
                   if(!error)

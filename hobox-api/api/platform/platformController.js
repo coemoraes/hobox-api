@@ -1,7 +1,7 @@
-const helper = require('../../helpers/index');
 const categoriesController = require('../category/categoryController');
 const ObjectId = require('mongodb').ObjectId;
 const meli = require('mercadolibre');
+const data = require('../../data');
 
 exports.setMagento = function(req, res){
     let db = req.db;
@@ -98,44 +98,6 @@ exports.list = function(req, res){
   };
 
 
-exports.authMercadoLivre = function(req, res){
-    let db = req.db;
-    const mercadolivreCredentials = req.mercadolivreCredentials;
-    res.json("http://auth.mercadolivre.com.br/authorization?response_type=code&client_id=" +  mercadolivreCredentials.clientId);
-}
-
-
-module.exports.setMercadoLivre = function(req, res){
-    let db = req.db;
-    const ownerId = req.decoded._id;
-    const idClient  = JSON.parse(req.body.plataform._id);
-    const emailMl  = req.body.plataform.settings.email;
-    let mappingOrderStatus = helper.mapping.mercadolivreStatus();
-    let mappedAttributesDefault = helper.mapping.mappedAttributesDefault();
-    db.collection('plataform').findOne({_id: idClient},
-        function(err, plataform){
-        if(err)
-            return res.send(err);
-        else{
-            plataform.owner = ownerId;
-            plataform.mappedOrderStatus = mappingOrderStatus;
-            plataform.mappedAttributes = mappedAttributesDefault;
-            if(plataform.settings.email != emailMl)
-                res.send('error');
-            db.collection('plataform').update(
-                { _id: idClient },
-                plataform,
-                function(err, result){
-                if(result){
-                    module.exports.getCategories(req, plataform);
-                    res.send('updated');
-                }
-            })
-        }
-    });
-  };
-
-
 exports.getPLataformById = function(req, res){
     let db = req.db;
     const id = req.params.id.length === 24 ? ObjectId(req.params.id) : JSON.parse(req.params.id);
@@ -161,7 +123,7 @@ exports.getOrderStatus = function(req, res){
                 res.status(400).send(err);
             }else {
                 if(plataform)
-                    res.status(200).send({mappedStatus:plataform.mappedOrderStatus, hoboxStatus: helper.mapping.hoboxStatus});
+                    res.status(200).send({mappedStatus:plataform.mappedOrderStatus, hoboxStatus: data.hoboxStatus});
                 else
                     res.status(200).send(plataform);
             }

@@ -1,7 +1,6 @@
 
-let magento = require('../../lib/magento.js');
+let magento = require('../../service/magento/');
 const meli = require('mercadolibre');
-const helper = require('../../helpers/index');
 
 function organizeCategory(result,parent){
   if(result.length>0){
@@ -74,7 +73,7 @@ exports.syncCategories = function(req, res){
         if (err) {
             res.status(400).send(err);
         }else {
-          magento(helper.magento.getConfig(plataform)).xmlrpc.auto.catalog.category.tree(1,"default", function (error, item) {
+          magento(plataform).xmlrpc.auto.catalog.category.tree(1,"default", function (error, item) {
             if(error){
                 console.log('entrou erro');
                 return res.status(400).send({
