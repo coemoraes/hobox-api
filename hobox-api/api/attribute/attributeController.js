@@ -182,6 +182,10 @@ exports.getAttributesML = async function(req, res){
       label: "Título"
     },
     {
+      name: "seller_custom_field",
+      label: "SKU"
+    },
+    {
       name: "description",
       label: "Descrição"
     },

@@ -1,9 +1,9 @@
-const helper = require('../../../helpers/index');
 const meli = require('mercadolibre');
 let Promise = require("bluebird");
+const syncLog = require('../../../service/syncLog');
 
 
-  async function getMeli(req){
+async function getMeli(req){
     const db = req.db;
     let mercadolivreCredentials = req.mercadolivreCredentials;
     const ownerId = req.decoded._id;
@@ -16,73 +16,7 @@ let Promise = require("bluebird");
     }
 }
 
-//get list of product or get product by sku from Mercado livre
-exports.getProductsML = async function(req, res){
-  const db = req.db;
-  const ownerId = req.decoded._id;
-  let sku = req.query.sku? req.query.sku: null;
-
-  try{
-    if(sku){
-      let product = null;
-      product = await db.collection('product').findOneAsync(
-        {
-          "marketplaces.mercadolivre.seller_custom_field": sku,
-          owner: ownerId
-        }
-      );
-      let result = product ? product.marketplaces.mercadolivre : null;
-      res.json(result);
-     }else{
-      let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
-      res.json(products.map(result=>result.marketplaces.mercadolivre));
-     }
-  }catch(err){
-    res.status(400).send(err);
-  }
-};
-
-//syncronize products from mercado livre
-exports.syncProductFromML = async function(req, res){
-  const db = req.db;
-  let mercadolivreCredentials = req.mercadolivreCredentials;
-  const ownerId = req.decoded._id;
-  let meliObject = getMeli(req).meliObject;
-  let plataform = getMeli(req).platform;
-
-  let sellerId = plataform.settings.seller;
-  const pageSize = 100;
-  let itemsTotal = 100;
-  for(let i=0; i<itemsTotal; i=i+pageSize){
-    let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
-    itemsTotal = items.paging.total;
-    items.results.map(async item => await getDetailsAboutItem(item));
-  }
-
-  async function getDetailsAboutItem(item){
-    let itemCurrent = await meliObject.getAsync(`/items/${item}`,{});
-    saveItem(itemCurrent);
-  }
-
-  function saveItem(item){
-    db.collection('product').update(
-      { owner: ownerId, sku: item.seller_custom_field },
-      { $set: {"marketplaces.mercadolivre": item}},
-      { upsert: false },
-      function(err, item) {
-        if(err){
-          fs.createWriteStream('./logs/mercadolivre.log', {flags: 'a'}).
-          write(new Date() +' error on update product of mercadolivre.product: '+  item.id+ '\n');
-        }
-        else
-          return;
-      }
-    );
-  }
-
-};
-
-exports.sendProductsToMarketplace = async function(req, res){
+module.exports = async function(req, res){
 
   const db = req.db;
   const ownerId = req.decoded._id;
@@ -111,6 +45,8 @@ exports.sendProductsToMarketplace = async function(req, res){
       delete item.weight;
       delete item.promotional_price;
       item['currency_id'] ='BRL';
+      item['description'] = { "plain_text" : item.description }
+      item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
       return item;
     });
 
@@ -120,6 +56,18 @@ exports.sendProductsToMarketplace = async function(req, res){
     items.forEach(async item => {
       console.log(item);
       let result = await meliObject.postAsync(`/items/`,item);
+      let params={
+        resource:'product',
+        id: item.seller_custom_field,
+        message: result.message,
+        cause: result.cause,
+        platform:'mercadolivre',
+        dateTimeInicial: new Date(),
+        dateTimeEnd: new Date(),
+        status: result.id ? 'success':'fail',
+        ownerId: ownerId
+    };
+      syncLog(params);
       res.json(result);
     });
   }

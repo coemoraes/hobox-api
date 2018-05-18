@@ -5,30 +5,12 @@ var logger = require('morgan');
 var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
-var jwt = require("jsonwebtoken");
-var swaggerJSDoc = require('swagger-jsdoc');
-const agenda = require('./controllers/agendaController');
-const mercadolivreConfig = require('./config/mercadolivre.json');
-let host = 'localhost:3000';
-let protocol = 'https';
-
-if(process.env && process.env && process.env.NODE_ENV=='production'){
-    var mercadolivreCredentials = mercadolivreConfig.production;
-    host = 'https://www.hobox.com.br:8080';
-
-}else{
-    var mercadolivreCredentials = mercadolivreConfig.development;
-    protocol = 'http';
-}
-
-
-//controllers
-var cronJobs = require('./controllers/cronjobController');
-var ordersController = require('./api/order/orderController');
+const swaggerSpec = require('./service/swagger');
+const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
 
 //routes
-
 const auth = require('./api/auth');
+const product_mercadolivre = require('./api/product_mercadolivre');
 const products = require('./api/product');
 const platforms = require('./api/platform');
 const orders = require('./api/order');
@@ -36,27 +18,42 @@ const categories = require('./api/category');
 const users = require('./api/user');
 const index = require('./api/');
 const attributes = require('./api/attribute');
+const sync = require('./api/sync');
+const order_mercadolivre = require('./api/order_mecadolivre');
+const platform_mercadolivre = require('./api/platform_mercadolivre');
+
+const { createLogger, format, transports } = require('winston');
 
 // Database
-var mongo = require('mongoskin');
+var db = require('./service/db');
+require('winston-mongodb').MongoDB;
 
-//allow access mongodb async await
-var Promise = require("bluebird");
-Object.keys(mongo).forEach(function(key) {
-  var value = mongo[key];
-  if (typeof value === "function") {
-    Promise.promisifyAll(value);
-    Promise.promisifyAll(value.prototype);
-  }
+// Ignore log messages if the have { private: true }
+/* const isSecret = /super secret/;
+const filterSecret = format((info, opts) => {
+  info.message = info.message.replace(isSecret, 'su*** se****');
+  return info;
+}); */
+
+const teste = createLogger({
+    format: format.combine(
+    //filterSecret(),
+    format.json()
+  ),
+ transports: [new transports.Console(),
+    new transports.MongoDB({db:'mongodb://localhost:27017/api_hub'})]
 });
-Promise.promisifyAll(mongo);
 
-var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
+ teste.log({
+  level: 'error',
+  message: 'Public error to share',
+  meta:['test','rogeres']
+});
 
 var app = express();
 
 //agenda
-agenda.define('getOrdersFromMercadoLivre', function(job, done) {
+/* agenda.define('getOrdersFromMercadoLivre', function(job, done) {
   cronJobs.getOrderFromMlScheduled(db, mercadolivreCredentials);
   done();
 });
@@ -65,7 +62,7 @@ agenda.on('ready', function() {
   agenda.every('15 minute', 'getOrdersFromMercadoLivre',{variable:'teste'});
   agenda.start();
 });
-
+ */
 /* agenda.define('hello', (o) => {
   let data = o.attrs.data;
   console.log('Hello, World!',data.variable);
@@ -106,55 +103,6 @@ agenda.on('ready', function() {
   agenda.start();
 }); */
 
-// swagger definition
-var swaggerDefinition = {
-    info: {
-      title: 'Hobox API',
-      version: '1.0.0',
-      description: 'Api para integração de marketplaces',
-    },
-    schemes: [
-      protocol
-     ],
-    securityDefinitions: {
-      token: {
-        type: 'apiKey',
-        name: 'token',
-        in: 'header'
-      }
-    },
-    security: [
-      { token: [] }
-    ],
-    host: host,
-    basePath: '/',
-    servers: [
-        {
-          "url": "https://development.gigantic-server.com/v1",
-          "description": "Development server"
-        },
-        {
-          "url": "localhost:3000/v1",
-          "description": "Staging server"
-        },
-        {
-          "url": "https://api.gigantic-server.com/v1",
-          "description": "Production server"
-        }
-    ]
-  };
-
-  // options for the swagger docs
-  var options = {
-    // import swaggerDefinitions
-    swaggerDefinition: swaggerDefinition,
-    // path to the API docs
-    apis: ['./api/*/*.js'],
-  };
-
-  // initialize swagger-jsdoc
-  var swaggerSpec = swaggerJSDoc(options);
-// view engine setup
 //app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 app.set('superNode-auth','GROWINGup');
@@ -183,9 +131,6 @@ app.use(function(req,res,next){
   next();
 });
 
-//cronjobs instances
-cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
-
 //define routes
 app.use('/', index);
 app.use('/login/', auth);
@@ -195,36 +140,18 @@ app.get('/swagger.json', function(req, res) {
     res.send(swaggerSpec);
 });
 
-
-//check token
-//if(process.env && process.env && process.env.NODE_ENV=='production'){
- app.use(function(req, res, next) {
-    var token = req.body.token || req.query.token || req.headers['x-access-token'] || req.headers['token'];
-        console.log(req.headers);
-        if(token) {
-            return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {
-                if (err) {
-                return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });
-                } else {
-                //se tudo correr bem, salver a requisição para o uso em outras rotas
-                req.decoded = decoded;
-                console.log('aqui - ',req.decoded);
-                return next();
-                }
-            });
-        }else {
-            // se não tiver o token, retornar a mensagem
-            return res.json({ success: false, message: 'Não há token!' });
-        }
-});
-//}
+//check user is authenticated
+require('./middleware/authenticated')(app);
 
 app.use('/users/', users);
+app.use('/products/',product_mercadolivre);
 app.use('/products/', products);
 app.use('/plataforms/', platforms);
 app.use('/orders/', orders);
 app.use('/categories/', categories);
 app.use('/attributes/', attributes);
+app.use('/sync-logs/', sync);
+
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

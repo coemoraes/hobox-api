@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const productHandlers = require('./controller/product.js');
-const productMercadolivreHandlers = require('./controller/product.mercadolivre.js');
 
 
 /**
@@ -123,14 +122,6 @@ const productMercadolivreHandlers = require('./controller/product.mercadolivre.j
 //get all products
 router.get('/',productHandlers.getList);
 
-/*Mercado livre */
-//get products from Mercado livre
-router.get('/mercadolivre',productMercadolivreHandlers.getProductsML);
-//sync products from Mercado livre
-router.post('/mercadolivre/sync',productMercadolivreHandlers.syncProductFromML);
-//sync products with marketplaces
-router.post('/marketplace/send',productMercadolivreHandlers.sendProductsToMarketplace);
-
 
 /**
  *@swagger
@@ -196,8 +187,6 @@ router.post('/magento/sync',productHandlers.syncProductIntegrator);
 
 //sync stock of products
 router.post('/magento/sync/stock',productHandlers.syncStock);
-
-
 
 
 //sync products

@@ -46,6 +46,11 @@ exports.mappedAttributesDefault = function(){
             "options" : null
         },
         {
+            "marketplaceName" : "seller_custom_field",
+            "hoboxName" : "sku",
+            "options" : null
+        },
+        {
             "marketplaceName" : "description",
             "hoboxName" : "description",
             "options" : null
