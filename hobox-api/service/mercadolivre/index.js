@@ -1,3 +1,5 @@
+const meli = require('mercadolibre');
+let Promise = require("bluebird");
 const mercadolivreConfig = require('../../config/mercadolivre.json');
 
 const mercadolivreCredentials = process.env && process.env.NODE_ENV=='production' ?(
@@ -6,5 +8,10 @@ const mercadolivreCredentials = process.env && process.env.NODE_ENV=='production
       mercadolivreConfig.development
 );
 
+async function getMeli(accessToken,refreshToken){
+      let meliObject = new meli.Meli(mercadolivreCredentials.clientId, mercadolivreCredentials.clientSecret,accessToken,refreshToken);
+      Promise.promisifyAll(meliObject);
+      return meliObject;
+  }
 module.exports.credentials = mercadolivreCredentials;
-
+module.exports.meli = getMeli;
