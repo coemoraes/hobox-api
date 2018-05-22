@@ -31,17 +31,20 @@ module.exports =  async function(db, mercadolivreCredentials){
                   if(err)
                       console.log(err);
                   else{
-                      //console.log(mlResult);
-                      total = total < mlResult.paging.total ? mlResult.paging.total : total;
-                      mlResult.results.forEach((order)=>mapOrder(order));
-                      while(_offset < total && _offset < 1000){
-                          _offset = _offset + 50;
-                          console.log(_offset);
-                          setInterval(requestOrders(_offset, total),2000);
-                      }
-                  }
-              }
-          );
+                      if(mlResult.error)
+                       console.log(mlResult);
+                      else{
+                            console.log('works');
+                            total = total < mlResult.paging.total ? mlResult.paging.total : total;
+                            mlResult.results.forEach((order)=>mapOrder(order));
+                            while(_offset < total && _offset < 1000){
+                                _offset = _offset + 50;
+                                console.log(_offset);
+                                setInterval(requestOrders(_offset, total),2000);
+                            }
+                        }
+                   }
+        });
       }
 
       async function saveOrder(order){

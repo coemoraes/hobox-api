@@ -110,7 +110,7 @@ exports.syncCategories = function(req, res){
 
 exports.getCategories =  function(req, res){
   let db = req.db;
-  var result = [];
+  let result = [];
   const ownerId = req.decoded._id;
 
   db.collection('category').findOne({ owner: ownerId }, function(err, items) {
@@ -120,7 +120,8 @@ exports.getCategories =  function(req, res){
       });
     }
     else{
-       return res.json(items.categories);
+      result = items? items.categories : [];
+      return res.json(result);
     }
   });
 };

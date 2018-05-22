@@ -14,6 +14,8 @@ module.exports = async function(req, res){
   let meli = await mercadolivre.meli(mappedMarketplace.settings.accessToken, mappedMarketplace.settings.refreshToken);
 
   sendApi(itemsMapped, meli);
+  res.json('ok');
+
 
   async function sendApi(items, meliObject){
     items.forEach(async item => {
@@ -31,7 +33,6 @@ module.exports = async function(req, res){
         ownerId: ownerId
     };
       syncLog(params);
-      res.json(result);
     });
   }
 

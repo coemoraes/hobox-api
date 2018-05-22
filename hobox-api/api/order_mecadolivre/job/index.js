@@ -12,6 +12,6 @@ agenda.define('getOrdersFromMercadoLivre', function(job, done) {
 
 ///start jobs
 agenda.on('ready', function() {
-  agenda.every('15 minute', 'getOrdersFromMercadoLivre',{variable:'teste'});
+  agenda.every('10 minute', 'getOrdersFromMercadoLivre',{variable:'teste'});
   agenda.start();
 });

@@ -6,7 +6,10 @@
 
 exports.register = function(req, res) {
   var db = req.db;
-  db.collection('user').findOne({email:req.body.email}, 
+  let currentEmail = req.body.email.trim();
+  let currentPassword = req.body.password.trim();
+
+  db.collection('user').findOne({email: currentEmail},
     function(err, user) {
         if (err) {
             res.json({
@@ -18,12 +21,12 @@ exports.register = function(req, res) {
                 res.json({
                     type: false,
                     data: "User already exists!",
-                    user: user
+                    //user: user
                 });
-            } else { 
-                var salt = bcrypt.genSaltSync(10); 
-                var hash_password = bcrypt.hashSync(req.body.password, salt);            
-                db.collection('user').save({fullName: req.body.fullName, email:req.body.email, password: hash_password}, function(err, user) {
+            } else {
+                let salt = bcrypt.genSaltSync(10);
+                let hash_password = bcrypt.hashSync(currentPassword, salt);
+                db.collection('user').save({fullName: req.body.fullName, email: currentEmail, password: hash_password}, function(err, user) {
                     if (err) {
                     return res.status(400).send({
                         message: err

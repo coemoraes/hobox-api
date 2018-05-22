@@ -149,6 +149,7 @@ exports.getOrdersSummaryReports = function(req, res){
     let ownerId = req.decoded._id;
     console.log(new Date(new Date().setDate(new Date().getDate()-30)), ownerId);
     let date = new Date(new Date().setDate(new Date().getDate()-30));
+    let result = [];
     db.collection('orders').aggregate(
         {
             "$match":
@@ -170,12 +171,8 @@ exports.getOrdersSummaryReports = function(req, res){
             },
         },
         function(err, orders){
-            if(err)
-                res.json(err);
-            else{
-
-                res.json(orders[0]);
-            }
+            result = err ? err : orders[0];
+            res.json(result);
         }
     );
 

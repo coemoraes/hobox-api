@@ -1,6 +1,8 @@
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 let magento = require('../../../service/magento');
 const helper = require('../helper');
+const syncLog = require('../../../service/syncLog');
+
 
 //get list of products
 exports.getList =  function(req, res){
@@ -117,139 +119,124 @@ exports.getProduct =  function(req, res){
 }
 
 //synchonize product magento
-exports.syncProductIntegrator = function(req, res){
+exports.syncProductIntegrator = async function(req, res){
   let db = req.db;
   const ownerId = req.decoded._id;
   let categories = [];
 
-  //get categories
-  db.collection('category').findOne({ owner: ownerId }, function(err, items) {
-    if(err){
-      return {
-        message: err
-      };
-    }
-    else{
-       return categories = items.categories;
-    }
-  });
+  try{
+    let result = await db.collection('category').findOneAsync({ owner: ownerId }); //get categories
+    categories = result.categories;
+    console.log(categories);
+  } catch(err){  throw err; }
 
-  //get plataform config
-  db.collection('plataform').findOne(
-    { plataform: 'magento', owner: ownerId },
-    function(err, plataform) {
-        if (err) {
-            res.status(400).send(err);
-        }else {
-          res.status(202).send('products has been saved');
-          //call magento - receive list of products from magento
-          magento(plataform).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
-            if(error)
-              res.json(error);
-            else{
-              result.map(function(product){
-                let categoriesCurrent = product.attributes.filter(obj=> helper.products.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
-                let filtered = [];
-                if(categoriesCurrent){
-                  filtered = categories.filter(f => categoriesCurrent.includes(f.id));
-                }
+  let platform =  await db.collection('plataform').findOneAsync( { plataform: 'magento', owner: ownerId });
+  !platform ? res.status(400).send({message:'There is not magento platform registered'}) : syncMagento(platform);
 
-                const priceCurrent = parseFloat(product.attributes.filter(obj => helper.products.getValue('price',obj)).map(obj => { return obj.value } )[0]);
+  function syncMagento(plataform){
+    magento(plataform).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
+      if(error)
+        res.status(400).send({message: 'wrong credentials or magento server is not connected'});
+      else{
+        res.json('ok');
+        result.map(function(product){
+          let categoriesCurrent = product.attributes.filter(obj=> helper.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
+          let filtered = [];
+          if(categoriesCurrent){
+            filtered = categories.filter(f => categoriesCurrent.includes(f.id));
+          }
+          const priceCurrent = parseFloat(product.attributes.filter(obj => helper.getValue('price',obj)).map(obj => { return obj.value } )[0]);
+          product = {
+            owner: ownerId,
+            id: product.attributes.filter(obj => helper.getValue('product_id',obj))[0].value,
+            sku: product.attributes.filter(obj => helper.getValue('sku',obj))[0].value,
+            status: product.attributes.filter(obj => helper.getValue('status',obj))[0].value,
+            name: product.attributes.filter(obj => helper.getValue('name',obj))[0].value,
+            description: product.attributes.filter(obj => helper.getValue('description',obj))[0].value,
+            weight: parseFloat(product.attributes.filter(obj => helper.getValue('weight',obj)).map(obj => { return obj.value } )[0]),
+            images: product.image_urls,
+            categories: filtered,
+            attributes: product.attributes.filter(obj => helper.getAttributes(obj)),
+            option_attributes: product.multiselect_attributes,
+            price: !isNaN(priceCurrent) ? priceCurrent : 0
+          };
+          saveProduct(product)
+        });
+      }
+    });
+  }
 
-                product = {
-                  owner: ownerId,
-                  id: product.attributes.filter(obj => helper.products.getValue('product_id',obj))[0].value,
-                  sku: product.attributes.filter(obj => helper.products.getValue('sku',obj))[0].value,
-                  status: product.attributes.filter(obj => helper.products.getValue('status',obj))[0].value,
-                  name: product.attributes.filter(obj => helper.products.getValue('name',obj))[0].value,
-                  description: product.attributes.filter(obj => helper.products.getValue('description',obj))[0].value,
-                  weight: parseFloat(product.attributes.filter(obj => helper.products.getValue('weight',obj)).map(obj => { return obj.value } )[0]),
-                  images: product.image_urls,
-                  categories: filtered,
-                  attributes: product.attributes.filter(obj => helper.products.getAttributes(obj)),
-                  option_attributes: product.multiselect_attributes,
-                  price: !isNaN(priceCurrent) ? priceCurrent : 0
-                };
-
-                //save product
-                db.collection('product').update(
-                  { id: product.id, owner: ownerId },
-                  { $set: product },
-                  { upsert: true },
-                  function(err, result){
-                    if(err)
-                        fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
-                        write(new Date() +' error on update/insert product from magento: '+  product.id+ '\n');
-                    else
-                        return;
-                  }
-                );
-              });
-            }
-          });
+  function saveProduct(product){
+      db.collection('product').update(
+        { id: product.id, owner: ownerId },
+        { $set: product },
+        { upsert: true },
+        function(err, result){
+          if(err)
+              fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
+              write(new Date() +' error on update/insert product from magento: '+  product.id+ '\n');
+          else
+              return;
         }
-    }
-  );
+      );
+  }
+
 };
 
 //synchonize stock magento
-exports.syncStock = function(req, res){
+exports.syncStock = async function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
   let productsIds=[];
+  let platform = undefined;
 
-  db.collection('product').find({ owner: ownerId }).toArray(
-    function(err, products){
-      if(!err){
-        productsIds = products.map(product =>
-          {
-            return product.id;
-          }
-        );
-        db.collection('plataform').findOne(
-          { plataform: 'magento', owner: ownerId },
-          function(err, plataform) {
-            if (err) {
-                res.status(400).send(err);
-            }else {
-              magento(plataform).xmlrpc.auto.catalog.product.stock.list(
-                productsIds,
-                function(error, result) {
-                  if(!error)
-                    result.map(product => {
-                      updateStock(product.product_id, product.qty, req);
-                    });
-                    return res.status(202).send('sync started');
-                }
-              );
-            }
-          }
-        );
+  try{
+    let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
+    productsIds = products.map(product =>{ return product.id; });
+  } catch(err){
+     res.status(400).send({message : 'there is not products for synchronization'});
+     throw err;
+  }
+
+  platform = await db.collection('plataform').findOneAsync({ plataform: 'magento', owner: ownerId });
+
+  !platform ?
+     res.status(400).send({message: 'There is not platform registered '})
+  :(
+    magento(platform).xmlrpc.auto.catalog.product.stock.list(
+      productsIds,
+      function(error, result) {
+        if(!error)
+          result.map(product => {
+            updateStock(product.product_id, product.qty, req);
+          });
+          return res.status(202).send('sync started');
       }
-    }
-  );
+    )
+  )
+
+
+  function updateStock(productId, qty, req){
+    const db = req.db;
+    const ownerId = req.decoded._id;
+    qty = parseInt(qty); //convert qty to integer
+
+    db.collection('product').update(
+        { id: productId, owner: ownerId },
+        { $set : { qty: qty }},
+        { upsert: false },
+        function(err, result){
+          if(err)
+              fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
+              write(new Date() +' error on update stock of the product: '+  productId+ '\n');
+          else
+              return;
+        }
+    );
+  }
 
 }
 
-function updateStock(productId, qty, req){
-  const db = req.db;
-  const ownerId = req.decoded._id;
-  qty = parseInt(qty); //convert qty to integer
-
-  db.collection('product').update(
-      { id: productId, owner: ownerId },
-      {$set : { qty: qty }},
-      {upsert:false},
-      function(err, result){
-        if(err)
-            fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
-            write(new Date() +' error on update stock of the product: '+  productId+ '\n');
-        else
-            return;
-      }
-  );
-
-}
 
 exports.info = function(req, res){
   //var filter = magento.xmlrpc.auto.set_filter.sku("406");

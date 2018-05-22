@@ -9,19 +9,30 @@ Object.keys(magento).forEach(function(key) {
     }
   });
 
-const getConfig = function(plataform){
-  let config = {
-      host:  plataform.settings.url,
+const getConfig = function(platform){
+  let config = undefined;
+  if(platform)
+    config = {
+        host:  platform.settings.url,
+        port: 443,
+        xmlrpc_path: platform.settings.url_api,
+        login: platform.settings.username,
+        pass: platform.settings.password
+    }
+  else
+    config = {
+      host:  '',
       port: 443,
-      xmlrpc_path: plataform.settings.url_api,
-      login: plataform.settings.username,
-      pass: plataform.settings.password
+      xmlrpc_path:'',
+      login: '',
+      pass: ''
   }
+
   return config;
 };
 
 const magentoConfigured = function(marketplace){
-  return magento(getConfig(marketplace))
+    return magento(getConfig(marketplace))
 };
 
 module.exports = magentoConfigured;

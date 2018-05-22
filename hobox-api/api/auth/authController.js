@@ -5,8 +5,6 @@ bcrypt = require('bcrypt-nodejs');
 exports.sign_in = function(req, res) {
     var db = req.db;
     const key = req.app.get('superNode-auth');
-    //console.log(req.body);
-    //clear body request
     const currentEmail = req.body.credentials.email.trim();
     const currentPassword =  req.body.credentials.password.trim();
 

@@ -31,7 +31,7 @@ module.exports = function(config) {
               magento.manual.integrator_product.items(storedCode, updatedFrom, attributeSet, cb);
             else
               magento.manual.init(function(err) {
-                if (err) { throw err; }
+                if (err){ return cb(err); }
                 magento.manual.integrator_product.items(storedCode, updatedFrom, attributeSet, cb);
               });
           },
