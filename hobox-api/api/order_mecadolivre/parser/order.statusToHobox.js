@@ -1,4 +1,4 @@
-exports.getMercadoLivreStatus = function(mappedOrderStatus, statusOrder, statusShipping =''){
+module.exports = (mappedOrderStatus, statusOrder, statusShipping ='') =>{
   let size = mappedOrderStatus.length;
   let currentStatus = undefined;
   for(let i=0; i<size; i++){

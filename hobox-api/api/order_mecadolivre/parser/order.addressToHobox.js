@@ -1,4 +1,4 @@
-exports.getMercadoLivreShippingAddress = function(address, customer){
+module.exports = (address, customer)=>{
   if(!address){
      return{
           street: 'Não informado',

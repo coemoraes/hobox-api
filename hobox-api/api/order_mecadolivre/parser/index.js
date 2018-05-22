@@ -1,4 +1,4 @@
-module.exports = require('./order.addressToHobox');
-module.exports = require('./order.customerToHobox');
-module.exports = require('./order.statusToHobox');
+module.exports.getMercadoLivreShippingAddress = require('./order.addressToHobox');
+module.exports.getMercadoLivreCustomer = require('./order.customerToHobox');
+module.exports.getMercadoLivreStatus = require('./order.statusToHobox');
 

@@ -1,4 +1,4 @@
-exports.getMercadoLivreCustomer = function(buyer){
+module.exports = (buyer)=>{
 
   return {
       firstName: buyer.first_name,
