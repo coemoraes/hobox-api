@@ -6,8 +6,8 @@
 
 exports.register = function(req, res) {
   var db = req.db;
-  let currentEmail = req.body.email.trim();
-  let currentPassword = req.body.password.trim();
+  let currentEmail = req.body.email;
+  let currentPassword = req.body.password;
 
   db.collection('user').findOne({email: currentEmail},
     function(err, user) {
