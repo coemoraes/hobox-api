@@ -1,5 +1,4 @@
-exports.mappedAttributesDefault = function(){
-  let mappedAtributes = [
+module.exports  =[
       {
           "marketplaceName" : "title",
           "hoboxName" : "name",
@@ -113,5 +112,4 @@ exports.mappedAttributesDefault = function(){
       } */
   ];
 
-  return mappedAtributes;
-};
+

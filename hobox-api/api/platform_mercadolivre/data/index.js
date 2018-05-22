@@ -1,2 +1,2 @@
-module.exports = require('./platform.mappedAttributesDefault');
-module.exports = require('./platform.status');
+module.exports.mappedAttributesDefault = require('./platform.mappedAttributesDefault');
+module.exports.mercadolivreStatus = require('./platform.status');

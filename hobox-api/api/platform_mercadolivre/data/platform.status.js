@@ -1,5 +1,4 @@
-exports.mercadolivreStatus = function(){
-  let mapping = [
+module.exports = [
       {
           hobox: 'pending_payment',
           'status': 'payment_required'
@@ -33,6 +32,3 @@ exports.mercadolivreStatus = function(){
           'status': 'closed'
        }
   ];
-
-  return mapping;
-};
