@@ -1,3 +1,2 @@
-const product_mercadolivre = require('./router');
-
-module.exports = product_mercadolivre;
+module.exports = require('./job');
+module.exports = require('./router');
