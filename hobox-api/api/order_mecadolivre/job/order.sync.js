@@ -3,14 +3,13 @@ const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
 const data = require('../../../data');
 
-
 //get orders from mercado livre
 module.exports =  async function(db, mercadolivreCredentials){
 
   try{
-      let marketplaces = await db.collection('plataform').find({ plataform: 'mercadolivre' }).toArrayAsync();
-      if(marketplaces.length > 0)
-          marketplaces.forEach(result=> main(result));
+    let marketplaces = await db.collection('plataform').find({ plataform: 'mercadolivre' }).toArrayAsync();
+     if(marketplaces.length > 0)
+        marketplaces.forEach(result=> main(result));
   }catch(err){
       throw err;
   }
