@@ -34,11 +34,11 @@ module.exports =  async (marketplace,cb) => {
         meliObject.get(`orders/search/recent`,{seller : sellerId, offset:_offset, limit:50, sort :'date_desc'},
             async function(err, mlResult){
                 if(err)
-                    console.log(err);
+                    return cb('error dentro cb '+err,null);
                 else{
                     console.log('result else',ownerId,sellerId);
                     if(mlResult.error){
-                        return cb('error dentro cb');
+                        return cb('error dentro cb '+mlResult.error,null);
                         console.log('result',ownerId,sellerId,mlResult);
                     }
                     else{

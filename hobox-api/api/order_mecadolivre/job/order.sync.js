@@ -4,8 +4,7 @@ const common = require('../common');
 //get orders from mercado livre
 module.exports =  async function(db){
    const cb = (err, result)=>{
-     console.log('err',err);
-     console.log('result',result);
+     err ? console.log('err',err) : console.log('result',result);
    }
 
   try{
