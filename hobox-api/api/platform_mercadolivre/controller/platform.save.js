@@ -6,8 +6,8 @@ module.exports = async function(req, res){
   let db = req.db;
   const ownerId = req.decoded._id;
   const idClient  = JSON.parse(req.body.plataform._id);
-  let mappingOrderStatus = data.mercadolivreStatus;
-  let mappedAttributesDefault = data.mappedAttributesDefault;
+  const mappingOrderStatus = data.mercadolivreStatus;
+  const mappedAttributesDefault = data.mappedAttributesDefault;
 
   try{
     let platform = await db.collection('plataform').findOneAsync(
@@ -20,7 +20,7 @@ module.exports = async function(req, res){
     platform.mappedOrderStatus = mappingOrderStatus;
     platform.mappedAttributes = mappedAttributesDefault;
     try{
-        let result  = await db.collection('plataform').updateAsync( {_id: idClient},platform);
+        let result  = await db.collection('plataform').updateAsync({_id: idClient}, platform);
         await testConnection(platform) == true ?
             res.json({message: 'updated and conected'})
         :
