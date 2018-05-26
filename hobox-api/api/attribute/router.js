@@ -1,6 +1,6 @@
-var express = require('express');
-var router = express.Router();
-var attributesHandlers = require('./attributeController');
+const express = require('express');
+const router = express.Router();
+const handlers = require('./controller');
 
 /**
  *@swagger
@@ -35,7 +35,7 @@ var attributesHandlers = require('./attributeController');
  */
 
 //get all attributes from magento plataform
-router.post('/magento/sync',attributesHandlers.syncAttributes);
+router.post('/magento/sync',handlers.sync);
 
 
 /**
@@ -56,7 +56,7 @@ router.post('/magento/sync',attributesHandlers.syncAttributes);
  *                  $ref: '#/definitions/Attribute'
  */
 //list all attributes
-router.get('/',attributesHandlers.getAttributes);
+router.get('/',handlers.get);
 
 
 module.exports = router;

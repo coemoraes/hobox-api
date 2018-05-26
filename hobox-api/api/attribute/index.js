@@ -1,3 +1,3 @@
-const attribute = require('./attributeRouter');
+const attribute = require('./router');
 
 module.exports = attribute;

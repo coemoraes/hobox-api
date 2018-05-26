@@ -1,6 +1,6 @@
-var express = require('express');
-var router = express.Router();
-var categoriesHandlers = require('./categoryController');
+const express = require('express');
+const router = express.Router();
+const handlers = require('./controller');
 
 /**
  *@swagger
@@ -34,8 +34,8 @@ var categoriesHandlers = require('./categoryController');
  *                  $ref: '#/definitions/Category'
  */
 
-//get all categories
-router.get('/',categoriesHandlers.getCategories);
+//get all categories from hobox
+router.get('/',handlers.get);
 
 
 /**
@@ -57,28 +57,7 @@ router.get('/',categoriesHandlers.getCategories);
  */
 
 //get all categories from magento plataform
-router.post('/magento/sync',categoriesHandlers.syncCategories);
-
-/**
- *@swagger
- * /categories/mercadolivre/sync:
- *   post:
- *     tags:
- *       - Categories
- *     description: sync categories
- *     produces:
- *       - application/json
- *     responses:
- *       200:
- *         description: An array of categories synced
- *         schema:
- *              type: array
- *              items:
- *                  $ref: '#/definitions/Category'
- */
-
-//get all categories from magento plataform
-router.get('/mercadolivre/:id',categoriesHandlers.getCategoriesML);
+router.post('/magento/sync',handlers.sync);
 
 
 /**
@@ -111,11 +90,10 @@ router.get('/mercadolivre/:id',categoriesHandlers.getCategoriesML);
  *         description: Update a category by id
  *         schema:
  *           type: string
- *
  */
 
 //update category
-router.put('/:id',categoriesHandlers.updateCategory);
+router.put('/:id',handlers.update);
 
 /**
  *@swagger
@@ -141,6 +119,6 @@ router.put('/:id',categoriesHandlers.updateCategory);
  *
  */
 //remove category
-router.delete('/:id',categoriesHandlers.removeCategory);
+router.delete('/:id',handlers.del);
 
 module.exports = router;

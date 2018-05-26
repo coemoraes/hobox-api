@@ -1,3 +1,3 @@
-const category = require('./categoryRouter');
+const category = require('./router');
 
 module.exports = category;

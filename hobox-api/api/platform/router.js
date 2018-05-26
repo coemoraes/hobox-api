@@ -1,8 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var settingHandlers = require('./platformController');
-let attributesHandlers = require('../attribute/attributeController');
-let categoriesHandlers = require('../category/categoryController');
+const settingHandlers = require('./controller');
 
 
 /**
@@ -88,7 +86,7 @@ router.get('/',settingHandlers.list);
  */
 
 //get plataform
-router.get('/:id',settingHandlers.getPLataformById);
+router.get('/:id',settingHandlers.get);
 
 /**
  *@swagger
@@ -146,31 +144,27 @@ router.post('/magento',settingHandlers.setMagento);
 
 
 //delete plataform
-router.delete('/:id',settingHandlers.delPlataform);
+router.delete('/:id',settingHandlers.del);
 
 //get orders status mapped for mercado livre
-router.get('/:id/orderStatus',settingHandlers.getOrderStatus);
-
+router.get('/:id/orderStatus',settingHandlers.getMappedOrderStatus);
 //update orders status mapped for mercado livre
 router.put('/:id/orderStatus',settingHandlers.updateOrderStatus);
 
-//update mappedAttributes for mercado livre
 router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
-
-router.get('/:id/mapped-attributes',settingHandlers.getAttributesMapped);
+router.get('/:id/mapped-attributes',settingHandlers.getMappedAttributes);
 
 
 
 //list attributes from Mercado livre
-router.get('/:id/attributes/mercadolivre',attributesHandlers.getAttributesML);
+//router.get('/:id/attributes/mercadolivre',settingHandlers.getMappedAttributes);
 
-router.get('/:id/categories/mercadolivre/:categoryId',categoriesHandlers.getCategoriesML);
+//router.get('/:id/categories/mercadolivre/:categoryId',categoriesHandlers.getCategoriesML);
 
 //update mapped categories for mercado livre
 router.put('/:id/mapped-categories',settingHandlers.updateMappedCategories);
-
 //get mapped categories for mercado livre
-router.get('/:id/mapped-categories',settingHandlers.getCategoriesMapped);
+router.get('/:id/mapped-categories',settingHandlers.getMappedCategories);
 
 
 

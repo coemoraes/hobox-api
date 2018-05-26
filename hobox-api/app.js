@@ -21,6 +21,10 @@ const attributes = require('./api/attribute');
 const sync = require('./api/sync');
 const order_mercadolivre = require('./api/order_mecadolivre');
 const platform_mercadolivre = require('./api/platform_mercadolivre');
+const attribute_mercadolivre = require('./api/attribute_mercadolivre');
+const category_mercadolivre = require('./api/category_mercadolivre');
+
+
 
 const { createLogger, format, transports } = require('winston');
 
@@ -150,7 +154,9 @@ app.use('/plataforms/', platforms);
 app.use('/plataforms/', platform_mercadolivre);
 app.use('/orders/',order_mercadolivre);
 app.use('/orders/', orders);
+app.use('/categories/mercadolivre/',category_mercadolivre);
 app.use('/categories/', categories);
+app.use('/attributes/mercadolivre/',attribute_mercadolivre);
 app.use('/attributes/', attributes);
 app.use('/sync-logs/', sync);
 

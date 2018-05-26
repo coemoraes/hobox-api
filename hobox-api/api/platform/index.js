@@ -1,3 +1,3 @@
-const platform = require('./platformRouter');
+const platform = require('./router');
 
 module.exports = platform;
