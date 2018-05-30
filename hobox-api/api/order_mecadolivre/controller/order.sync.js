@@ -6,7 +6,6 @@ module.exports = async function(req, res){
 
   try{
     let platform = await db.collection('plataform').findOneAsync({ plataform: 'mercadolivre', owner: ownerId });
-    console.log('atualizando....');
     common.sync(platform,cb)
   }
   catch(err){
