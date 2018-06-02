@@ -4,7 +4,6 @@ const parser = require('../parser');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
 
-
 //get orders from mercado livre
 module.exports =  async (marketplace,cb) => {
     let meliObject;
@@ -15,14 +14,20 @@ module.exports =  async (marketplace,cb) => {
     main(marketplace);
 
     async function main(marketplace){
-        meliObject = await mercadolivre.meli(marketplace.settings.accessToken, marketplace.settings.refreshToken);
         ownerId = marketplace.owner;
         sellerId = marketplace.settings.seller;
-        if(ownerId){
-            let _offset = 0;
-            let total = 1;
-            mappedOrderStatus = marketplace.mappedOrderStatus;
-            await requestOrders(_offset, total);
+        try{
+            meliObject = await mercadolivre.meli(marketplace.settings.accessToken, marketplace.settings.refreshToken);
+            if(ownerId){
+                const _offset = 0;
+                const total = 1;
+                mappedOrderStatus = marketplace.mappedOrderStatus;
+                await requestOrders(_offset, total);
+            }
+        }catch(err){
+            logger.error({message: err, meta:{resource:'order', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action: 'start sync orders from meli' } });
+            syncLog.log({origin: 'meli',destiny:'hobox', resource:'order', status:'fail', owner: ownerId, message:'failed to get orders'})
+
         }
     }
 
@@ -30,12 +35,12 @@ module.exports =  async (marketplace,cb) => {
         meliObject.get(`orders/search/recent`,{seller : sellerId, offset:_offset, limit:50, sort :'date_desc'},
             async function(err, mlResult){
                 if(err){
-                    logger.error({message: err, meta:{resource:'order', from:'mercadolivre', platform:'hobox',seller :sellerId, owner: ownerId } });
+                    logger.error({message: err, meta:{resource:'order', origin:'mercadolivre', destiny:'hobox',seller :sellerId, owner: ownerId, action:'meli.get.orders' } });
                     return cb('error dentro cb '+err,null);
                 }
                 else{
                     if(mlResult.error){
-                        logger.error({message: mlResult.error, meta:{resource:'order', from:'mercadolivre', platform:'hobox',seller: sellerId, owner: ownerId } });
+                        logger.warn({message: mlResult.error, meta:{resource:'order', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.orders' } });
                         return cb('error dentro cb '+mlResult.error,null);
                     }
                     else{
@@ -54,21 +59,25 @@ module.exports =  async (marketplace,cb) => {
 
     async function saveOrder(order){
         const ownerId = order.owner;
+
         db.collection('orders').update(
-                { id: order.id, owner: ownerId },
-                { $set: order},
-                { upsert: true },
-               (err, res)=>handleResponse(err, res)
+            { id: order.id, owner: ownerId },
+            { $set: order },
+            { upsert: true },
+            (err, res) => handleResponse(err, res)
         );
 
-        function handleResponse(err, result){
+        function handleResponse(err, res){
             if(err)
-              logger.error({message: err});
+              logger.error({message: err,  meta:{resource:'order', origin:'meli', action:'save order on db', id: order.id, destiny:'hobox', owner: ownerId} });
             else{
-                if(result.nModifield > 0)
-                  logger.info({message:'updated', meta:{resource:'order', from:'mercadolivre', action:'updated', id: order.id, platform:'hobox', owner: ownerId} } );
-                else if(result.nUpsert > 0)
-                  logger.info({message:'created', meta:{resource:'order', from:'mercadolivre', id: order.id, action:'created', platform:'hobox', owner: ownerId} } );
+                if(res.result.nModified > 0){
+                  logger.info({message:'updated', meta:{resource:'order', origin:'meli', action:'updated', id: order.id, destiny:'hobox', owner: ownerId} } );
+                  syncLog.log({origin: 'meli',destiny:'hobox',id: order.id, resource:'order', status:'success', owner: ownerId, message:'updated'})
+                }else if(res.result.upserted){
+                  logger.info({message:'created', meta:{resource:'order', origin:'meli', id: order.id, action:'created', destiny:'hobox', owner: ownerId} } );
+                  syncLog.log({origin: 'meli',destiny:'hobox',id: order.id, resource:'order', status:'success', owner: ownerId, message:'created'})
+                }
             }
         }
 
@@ -81,7 +90,7 @@ module.exports =  async (marketplace,cb) => {
             try{
               shipping = await meliObject.getAsync(`/shipments/${order.shipping.id}`,{});
             }catch(err){
-              console.log(err);
+                logger.warn({message: err, meta:{resource:'order', origin:'mercadolivre', id: order.id, action:'getShipping', destiny:'hobox', owner: ownerId} });
             }
         }
        let current = parser.getOrderMapped(order,mappedOrderStatus,shipping);
