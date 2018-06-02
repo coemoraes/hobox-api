@@ -12,11 +12,18 @@ params={
     ownerId
 };
  */
-registerLog = function (params){
 
-    // first try to get user from user
+module.exports.log   = registerLog = function(params = {
+    resource,
+    id,
+    message,
+    origin,
+    destiny,
+    status,
+    owner,
+    info
+}) {
 
+    params.dateTime = new Date();
     db.collection('synclog').insert(params);
-}
-
-module.exports = registerLog;
+};
