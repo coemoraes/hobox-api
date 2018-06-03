@@ -3,13 +3,13 @@ const Meli = require('../../../service/mercadolivre');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
 
-
 module.exports = async function(platform, cb){
   const ownerId = platform.owner;
   let meliObject;
   const sellerId = platform.settings.seller;
   const pageSize = 100;
   let itemsTotal = 100;
+  let skusMeli = [];
 
   try{
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
@@ -24,6 +24,7 @@ module.exports = async function(platform, cb){
     items.results.map(async item => await getDetailsAboutItem(item));
   }
 
+  clear();
   return cb(null,'success');
 
   async function getDetailsAboutItem(item){
@@ -38,6 +39,7 @@ module.exports = async function(platform, cb){
 
   async function saveItem(item){
     try{
+      skusMeli.push(item.seller_custom_field);
       await db.collection('product').updateAsync(
         { owner: ownerId, sku: item.seller_custom_field },
         { $set: {"marketplaces.mercadolivre": item} },
@@ -46,6 +48,21 @@ module.exports = async function(platform, cb){
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'save product' } });
     }
+  }
+
+  async function clear(){
+    console.log('skus', skusMeli);
+    try {
+     let result =  await db.collection('product').updateManyAsync(
+        { owner: ownerId, sku:  { $nin: skusMeli } },
+        { $unset: {"marketplaces.mercadolivre": null} }
+      );
+      logger.info(skusMeli);
+     //console.log('result clear',result);
+    }catch (e) {
+      console.log('clear error',e);
+    }
+
   }
 
 }
