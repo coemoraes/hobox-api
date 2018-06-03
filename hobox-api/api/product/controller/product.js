@@ -40,7 +40,7 @@ exports.getList =  function(req, res){
     marketplaces.map(m=>{
       marketplace = {};
       if(m=='none')
-        marketplace['marketplaces'] =  { $eq: undefined };
+        marketplace['marketplaces'] =  { $eq: {} };
       else
         marketplace['marketplaces.'+m] =  { $exists: true };
 
@@ -91,7 +91,7 @@ exports.getList =  function(req, res){
                   categories: item.categories,
                   price: item.price,
                   qty: item.qty,
-                  status: item.marketplaces?'Conectado':'Desconectado',
+                  status: item.marketplaces.mercadolivre?'Conectado':'Desconectado',
                   marketplaces: getAllProperties(item.marketplaces)
                 }
               }),
