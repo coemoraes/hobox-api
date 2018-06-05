@@ -1,3 +1,5 @@
+const logger = require('../../../service/winston');
+
 module.exports = async function(req, res){
   let db = req.db;
   categories = [];
@@ -22,7 +24,7 @@ module.exports = async function(req, res){
       { upsert: true },
       function(err, result) {
         if(err){
-            console.log(err);
+          logger.error({message: err, meta:{resource:'attribute', origin:'hobox', destiny:'hobox', owner: ownerId, action:'sync default attributes' } });
         }else
           return;
       }
@@ -66,7 +68,7 @@ module.exports = async function(req, res){
         { upsert: true },
         function(err, result) {
           if(err){
-              console.log(err);
+            logger.error({message: err, meta:{resource:'attribute', origin:'hobox', destiny:'hobox', owner: ownerId, action:'sync attributes' } });
           }else
             return;
         }

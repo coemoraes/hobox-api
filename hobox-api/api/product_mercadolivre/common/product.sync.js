@@ -11,36 +11,39 @@ module.exports = async function(platform, cb){
   let itemsTotal = 100;
   let skusMeli = [];
 
-  try{
-    meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
-  }catch(err){
-    logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller :sellerId, owner: ownerId, action:'meli.get.products' } });
-    return cb(err,null);
-  }
-
+  await connectMeli();
   for(let i=0; i<itemsTotal; i=i+pageSize){
     let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
     itemsTotal = items.paging.total;
-    items.results.map(async item => await getDetailsAboutItem(item));
+    items.results.map(async item => await getItemDetailsAndSave(item));
   }
-
   clear();
   return cb(null,'success');
 
-  async function getDetailsAboutItem(item){
+
+  async function connectMeli(){
+    try{
+      meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+    }catch(err){
+      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller :sellerId, owner: ownerId, action:'meli.get.products' } });
+      return cb(err,null);
+    }
+  }
+
+  async function getItemDetailsAndSave(item){
     try{
       let itemCurrent = await meliObject.getAsync(`/items/${item}`,{});
       saveItem(itemCurrent);
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.product' } });
-      console.log('getDetailsAboutItem',err);
+      console.log('getItemDetailsAndSave',err);
     }
   }
 
   async function saveItem(item){
     try{
       skusMeli.push(item.seller_custom_field);
-      await db.collection('product').updateAsync(
+      let result = await db.collection('product').updateAsync(
         { owner: ownerId, sku: item.seller_custom_field },
         { $set: {"marketplaces.mercadolivre": item} },
         { upsert: false }
@@ -51,16 +54,13 @@ module.exports = async function(platform, cb){
   }
 
   async function clear(){
-    console.log('skus', skusMeli);
     try {
      let result =  await db.collection('product').updateManyAsync(
         { owner: ownerId, sku:  { $nin: skusMeli } },
         { $unset: {"marketplaces.mercadolivre": null} }
       );
-      logger.info(skusMeli);
-     //console.log('result clear',result);
-    }catch (e) {
-      console.log('clear error',e);
+    }catch (err) {
+      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'clear product' } });
     }
 
   }
