@@ -91,7 +91,7 @@ exports.getList =  function(req, res){
                   categories: item.categories,
                   price: item.price,
                   qty: item.qty,
-                  status: item.marketplaces.mercadolivre && item.marketplaces.mercadolivre?'Conectado':'Desconectado',
+                  status: item.marketplaces && item.marketplaces.mercadolivre?'Conectado':'Desconectado',
                   marketplaces: getAllProperties(item.marketplaces)
                 }
               }),
