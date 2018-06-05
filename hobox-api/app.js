@@ -1,12 +1,16 @@
 var express = require('express');
 var path = require('path');
 var favicon = require('serve-favicon');
-var logger = require('morgan');
+const morgan = require('morgan');
 var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 const swaggerSpec = require('./service/swagger');
 const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.warn('Unhandled promise rejection:', promise, 'reason:', reason.stack || reason);
+});
 
 //routes
 const auth = require('./api/auth');
@@ -24,35 +28,8 @@ const platform_mercadolivre = require('./api/platform_mercadolivre');
 const attribute_mercadolivre = require('./api/attribute_mercadolivre');
 const category_mercadolivre = require('./api/category_mercadolivre');
 
-
-
-const { createLogger, format, transports } = require('winston');
-
 // Database
 var db = require('./service/db');
-require('winston-mongodb').MongoDB;
-
-// Ignore log messages if the have { private: true }
-/* const isSecret = /super secret/;
-const filterSecret = format((info, opts) => {
-  info.message = info.message.replace(isSecret, 'su*** se****');
-  return info;
-}); */
-
-const teste = createLogger({
-    format: format.combine(
-    //filterSecret(),
-    format.json()
-  ),
- transports: [new transports.Console(),
-    new transports.MongoDB({db:'mongodb://localhost:27017/api_hub'})]
-});
-
- teste.log({
-  level: 'error',
-  message: 'Public error to share',
-  meta:['test','rogeres']
-});
 
 var app = express();
 
@@ -115,11 +92,12 @@ app.set('superNode-auth','GROWINGup');
 //app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 
 //create log for all requests
-app.use(logger('common', {
+
+app.use(morgan('combined', {
     stream: fs.createWriteStream('./logs/access.log', {flags: 'a'})
 }));
 
-app.use(logger('dev'));
+app.use(morgan('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
