@@ -19,6 +19,7 @@ module.exports = async function(req, res){
     platform.owner = ownerId;
     platform.mappedOrderStatus = mappingOrderStatus;
     platform.mappedAttributes = mappedAttributesDefault;
+    platform.dateCreated = new Date();
     try{
         let result  = await db.collection('plataform').updateAsync({_id: idClient}, platform);
         await testConnection(platform) == true ?
