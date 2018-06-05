@@ -9,7 +9,8 @@ module.exports = async function(req, res){
 
   try{
     let platform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
-    common.sync(platform, cb);
+    platform ? common.sync(platform, cb): res.status(400).send({message: 'There is not Meli platform'});
+    ;
   }catch(err){
     console.log('catch',err);
   }
