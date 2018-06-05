@@ -94,7 +94,6 @@ module.exports =  async (marketplace,cb) => {
     }
 
     async function mapOrderAndSave(order){
-        console.log('order',order);
         let shipping = undefined;
         if(isDateTimeLimit(order)){
                 order.owner = ownerId;
