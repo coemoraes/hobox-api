@@ -19,47 +19,57 @@ module.exports =  async (marketplace,cb) => {
         try{
             meliObject = await mercadolivre.meli(marketplace.settings.accessToken, marketplace.settings.refreshToken);
             if(ownerId){
-                const _offset = 0;
-                const total = 1;
                 mappedOrderStatus = marketplace.mappedOrderStatus;
-                await requestOrders(_offset, total);
+                await controlRequestOrders();
+                cb(null,'success');
             }
         }catch(err){
             logger.error({message: err, meta:{resource:'order', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action: 'start sync orders from meli' } });
             syncLog.log({origin: 'meli',destiny:'hobox', resource:'order', status:'fail', owner: ownerId, message:'failed to get orders'})
+            cb('error dentro cb '+err.message,null);
 
         }
     }
 
+
+    async function controlRequestOrders(){
+        let total = 1;
+        for(let _offset=0; _offset<total; _offset=_offset+50){
+            let result = await requestOrders(_offset, total);
+            total = result.paging.total;
+            await handleResult(result);
+            if(!checkDateLimitOrders(result)) break;
+        }
+
+    }
+
     async function requestOrders(_offset, total){
-        meliObject.get(`orders/search/recent`,{seller : sellerId, offset:_offset, limit:50, sort :'date_desc'},
-            async function(err, mlResult){
-                if(err){
-                    logger.error({message: err, meta:{resource:'order', origin:'mercadolivre', destiny:'hobox',seller :sellerId, owner: ownerId, action:'meli.get.orders' } });
-                    return cb('error dentro cb '+err,null);
-                }
-                else{
-                    if(mlResult.error){
-                        logger.warn({message: mlResult.error, meta:{resource:'order', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.orders' } });
-                        return cb('error dentro cb '+mlResult.error,null);
-                    }
-                    else{
-                        if(_offset == 0)
-                            cb(null,'success');
-                        total = total < mlResult.paging.total ? mlResult.paging.total : total;
-                        mlResult.results.forEach((order) => mapOrder(order) );
-                        while(_offset < total && _offset < 1000){
-                            _offset = _offset + 50;
-                            setInterval(requestOrders(_offset, total),2000);
-                        }
-                    }
-                }
+        let result = await meliObject.getAsync(`orders/search/recent`,{
+            seller: sellerId,
+            offset: _offset,
+            limit: 50,
+            sort: 'date_desc'
         });
+        return result;
+
+    }
+
+    async function handleResult(result){
+        if(result.error) throw(result.error);
+        result.results.every(mapOrderAndSave);
+    }
+
+    function checkDateLimitOrders(result){
+        return result.results.every(isDateTimeLimit)
+    }
+
+   function isDateTimeLimit(order){
+        console.log(order.date_created, marketplace.dateCreated);
+        return new Date(order.date_created) < new Date(marketplace.dateCreated);
     }
 
     async function saveOrder(order){
         const ownerId = order.owner;
-
         db.collection('orders').update(
             { id: order.id, owner: ownerId },
             { $set: order },
@@ -83,19 +93,21 @@ module.exports =  async (marketplace,cb) => {
 
     }
 
-    async function mapOrder(order){
+    async function mapOrderAndSave(order){
+        console.log('order',order);
         let shipping = undefined;
-        order.owner = ownerId;
-        if(order.shipping.id){
-            try{
-              shipping = await meliObject.getAsync(`/shipments/${order.shipping.id}`,{});
-            }catch(err){
-                logger.warn({message: err, meta:{resource:'order', origin:'mercadolivre', id: order.id, action:'getShipping', destiny:'hobox', owner: ownerId} });
-            }
+        if(isDateTimeLimit(order)){
+                order.owner = ownerId;
+                if(order.shipping.id){
+                    try{
+                    shipping = await meliObject.getAsync(`/shipments/${order.shipping.id}`,{});
+                    }catch(err){
+                        logger.warn({message: err, meta:{resource:'order', origin:'mercadolivre', id: order.id, action:'getShipping', destiny:'hobox', owner: ownerId} });
+                    }
+                }
+            let current = parser.getOrderMapped(order,mappedOrderStatus,shipping);
+            saveOrder(current);
         }
-       let current = parser.getOrderMapped(order,mappedOrderStatus,shipping);
-       saveOrder(current);
-
     }
 
 }
