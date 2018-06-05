@@ -126,8 +126,8 @@ exports.syncProductIntegrator = async function(req, res){
 
   try{
     let result = await db.collection('category').findOneAsync({ owner: ownerId }); //get categories
-    categories = result.categories;
-    console.log(categories);
+    if(result)
+      categories = result.categories;
   } catch(err){  throw err; }
 
   let platform =  await db.collection('plataform').findOneAsync( { plataform: 'magento', owner: ownerId });
