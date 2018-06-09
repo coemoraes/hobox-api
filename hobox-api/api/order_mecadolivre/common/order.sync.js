@@ -60,12 +60,12 @@ module.exports =  async (marketplace,cb) => {
     }
 
     function checkDateLimitOrders(result){
-        return result.results.every(isDateTimeLimit)
+        return result.results.every(isDateTimeGreaterLimit)
     }
 
-   function isDateTimeLimit(order){
+   function isDateTimeGreaterLimit(order){
         console.log(order.date_created, marketplace.dateCreated);
-        return new Date(order.date_created) < new Date(marketplace.dateCreated);
+        return new Date(order.date_created) > new Date(marketplace.dateCreated);
     }
 
     async function saveOrder(order){
@@ -95,7 +95,7 @@ module.exports =  async (marketplace,cb) => {
 
     async function mapOrderAndSave(order){
         let shipping = undefined;
-        if(isDateTimeLimit(order)){
+        if(isDateTimeGreaterLimit(order)){
                 order.owner = ownerId;
                 if(order.shipping.id){
                     try{
