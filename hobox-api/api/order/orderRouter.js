@@ -1,6 +1,8 @@
 var express = require('express');
 var router = express.Router();
 const orderHandlers = require('./orderController');
+const orderSyncMagento = require('./controller/order.sync.magento');
+
 
 /**
  *@swagger
@@ -156,13 +158,15 @@ router.get('/status',orderHandlers.getOrderStatus);
  *           $ref: '#/definitions/Order'
  *
  */
+
+ //method sync orders
+router.post('/sync',orderSyncMagento);
+
 //get a specific order
 router.get('/:id',orderHandlers.getOrder);
 
 //router.get('/shipping',orderHandlers.getShippingML);
 
-//method sync orders
-router.get('/sync',orderHandlers.sendOrderToMagento);
 
 //get summary of orders
 router.get('/reports/summary', orderHandlers.getOrdersSummaryReports);
