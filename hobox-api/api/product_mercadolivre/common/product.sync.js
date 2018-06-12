@@ -13,12 +13,19 @@ module.exports = async function(platform, cb){
 
   await connectMeli();
   for(let i=0; i<itemsTotal; i=i+pageSize){
-    let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
+    let items = await getItemsFromMercadolivre(i);
+    if(items.error)
+      break;
     itemsTotal = items.paging.total;
     items.results.map(async item => await getItemDetailsAndSave(item));
   }
   clear();
   return cb(null,'success');
+
+  async function getItemsFromMercadolivre(i){
+      let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
+      return items;
+  }
 
 
   async function connectMeli(){
