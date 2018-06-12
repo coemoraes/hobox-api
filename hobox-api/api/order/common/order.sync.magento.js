@@ -54,6 +54,17 @@ module.exports = async (platform,cb) => {
     }
   }
 
+  function setLogs(err){
+    const order = orders[controller];
+    if(err.length > 0){
+      logger.error({message: err[0], meta:{resource:'order', origin:'hobox', destiny:'magento', owner: order.owner, action: 'create order' } });
+      syncLog.log({origin: 'hobox',destiny:'magento', resource:'order', status:'fail', owner: order.owner, message: err[0]});
+    }else{
+      logger.info({message:'created', meta:{resource:'order', origin:'hobox', id: order.id, action:'created', destiny:'magento', owner: order.owner} } );
+      syncLog.log({origin: 'hobox', destiny:'magento',id: order.id, resource:'order', status:'success', owner: order.owner, message:'created'})
+    }
+  }
+
   function updateOrderHobox(res = []){
     const order = orders[controller];
     let errors = res;
@@ -65,6 +76,8 @@ module.exports = async (platform,cb) => {
       currentMessage = errors[0];
       currentMessage !== 'Pedido já importado' ? currentSync = 'error' : '';
     }
+
+    setLogs(errors);
 
     db.collection('orders').updateAsync({ _id: order._id },
       {
