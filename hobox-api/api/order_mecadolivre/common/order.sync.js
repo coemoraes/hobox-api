@@ -64,8 +64,8 @@ module.exports =  async (marketplace,cb) => {
     }
 
    function isDateTimeGreaterLimit(order){
-        console.log(order.date_created, marketplace.dateCreated);
-        return new Date(order.date_created) > new Date(marketplace.dateCreated);
+        console.log(order.date_created, marketplace.settings.syncOrdersFrom);
+        return new Date(order.date_created) > new Date(marketplace.settings.syncOrdersFrom);
     }
 
     async function saveOrder(order){
