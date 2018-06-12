@@ -9,7 +9,9 @@ const Promise = require("bluebird");
 
 module.exports = async (platform,cb) => {
   let controller = -1;
+  //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
   const orders = await db.collection('orders').find({ owner: platform.owner }).toArrayAsync();
+
 
   try{
     controlSync();
@@ -46,8 +48,30 @@ module.exports = async (platform,cb) => {
     if(err){
       console.log('entrou cathc');
     }else{
+      console.log('res',res);
+      updateOrderHobox(res);
       controlSync();
     }
+  }
+
+  function updateOrderHobox(res = []){
+    const order = orders[controller];
+    let errors = res;
+    let currentMessage = 'ok';
+    let currentSync = 'ok';
+    let hoboxCode = order.plataform + '-' + order.id;
+
+    if(errors.length > 0){
+      currentMessage = errors[0];
+      currentMessage !== 'Pedido já importado' ? currentSync = 'error' : '';
+    }
+
+    db.collection('orders').updateAsync({ _id: order._id },
+      {
+          $set : { sync: currentSync, code: hoboxCode},
+          $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+      }
+    );
   }
 
 }
