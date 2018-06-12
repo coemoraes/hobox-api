@@ -160,7 +160,7 @@ router.get('/status',orderHandlers.getOrderStatus);
  */
 
  //method sync orders
-router.post('/sync',orderSyncMagento);
+router.post('/sync/magento',orderSyncMagento);
 
 //get a specific order
 router.get('/:id',orderHandlers.getOrder);
