@@ -69,7 +69,7 @@ module.exports = function(config) {
               magento.manual.integratorapi_order.create(store, order, cb);
             else
               magento.manual.init(function(err) {
-                if (err) { throw err; }
+                if (err) { return cb(err); }
                   magento.manual.integratorapi_order.create(store, order, cb);
               });
           }
