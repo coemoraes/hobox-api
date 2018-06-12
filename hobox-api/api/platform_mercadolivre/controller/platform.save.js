@@ -6,6 +6,7 @@ module.exports = async function(req, res){
   let db = req.db;
   const ownerId = req.decoded._id;
   const idClient  = JSON.parse(req.body.plataform._id);
+  const syncOrdersFrom =  req.body.plataform.settings.syncOrdersFrom;
   const mappingOrderStatus = data.mercadolivreStatus;
   const mappedAttributesDefault = data.mappedAttributesDefault;
 
@@ -19,7 +20,8 @@ module.exports = async function(req, res){
     platform.owner = ownerId;
     platform.mappedOrderStatus = mappingOrderStatus;
     platform.mappedAttributes = mappedAttributesDefault;
-    platform.dateCreated = new Date();
+    platform.settings.syncOrdersFrom = syncOrdersFrom ? syncOrdersFrom : new Date();
+
     try{
         let result  = await db.collection('plataform').updateAsync({_id: idClient}, platform);
         await testConnection(platform) == true ?
