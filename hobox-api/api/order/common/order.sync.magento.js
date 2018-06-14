@@ -5,13 +5,12 @@ const magento = require('../../../service/magento');
 const ObjectId = require('mongodb').ObjectId;
 const logger = require('../../../service/winston');
 const Promise = require("bluebird");
-
+const invoiceOrder = require('./order.invoice.magento');
 
 module.exports = async (platform,cb) => {
   let controller = -1;
   //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
-  const orders = await db.collection('orders').find({ owner: platform.owner }).toArrayAsync();
-
+  const orders = await db.collection('orders').find({ owner: platform.owner, $or:[ {sync: {$exists: false} }, {sync:'error' } ] }).toArrayAsync();
 
   try{
     controlSync();
@@ -58,7 +57,7 @@ module.exports = async (platform,cb) => {
     const order = orders[controller];
     if(err.length > 0){
       logger.error({message: err[0], meta:{resource:'order', origin:'hobox', destiny:'magento', owner: order.owner, action: 'create order' } });
-      syncLog.log({origin: 'hobox',destiny:'magento', resource:'order', status:'fail', owner: order.owner, message: err[0]});
+      syncLog.log({origin: 'hobox',destiny:'magento', resource:'order', id: order.id, status:'fail', owner: order.owner, message: err[0]});
     }else{
       logger.info({message:'created', meta:{resource:'order', origin:'hobox', id: order.id, action:'created', destiny:'magento', owner: order.owner} } );
       syncLog.log({origin: 'hobox', destiny:'magento',id: order.id, resource:'order', status:'success', owner: order.owner, message:'created'})
@@ -75,6 +74,8 @@ module.exports = async (platform,cb) => {
     if(errors.length > 0){
       currentMessage = errors[0];
       currentMessage !== 'Pedido já importado' ? currentSync = 'error' : '';
+    }else{
+      invoiceOrder(order, platform);
     }
 
     setLogs(errors);
