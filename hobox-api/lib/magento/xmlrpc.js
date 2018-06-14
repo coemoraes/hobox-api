@@ -72,6 +72,15 @@ module.exports = function(config) {
                 if (err) { return cb(err); }
                   magento.manual.integratorapi_order.create(store, order, cb);
               });
+          },
+          invoice: function(orderCode, cb){
+            if (magento.manual.integrator_order)
+              magento.manual.integratorapi_order.invoice(orderCode,true, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { return cb(err); }
+                  magento.manual.integratorapi_order.invoice(orderCode,true, cb);
+              });
           }
         }
       },
