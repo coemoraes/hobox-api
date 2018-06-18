@@ -12,7 +12,7 @@ exports.hoboxStatus = [
       label: 'Processando'
   },
   {
-      value: 'cancelled',
+      value: 'canceled',
       label: 'Cancelado'
   },
   {
