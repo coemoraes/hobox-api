@@ -7,9 +7,9 @@ const logger = require('../../../service/winston');
 const Promise = require("bluebird");
 
 
-module.exports = async (order, platform) => {
+module.exports = async (order, platform, callback )=> {
 
-  if(order.status.value!='processing') return;
+  if(order.status.value!='processing') return callback('not processing',null);
 
   const  formatedOrder = parser.magento.formatOrder(order);
   const orderCode = formatedOrder.hobox_code;
@@ -30,6 +30,7 @@ module.exports = async (order, platform) => {
       console.log('res',res);
       updateOrderHobox(res);
     }
+    callback(err,res);
   }
 
   function setLogs(err){

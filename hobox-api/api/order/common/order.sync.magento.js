@@ -2,9 +2,7 @@ const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
 const db = require('../../../service/db');
 const magento = require('../../../service/magento');
-const ObjectId = require('mongodb').ObjectId;
 const logger = require('../../../service/winston');
-const Promise = require("bluebird");
 const invoiceOrder = require('./order.invoice.magento');
 
 module.exports = async (platform,cb) => {
@@ -27,7 +25,7 @@ module.exports = async (platform,cb) => {
 
 
   async function handleOrdersToMagento(order){
-      if(order.sync!='ok'){
+      if(order.sync!='ok' && order.status.value!='complete' && order.status.value!='canceled'){
           let  formatedOrder = parser.magento.formatOrder(order);
           sendOrderToMagento(formatedOrder);
       }else{
@@ -75,7 +73,7 @@ module.exports = async (platform,cb) => {
       currentMessage = errors[0];
       currentMessage !== 'Pedido já importado' ? currentSync = 'error' : '';
     }else{
-      invoiceOrder(order, platform);
+      invoiceOrder(order, platform,function(err,res){console.log(err,res)});
     }
 
     setLogs(errors);

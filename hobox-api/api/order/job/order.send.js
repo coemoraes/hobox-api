@@ -5,21 +5,20 @@ const magento = require('../../../service/magento');
 const ObjectId = require('mongodb').ObjectId;
 
 module.exports = async function(db){
-  let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
-  marketplaces.forEach(main);
+  let platforms =  await  db.collection('plataform').find({plataform: 'magento'}).toArrayAsync();
+  platforms.forEach(main);
 
-  async function main(marketplace){
-      const orders = await db.collection('orders').find({ owner: marketplace.owner }).sort({id:-1}).toArrayAsync();
+  async function main(platform){
+      const orders = await db.collection('orders').find({ owner: platform.owner }).sort({id:-1}).toArrayAsync();
       let i = 0;
-      sendMagento(i, marketplace);
+      sendMagento(i, platform);
 
-
-      function sendMagento(i, marketplace){
+      function sendMagento(i, platform){
           if(i < orders.length){
               let order = orders[i];
               if(order.sync!='ok'){
                   let  formatedOrder = parser.formatOrder(order);
-                  magento(marketplace).xmlrpc.auto.integrator.order.create(
+                  magento(platform).xmlrpc.auto.integrator.order.create(
                       'default',
                       JSON.stringify(formatedOrder),
                       function(err, result){
@@ -27,12 +26,12 @@ module.exports = async function(db){
                               throw console.log('err',err);
                           else{
                               setSyncOrder(result, order, formatedOrder.hobox_code);
-                              return sendMagento(i+1, marketplace);
+                              return sendMagento(i+1, platform);
                           }
                       }
                   );
               } else
-                  return sendMagento(i+1, marketplace);
+                  return sendMagento(i+1, platform);
           } else
               return;
       }

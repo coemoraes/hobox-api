@@ -1,3 +1,2 @@
-const order = require('./orderRouter');
-
-module.exports = order;
+module.exports = require('./job');
+module.exports = require('./orderRouter');

@@ -231,6 +231,7 @@ exports.getOrderStatusMagento = async function(req, res){
                 });
             }
             else{
+                console.log(status);
                 db.collection('ordersMagentoStatus').update(
                     { owner: ownerId },
                     { owner: ownerId,

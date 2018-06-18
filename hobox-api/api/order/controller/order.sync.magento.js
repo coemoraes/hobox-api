@@ -9,6 +9,10 @@ module.exports= async function(req, res){
     return platform;
   }
 
+  const run = async(platform) =>{
+    common.syncMagento(platform,cb);
+  }
+
   const cb = (error,result) => {
     if(error)
       res.status(400).send({message: error});
@@ -18,12 +22,10 @@ module.exports= async function(req, res){
 
   try{
     let platform = await getPlatform();
-    platform ? common.syncMagento(platform,cb) : res.status(400).send({message:'Platform is not registered'});
+    platform ? run(platform) : res.status(400).send({message:'Platform is not registered'});
   }catch(err){
     res.status(400).send({message: err.message});
   }
-
-
 
 
 };
