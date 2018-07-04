@@ -16,7 +16,7 @@ module.exports = [
           'status': 'paid'
       },
       {
-          hobox: 'cancelled',
+          hobox: 'canceled',
           'status': 'cancelled'
       },
       {
