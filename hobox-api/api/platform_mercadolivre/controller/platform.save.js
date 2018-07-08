@@ -1,5 +1,6 @@
 const data = require('../data');
 const mercadolivre = require('../../../service/mercadolivre');
+const common = require('../../platform/common');
 
 
 module.exports = async function(req, res){
@@ -24,6 +25,8 @@ module.exports = async function(req, res){
 
     try{
         let result  = await db.collection('plataform').updateAsync({_id: idClient}, platform);
+        if(result.result.upserted)
+            setSyncConfigDefault(idClient);
         await testConnection(platform) == true ?
             res.json({message: 'updated and conected'})
         :
@@ -41,4 +44,10 @@ const testConnection = async function(platform){
     let meli = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let result  = await meli.getAsync('/sites/MLB/categories');
     return (result.length > 0 ? true : result)
+}
+
+
+function setSyncConfigDefault(idPlatform){
+    common.setSyncConfig(idPlatform,data.syncConfigDefault);
+
 }
