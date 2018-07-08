@@ -61,6 +61,9 @@ const settingHandlers = require('./controller');
  */
 router.get('/',settingHandlers.list);
 
+router.get('/syncConfig',settingHandlers.getSyncConfig);
+
+
 /**
  *@swagger
  * /plataforms/{id}:
@@ -150,6 +153,10 @@ router.delete('/:id',settingHandlers.del);
 router.get('/:id/orderStatus',settingHandlers.getMappedOrderStatus);
 //update orders status mapped for mercado livre
 router.put('/:id/orderStatus',settingHandlers.updateOrderStatus);
+
+//update config of synchronization of platform
+router.put('/:id/syncConfig',settingHandlers.updateSyncConfig);
+
 
 router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
 router.get('/:id/mapped-attributes',settingHandlers.getMappedAttributes);
