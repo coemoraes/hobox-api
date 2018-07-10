@@ -11,7 +11,14 @@ module.exports =  async (marketplace,cb) => {
     let ownerId;
     let mappedOrderStatus;
 
-    main(marketplace);
+    if(isAllowedReceiveOrderFromML(marketplace))
+        main(marketplace);
+    else
+        return;
+
+    function isAllowedReceiveOrderFromML(platform){
+        return platform.syncConfig && platform.syncConfig.order.receive.value;
+    };
 
     async function main(marketplace){
         ownerId = marketplace.owner;
