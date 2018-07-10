@@ -4,9 +4,13 @@ const db = require('../../../service/db');
 const magento = require('../../../service/magento');
 const logger = require('../../../service/winston');
 const invoiceOrder = require('./order.invoice.magento');
+const helpers = require('./helpers');
 
 module.exports = async (platform,cb) => {
   let controller = -1;
+
+  if(!helpers.isAllowedSendOrderToMagento(platform))
+    return;
   //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
   const orders = await db.collection('orders').find({ owner: platform.owner, $or:[ {sync: {$exists: false} }, {sync:'error' } ] }).toArrayAsync();
 
