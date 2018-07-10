@@ -1,15 +1,33 @@
 module.exports = {
   order: {
-    send: false,
-    receive: true
+    send: {
+      value: false,
+      changeable: false
+    },
+    receive: {
+      value: true,
+      changeable: true
+    }
   },
   product: {
-    send: false,
-    receive: false
+    send: {
+      value: false,
+      changeable: true
+    },
+    receive: {
+      value: false,
+      changeable: false
+    }
   },
   stock: {
-    send: false,
-    receive: false
+    send: {
+      value: false,
+      changeable: true
+    },
+    receive:{
+      value: false,
+      changeable: false
+    }
   }
 
 };
