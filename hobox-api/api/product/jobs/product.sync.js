@@ -15,14 +15,20 @@ Object.keys(magento).forEach(function(key) {
 module.exports = async function(db){
   let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
   marketplaces.forEach(main);
-  async function main(element){
-      let ownerId =  element.owner;
-      magento(parser.getConfig(element)).xmlrpc.auto.integrator.product.items('default', null, null,
-          function(err, result){
-              if(!err && result)
-                  updateProducts(result, ownerId);
-          }
-      );
+  async function main(platform){
+      if(isAllowedReceiveProductsFromMagento(platform)){
+        let ownerId =  platform.owner;
+        magento(parser.getConfig(platform)).xmlrpc.auto.integrator.product.items('default', null, null,
+            function(err, result){
+                if(!err && result)
+                    updateProducts(result, ownerId);
+            }
+        );
+      }
+  }
+
+  function isAllowedReceiveProductsFromMagento(platform){
+    return platform.syncConfig && platform.syncConfig.product.receive.value;
   }
 
   async function updateProducts(result, ownerId){
