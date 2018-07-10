@@ -25,7 +25,7 @@ module.exports = async function(req, res){
 
     try{
         let result  = await db.collection('plataform').updateAsync({_id: idClient}, platform);
-        if(result.result.upserted)
+        if(result.result.upserted || !platform.syncConfig)
             setSyncConfigDefault(idClient);
         await testConnection(platform) == true ?
             res.json({message: 'updated and conected'})
