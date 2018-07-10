@@ -17,17 +17,23 @@ module.exports = async function(db){
   let marketplaces =  await  db.collection('plataform').find({ plataform: 'magento'}).toArrayAsync();
   marketplaces.forEach(main);
 
-  async function main(element){
-      let ownerId =  element.owner;
-      let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
-      let productsIds = products.map(product =>  { return product.id; });
-      magento(parser.magento.getConfig(element)).xmlrpc.auto.catalog.product.stock.list(
-          productsIds,
-          function(err, result){
-              if(!err && result)
-                  updateStock(result, ownerId);
-          }
-      );
+  async function main(platform){
+    if(isAllowedReceiveStockFromMagento(platform)){
+        let ownerId =  platform.owner;
+        let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
+        let productsIds = products.map(product =>  { return product.id; });
+        magento(parser.magento.getConfig(platform)).xmlrpc.auto.catalog.product.stock.list(
+            productsIds,
+            function(err, result){
+                if(!err && result)
+                    updateStock(result, ownerId);
+            }
+        );
+    }
+  }
+
+  function isAllowedReceiveStockFromMagento(platform){
+    return platform.syncConfig && platform.syncConfig.stock.receive.value;
   }
 
   function updateStock(result, ownerId){
