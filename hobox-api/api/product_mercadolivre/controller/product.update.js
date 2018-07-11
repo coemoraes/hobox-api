@@ -1,19 +1,24 @@
+const common = require('../common');
 
 module.exports = async function(req,res){
-  let Meli = await getMeli(req);
-  const meliObject = Meli.meliObject;
-  //get product list for update
-  //map products
-  //send to mercado livre for update
+  console.log('entrou controoller');
+  const db = req.db;
+  const ownerId = req.decoded._id;
 
-
-
-  async function sendApi(items, meliObject){
-    items.forEach(async item => {
-      console.log(item);
-      let result = await meliObject.putAsync(`/items/${item.id}`,item);
-    });
+  try{
+    let platform = await db.collection('plataform').findOneAsync({ plataform: 'mercadolivre', owner: ownerId });
+    if(!platform){
+      res.status(400).send({message: 'There is not Meli platform'});
+    }
+     common.update(platform,cb)
   }
-
-
+  catch(err){
+    res.status(400).send({message: err.message});
+  }
+  function cb(error,result){
+      if(error)
+        res.status(400).send({message: error});
+      else
+        res.json(result);
+  }
 }
