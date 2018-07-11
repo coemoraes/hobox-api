@@ -134,7 +134,7 @@ exports.syncProductIntegrator = async function(req, res){
   !platform ? res.status(400).send({message:'There is not magento platform registered'}) : syncMagento(platform);
 
   function syncMagento(plataform){
-    magento(plataform).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
+    magento(plataform).xmlrpc.auto.integrator.product.items(null, null, null, function (error, result) {
       if(error)
         res.status(400).send({message: 'wrong credentials or magento server is not connected'});
       else{
@@ -169,6 +169,10 @@ exports.syncProductIntegrator = async function(req, res){
   function saveProduct(product){
       db.collection('product').update(
         { id: product.id, owner: ownerId },
+        { $currentDate: {
+            lastModified: true
+          }
+        },
         { $set: product },
         { upsert: true },
         function(err, result){
