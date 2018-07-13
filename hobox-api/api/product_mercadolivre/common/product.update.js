@@ -4,7 +4,6 @@ const db = require('../../../service/db');
 const parser = require('../parser');
 
 module.exports = async function(platform, cb){
-  console.log('emtrpi');
   try{
     let meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let products = await getProductsForUpdate();
@@ -12,21 +11,25 @@ module.exports = async function(platform, cb){
 
     //console.log('Products',products);
 
-    console.log('MappedProducts',mappedProducts);
-    //sendApi(products,meliObject);
+   // console.log('MappedProducts',mappedProducts);
+    sendApi(mappedProducts,meliObject);
   }catch(err){
     cb(err.message,null);
   }
 
   async function getProductsForUpdate(){
+    //console.log('a',platform.settings.seller);
+
     let listProduct =  await db.collection('product').find(
      {
       owner: platform.owner,
-      $and: [
+      'marketplaces.mercadolivre': { $exists: true }
+
+     /*  $and: [
         { "marketplaces.mercadolivre": { $exists: true }},
-        { 'marketplaces.mercadolivre.seller_id': platform.settings.seller }
+        { "marketplaces.mercadolivre.seller_id": platform.settings.seller}
       //lastModified:{ $gte: 'marketplaces[mercadolivre].last_updated' }
-      ]
+      ] */
       /* $and: [
         { 'sync.mercadolivre': { $exists: true } },
         { lastModified:{ $gte: 'sync.mercadolivre' } }
@@ -39,11 +42,14 @@ module.exports = async function(platform, cb){
   }
 
   async function sendApi(items, meliObject){
-    items.some(async item => {
-      let result = await meliObject.putAsync(`/items/${item.id}`,item);
-      confirmUpdate(result);
-      return true;
-
+    await items.forEach(async item => {
+      const id = item.id;
+      delete item['id'];
+      let resultUpdateDescription = await meliObject.putAsync(`/items/${id}/description`,item.description);
+      delete item['description'];
+      let resultUpdateItem =  await meliObject.putAsync(`/items/${id}`,item);
+      confirmUpdate(resultUpdateDescription);
+      confirmUpdate(resultUpdateItem);
     });
     cb(null,items);
 
