@@ -10,14 +10,17 @@ module.exports = async function(platform, cb){
   const pageSize = 100;
   let itemsTotal = 100;
   let skusMeli = [];
+  let connect = await connectMeli();
 
-  await connectMeli();
+  if(connect.error)
+    return cb(connect.error,null);
+
   for(let i=0; i<itemsTotal; i=i+pageSize){
     let items = await getItemsFromMercadolivre(i);
     if(items.error)
       break;
     itemsTotal = items.paging.total;
-    items.results.map(async item => await getItemDetailsAndSave(item));
+    items.results.map(async itemId => await getItemDetailsAndSave(itemId));
   }
   clear();
   return cb(null,'success');
@@ -30,16 +33,16 @@ module.exports = async function(platform, cb){
 
   async function connectMeli(){
     try{
-      meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+      return meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller :sellerId, owner: ownerId, action:'meli.get.products' } });
-      return cb(err,null);
+      return ({error: err});
     }
   }
 
-  async function getItemDetailsAndSave(item){
+  async function getItemDetailsAndSave(itemId){
     try{
-      let itemCurrent = await meliObject.getAsync(`/items/${item}`,{});
+      let itemCurrent = await meliObject.getAsync(`/items/${itemId}`,{});
       saveItem(itemCurrent);
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.product' } });
@@ -61,6 +64,7 @@ module.exports = async function(platform, cb){
   }
 
   async function clear(){
+    console.log('entrou no clear');
     try {
      let result =  await db.collection('product').updateManyAsync(
         { owner: ownerId, sku:  { $nin: skusMeli } },
