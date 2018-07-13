@@ -39,6 +39,9 @@ function convertToMercadolivreFormat(items){
 function mapItemforMarketplace(item, mappedAttributes, mappedCategories){
   let categoryMapped = mapCategories(item,mappedCategories);
   let picturesMapped = mapPictures(item);
+  let itemId = getItemId(item);
+
+
 
   let itemMapped =  mappedAttributes.map((mappedAt) => {
     if(defaultFields.includes(mappedAt.hoboxName)){
@@ -56,6 +59,7 @@ function mapItemforMarketplace(item, mappedAttributes, mappedCategories){
 
   itemMapped.push(categoryMapped);//add category mapped
   itemMapped.push(picturesMapped);//add pictures mapped
+  itemId ? itemMapped.push(itemId) : null; //add id of product if exist on mercado livre
 
   return itemMapped;
 }
@@ -83,6 +87,16 @@ function mapPictures(item){
     value: imagesArray
   }
 }
+
+
+function getItemId(item){
+  if(item.marketplaces && item.marketplaces.mercadolivre)
+    return {
+      name: 'id',
+      value :item.marketplaces.mercadolivre.id
+    }
+}
+
 
 function mapCategories(item,mappedCategories){
   categoryDefault = 'MLB3530';
