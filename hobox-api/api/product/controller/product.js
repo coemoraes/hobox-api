@@ -134,6 +134,9 @@ exports.syncProductIntegrator = async function(req, res){
   !platform ? res.status(400).send({message:'There is not magento platform registered'}) : syncMagento(platform);
 
   function syncMagento(plataform){
+    if(!plataform.syncConfig || !plataform.syncConfig.product.receive.value)
+      return res.status(400).send({message:'Verifique as configurações de sincronização'});
+
     magento(plataform).xmlrpc.auto.integrator.product.items(null, null, null, function (error, result) {
       if(error)
         res.status(400).send({message: 'wrong credentials or magento server is not connected'});
