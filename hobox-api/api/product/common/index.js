@@ -1,0 +1,1 @@
+module.exports.syncProductsMagento = require('./product.sync.magento');
