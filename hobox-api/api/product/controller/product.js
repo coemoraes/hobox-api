@@ -2,6 +2,8 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 let magento = require('../../../service/magento');
 const helper = require('../helper');
 const syncLog = require('../../../service/syncLog');
+const logger = require('../../../service/winston');
+
 
 
 //get list of products
@@ -137,7 +139,7 @@ exports.syncProductIntegrator = async function(req, res){
     if(!plataform.syncConfig || !plataform.syncConfig.product.receive.value)
       return res.status(400).send({message:'Verifique as configurações de sincronização'});
 
-    magento(plataform).xmlrpc.auto.integrator.product.items(null, null, null, function (error, result) {
+    magento(plataform).xmlrpc.auto.integrator.product.items('default', null, null, function (error, result) {
       if(error)
         res.status(400).send({message: 'wrong credentials or magento server is not connected'});
       else{
@@ -172,21 +174,44 @@ exports.syncProductIntegrator = async function(req, res){
   function saveProduct(product){
       db.collection('product').update(
         { id: product.id, owner: ownerId },
-        { $currentDate: {
-            lastModified: true
-          }
+        {
+          $set: product
         },
-        { $set: product },
         { upsert: true },
         function(err, result){
-          if(err)
-              fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
-              write(new Date() +' error on update/insert product from magento: '+  product.id+ '\n');
-          else
-              return;
+          if(err){
+            //console.log(err);
+            logger.error({message: err, meta:{resource:'product', origin:'magento', destiny:'hobox', owner: ownerId, action:'update product' } });
+          }else{
+            //console.log(result);
+            if(result.result.nModified > 0 )
+            setLastTimeUpdated(product);
+            return;
+          }
         }
       );
   }
+
+  function setLastTimeUpdated(product){
+    db.collection('product').update(
+      { id: product.id, owner: ownerId },
+      {
+        $currentDate: {
+          lastModified: true
+        },
+        $set: product
+      },
+      { upsert: false },
+      function(err, result){
+        err ?
+          console.log(err)
+        :
+          logger.info({message: err, meta:{resource:'product', origin:'magento', destiny:'hobox', results: result, owner: ownerId, action:'update product' } });
+        }
+    );
+
+  }
+
 
 };
 
