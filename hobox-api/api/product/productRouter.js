@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const productHandlers = require('./controller/product.js');
+const syncProductMagento = require('./controller/product.sync.magento');
 
 
 /**
@@ -168,7 +169,7 @@ router.get('/:sku',productHandlers.getProduct);
  */
 
 //sync products integrator
-router.post('/magento/sync',productHandlers.syncProductIntegrator);
+router.post('/magento/sync',syncProductMagento);
 
 
 /**@swagger

@@ -1,3 +1,2 @@
-var product = require('./productRouter.js');
-
-module.exports = product;
+module.exports = require('./job');
+module.exports = require('./productRouter.js');
