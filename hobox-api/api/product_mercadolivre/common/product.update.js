@@ -2,9 +2,18 @@
 const Meli = require('../../../service/mercadolivre');
 const db = require('../../../service/db');
 const parser = require('../parser');
+const common = require('./');
 
 module.exports = async function(platform, cb){
+
   try{
+    common.sync(platform, async (err,res)=> await run());
+  }catch(err){
+    cb(err.message,null);
+  }
+
+  async function run(){
+    console.log('entrou');
     let meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let products = await getProductsForUpdate();
     let mappedProducts = parser.itemToMercadolivre(products,platform.mappedAttributes, platform.mappedCategories);
@@ -12,9 +21,8 @@ module.exports = async function(platform, cb){
     //console.log('Products',products);
 
    // console.log('MappedProducts',mappedProducts);
-    sendApi(mappedProducts,meliObject);
-  }catch(err){
-    cb(err.message,null);
+    await sendApi(mappedProducts,meliObject);
+
   }
 
   async function getProductsForUpdate(){
@@ -52,21 +60,26 @@ module.exports = async function(platform, cb){
   }
 
   async function sendApi(items, meliObject){
+    console.log('send');
     await items.forEach(async item => {
       const id = item.id;
       delete item['id'];
-      await meliObject.putAsync(`/items/${id}/description`,item.description);
+      let resultUpdateDescription = await meliObject.putAsync(`/items/${id}/description`,item.description);
       delete item['description'];
-      await meliObject.putAsync(`/items/${id}`,item);
-      //confirmUpdate(resultUpdateDescription);
-      //confirmUpdate(resultUpdateItem);
+      let resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
+      confirmUpdate(resultUpdateDescription);
+      confirmUpdate(resultUpdateItem);
     });
     cb(null,items);
 
   }
 
+  function callbackGetProductsML(err, res){
+    console.log('callbackGetProductsML',err,res);
+  }
+
   function confirmUpdate(result){
-    //console.log('result',result);
+    console.log('result',result);
 
   }
 
