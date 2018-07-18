@@ -20,20 +20,20 @@ module.exports = async function(platform, cb){
 
   for(let i=0; i<itemsTotal; i=i+pageSize){
     let items = await getItemsFromMercadolivre(i);
-    if(items.error)
-      break;
+    if(items.error){
+      return cb(items.message,null);
+    }
     itemsTotal = items.paging.total;
+
     const result = await Promise.all(items.results.map(async (itemId, index) => await getItemDetailsAndSave(itemId)));
-    console.log(result);
   }
-  console.log('fora do for');
+
   manageResult();
 
 
   async function manageResult(){
     analyseAnnouncesBySku();
     const resultHandle = await handleItems();
-    console.log(resultHandle);
     clear();
     return cb(null,'success');
   }
@@ -50,7 +50,6 @@ module.exports = async function(platform, cb){
   async function pauseAnnounce(itemId){
     let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`,{'status': 'paused'});
     console.log(resultUpdateItem);
-
 
   }
 
@@ -73,13 +72,10 @@ module.exports = async function(platform, cb){
   async function getItemDetailsAndSave(itemId){
     try{
       let itemCurrent = await meliObject.getAsync(`/items/${itemId}`,{});
-      //console.log('itemCurrent',itemCurrent);
       products.push(itemCurrent);
-      //saveItem(itemCurrent);
       return 'ok';
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.product' } });
-      console.log('getItemDetailsAndSave',err);
       return 'fail';
     }
   }
@@ -91,9 +87,6 @@ module.exports = async function(platform, cb){
       let listItems = listItemsBySku(sku);
       let selectedItem = selectItemForUpdate(listItems);
       itemsForUpdate.push(selectedItem);
-
-      console.log(sku, selectedItem.id);
-
     });
 
     function listItemsBySku(sku){
@@ -104,15 +97,10 @@ module.exports = async function(platform, cb){
     function selectItemForUpdate(listItems){
       return listItems.reduce( function(acum, elem){
         if(acum == null || elem.sold_quantity > acum.sold_quantity){
-          let i = 0;
-          console.log('count',i++);
           acum = elem;
         }else if(acum.sold_quantity == elem.sold_quantity && (acum.status=='paused' || acum.status=='closed') && elem.status=='active'){
-          let i = 0;
-          console.log('count2',i++);
           acum = elem;
         }
-
         return acum;
       },null);
 
@@ -127,7 +115,6 @@ module.exports = async function(platform, cb){
 
   async function saveItem(item){
     try{
-      //skusMeli.push(item.seller_custom_field);
       let result = await db.collection('product').updateAsync(
         { owner: ownerId, sku: item.seller_custom_field },
         { $set: {"marketplaces.mercadolivre": item} },
@@ -139,7 +126,6 @@ module.exports = async function(platform, cb){
   }
 
   async function clear(){
-    console.log('entrou no clear');
     try {
      let result =  await db.collection('product').updateManyAsync(
         { owner: ownerId, sku:  { $nin: skusMeli } },
