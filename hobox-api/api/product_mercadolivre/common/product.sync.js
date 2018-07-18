@@ -11,6 +11,9 @@ module.exports = async function(platform, cb){
   let itemsTotal = 100;
   let skusMeli = [];
   let connect = await connectMeli();
+  let products = [];
+  let itemsForUpdate = [];
+
 
   if(connect.error)
     return cb(connect.error,null);
@@ -20,10 +23,37 @@ module.exports = async function(platform, cb){
     if(items.error)
       break;
     itemsTotal = items.paging.total;
-    items.results.map(async itemId => await getItemDetailsAndSave(itemId));
+    const result = await Promise.all(items.results.map(async (itemId, index) => await getItemDetailsAndSave(itemId)));
+    console.log(result);
   }
-  clear();
-  return cb(null,'success');
+  console.log('fora do for');
+  manageResult();
+
+
+  async function manageResult(){
+    analyseAnnouncesBySku();
+    const resultHandle = await handleItems();
+    console.log(resultHandle);
+    clear();
+    return cb(null,'success');
+  }
+
+  async function handleItems(){
+    await Promise.all(products.map( async (product) =>
+      itemsForUpdate.includes(product)?
+        saveItem(product) //shold update hobox
+      :
+       pauseAnnounce(product.id) //shold pause announce
+    ));
+  }
+
+  async function pauseAnnounce(itemId){
+    let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`,{'status': 'paused'});
+    console.log(resultUpdateItem);
+
+
+  }
+
 
   async function getItemsFromMercadolivre(i){
       let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
@@ -43,16 +73,61 @@ module.exports = async function(platform, cb){
   async function getItemDetailsAndSave(itemId){
     try{
       let itemCurrent = await meliObject.getAsync(`/items/${itemId}`,{});
-      saveItem(itemCurrent);
+      //console.log('itemCurrent',itemCurrent);
+      products.push(itemCurrent);
+      //saveItem(itemCurrent);
+      return 'ok';
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.product' } });
       console.log('getItemDetailsAndSave',err);
+      return 'fail';
     }
+  }
+
+  async function analyseAnnouncesBySku(){
+    let skus =  products.map(p => p.seller_custom_field).filter(onlyUnique);
+    skusMeli = skus;
+    skus.forEach((sku)=>{
+      let listItems = listItemsBySku(sku);
+      let selectedItem = selectItemForUpdate(listItems);
+      itemsForUpdate.push(selectedItem);
+
+      console.log(sku, selectedItem.id);
+
+    });
+
+    function listItemsBySku(sku){
+      return products.filter(product => product.seller_custom_field == sku);
+
+    }
+
+    function selectItemForUpdate(listItems){
+      return listItems.reduce( function(acum, elem){
+        if(acum == null || elem.sold_quantity > acum.sold_quantity){
+          let i = 0;
+          console.log('count',i++);
+          acum = elem;
+        }else if(acum.sold_quantity == elem.sold_quantity && (acum.status=='paused' || acum.status=='closed') && elem.status=='active'){
+          let i = 0;
+          console.log('count2',i++);
+          acum = elem;
+        }
+
+        return acum;
+      },null);
+
+    }
+
+  }
+
+
+  function onlyUnique(value, index, self) {
+    return self.indexOf(value) === index;
   }
 
   async function saveItem(item){
     try{
-      skusMeli.push(item.seller_custom_field);
+      //skusMeli.push(item.seller_custom_field);
       let result = await db.collection('product').updateAsync(
         { owner: ownerId, sku: item.seller_custom_field },
         { $set: {"marketplaces.mercadolivre": item} },
