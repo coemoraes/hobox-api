@@ -171,8 +171,12 @@ exports.getOrdersSummaryReports = function(req, res){
             },
         },
         function(err, orders){
-            result = err ? err : orders[0];
-            res.json(result);
+            if(err)
+                res.status(400).send({message: err.message})
+            else{
+                result = orders[0] ? orders[0] : {_id:'_id', total: 0, orderNumber: 0}
+                res.json(result)
+            }
         }
     );
 
