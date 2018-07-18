@@ -6,10 +6,20 @@ const common = require('./');
 
 module.exports = async function(platform, cb){
 
-  try{
-    common.sync(platform, async (err,res)=> await run());
-  }catch(err){
-    cb(err.message,null);
+  if(isAllowedUpdateProductMercadolivre(platform)){
+    try{
+      common.sync(platform, async (err,res)=> await run());
+    }catch(err){
+      cb(err.message,null);
+    }
+  }else{
+    cb('Verifique as configurações de sincronização',null);
+  }
+
+
+  function isAllowedUpdateProductMercadolivre(platform){
+    return platform.syncConfig && platform.syncConfig.product.send.value;
+
   }
 
   async function run(){
