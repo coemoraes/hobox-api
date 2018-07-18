@@ -15,7 +15,7 @@ module.exports = async function(req, res){
     let count = await db.collection('synclog').find(query).countAsync( { applySkipLimit: true } );
     result = await db.collection('synclog').find(query).sort({ dateTime: -1 }).limit(limit).skip(currentPage).toArrayAsync();
 
-    const pagesTotal = count/limit;
+    const pagesTotal =Math.ceil(count/limit);
 
     let response = {
       logs: result,
