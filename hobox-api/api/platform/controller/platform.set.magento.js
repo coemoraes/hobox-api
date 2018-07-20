@@ -19,8 +19,8 @@ module.exports = async function(req, res){
     try{
       let result = await db.collection('plataform').updateOneAsync(
         { owner: ownerId, plataform:'magento' },
-         { $set: plataform },
-          { upsert: true }
+        { $set: plataform },
+        { upsert: true }
       );
       if(result.result.upserted)
         setSyncConfigDefault(result.result.upserted[0]._id);
