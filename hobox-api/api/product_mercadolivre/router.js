@@ -12,6 +12,8 @@ const update = require('./controller/product.update');
 router.get('/mercadolivre',get);
 //update products
 router.put('/mercadolivre',update);
+//update stock
+router.put('/mercadolivre/stock',update);
 //sync products from Mercado livre
 router.post('/mercadolivre/sync',sync);
 //sync products with marketplaces
