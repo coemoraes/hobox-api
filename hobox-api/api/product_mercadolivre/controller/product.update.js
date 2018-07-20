@@ -10,7 +10,7 @@ module.exports = async function(req,res){
     if(!platform){
       res.status(400).send({message: 'There is not Meli platform'});
     }
-     common.update(platform,cb)
+    await common.update(platform,cb)
   }
   catch(err){
     res.status(400).send({message: err.message});
