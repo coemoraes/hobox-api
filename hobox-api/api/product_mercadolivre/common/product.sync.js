@@ -14,22 +14,30 @@ module.exports = async function(platform, cb){
   let products = [];
   let itemsForUpdate = [];
 
+  if(isAllowedUpdateProductMercadolivre(platform)){
 
-  if(connect.error)
-    return cb(connect.error,null);
+      if(connect.error)
+        return cb(connect.error,null);
 
-  for(let i=0; i<itemsTotal; i=i+pageSize){
-    let items = await getItemsFromMercadolivre(i);
-    if(items.error){
-      return cb(items.message,null);
-    }
-    itemsTotal = items.paging.total;
+      for(let i=0; i<itemsTotal; i=i+pageSize){
+        let items = await getItemsFromMercadolivre(i);
+        if(items.error){
+          return cb(items.message,null);
+        }
+        itemsTotal = items.paging.total;
 
-    const result = await Promise.all(items.results.map(async (itemId, index) => await getItemDetailsAndSave(itemId)));
+        const result = await Promise.all(items.results.map(async (itemId, index) => await getItemDetailsAndSave(itemId)));
+      }
+
+      manageResult();
+  }else{
+    return  cb('Verifique as configurações de sincronização',null);
   }
 
-  manageResult();
+  function isAllowedUpdateProductMercadolivre(platform){
+    return platform.syncConfig && platform.syncConfig.product.send.value;
 
+  }
 
   async function manageResult(){
     analyseAnnouncesBySku();
@@ -50,15 +58,12 @@ module.exports = async function(platform, cb){
   async function closeAnnounce(itemId){
     let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`,{'status': 'closed'});
     //console.log(resultUpdateItem);
-
   }
-
 
   async function getItemsFromMercadolivre(i){
       let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
       return items;
   }
-
 
   async function connectMeli(){
     try{
@@ -109,7 +114,6 @@ module.exports = async function(platform, cb){
     }
 
   }
-
 
   function onlyUnique(value, index, self) {
     return self.indexOf(value) === index;
