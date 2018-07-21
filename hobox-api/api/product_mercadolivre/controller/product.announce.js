@@ -3,6 +3,7 @@ const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
 const logger = require('../../../service/winston');
 const common = require('../common');
+const helpers = require('../common/helpers');
 
 module.exports = async function(req, res){
   const db = req.db;
@@ -10,19 +11,24 @@ module.exports = async function(req, res){
   let selectedProductsSkus = req.body.productList;
   const configuration = req.body.configuration;
   let platform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
-  let selleId;
+  let sellerId;
   let meliObject;
 
   if(platform){
+    if(!helpers.isAllowedUpdateProductMercadolivre(platform)){
+      return res.status(405).send({message: 'Verifique as configurações de sincronização'});
+
+    }
+
     sellerId = platform.settings.seller;
     let mappedCategories = platform.mappedCategories;
     let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
     let itemsMapped = parser.itemToMercadolivre(products,platform.mappedAttributes,mappedCategories,configuration);
     meliObject = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
-
     await sendApi(itemsMapped);
   }else{
-    return res.status(405).send({message:'There is not platform registered'});
+     return res.status(405).send({message:'There is not platform registered'});
+
   }
 
   async function checkProductIsConnectedML(item){
