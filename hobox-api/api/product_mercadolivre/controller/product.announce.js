@@ -13,6 +13,7 @@ module.exports = async function(req, res){
   let platform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
   let sellerId;
   let meliObject;
+  let generalResult = [];
 
   if(platform){
     if(!helpers.isAllowedUpdateProductMercadolivre(platform)){
@@ -46,8 +47,21 @@ module.exports = async function(req, res){
   async function updateListingType(item){
     const id = item.id;
     let result = await meliObject.postAsync(`/items/${id}/listing_type`,{'id': item.listing_type_id});
-    console.log('update listing on announce',result);
+    //console.log('update listing on announce',result);
     return;
+  }
+
+  function getSyncParams(item,result){
+    return params={
+      resource:'product',
+      id: item.seller_custom_field,
+      message: result.message? result.message: result.permalink,
+      info: result.cause,
+      origin:'hobox',
+      destiny: 'meli',
+      status: result.id ? 'success':'fail',
+      owner: ownerId
+    };
   }
 
 
@@ -58,26 +72,30 @@ module.exports = async function(req, res){
     delete item['description'];
     delete item.listing_type_id;
     delete item.status;
-    let resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
-    console.log('update on announce',resultUpdateItem);
+    let result = await meliObject.putAsync(`/items/${id}`,item);
+    if(result.id){
+      generalResult.push(`${item.seller_custom_field} - Anúncio atualizado com sucesso.`);
+    }
+    else
+      generalResult.push(`${item.seller_custom_field} - Problema ao atualizar o anúncio.`);
+
+    let params = getSyncParams(item,result);
+    syncLog.log(params);
   }
 
   async function addNewAnnounce(item){
     delete item.status;
     let result = await meliObject.postAsync(`/items/`,item);
-    let params={
-      resource:'product',
-      id: item.seller_custom_field,
-      message: result.message? result.message: result.permalink,
-      info: result.cause,
-      origin:'hobox',
-      destiny: 'meli',
-      status: result.id ? 'success':'fail',
-      owner: ownerId
-    };
+
+    if(result.id)
+      generalResult.push(`${item.seller_custom_field} - Anúncio criado com sucesso.`)
+    else
+      generalResult.push(`${item.seller_custom_field} - Problema ao criar o anúncio.`)
+
+    let params = getSyncParams(item,result);
     syncLog.log(params);
     logger.info({message: params.message, meta:{resource: params.resource, origin: params.origin, destiny: params.destiny, id: params.id, seller: sellerId, owner: params.owner, action: 'send product to meli' } });
-    console.log('add new announce',result);
+    //console.log('add new announce',result);
 
   }
 
@@ -91,17 +109,17 @@ module.exports = async function(req, res){
 
   async function sendApi(items){
     await Promise.all(items.map(async (item) => await handleItems(item)));
-    await setTimeout(syncMercadolivre, 3000);
+    await setTimeout(syncMercadolivre, 2000);
   }
 
   async function syncMercadolivre(){
-   await common.sync(platform, async (err,res)=> cb);
+   await common.sync(platform, async (err,res)=> cb(err,res));
 
   }
 
-  function cb(err, res){
-    console(err,'puxou','todo');
-    return res.json('ok');
+  function cb(err, result){
+    console.log(err,'puxou','todo');
+    return  res.json(generalResult);
   }
 
 };
