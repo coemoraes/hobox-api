@@ -10,6 +10,8 @@ module.exports = async function(req, res){
   const ownerId = req.decoded._id;
   let selectedProductsSkus = req.body.productList;
   const configuration = req.body.configuration;
+  const command = req.body.command;
+  console.log('command',command);
   let platform = await db.collection('plataform').findOneAsync({plataform: 'mercadolivre', owner: ownerId});
   let sellerId;
   let meliObject;
@@ -95,16 +97,49 @@ module.exports = async function(req, res){
     let params = getSyncParams(item,result);
     syncLog.log(params);
     logger.info({message: params.message, meta:{resource: params.resource, origin: params.origin, destiny: params.destiny, id: params.id, seller: sellerId, owner: params.owner, action: 'send product to meli' } });
-    //console.log('add new announce',result);
 
+  }
+
+  async function pauseAnnounce(item){
+    const id = item.id;
+    let result = await meliObject.putAsync(`/items/${id}`,{status: 'paused'});
+    if(result.id){
+      generalResult.push(`${item.seller_custom_field} - Anúncio pausado com sucesso.`);
+    }
+    else
+      generalResult.push(`${item.seller_custom_field} - Problema ao pausar o anúncio.`);
+
+    let params = getSyncParams(item,result);
+    syncLog.log(params);
+  }
+
+  async function closeAnnounce(item){
+    const id = item.id;
+    let result = await meliObject.putAsync(`/items/${id}`,{status: 'closed'});
+    if(result.id){
+      generalResult.push(`${item.seller_custom_field} - Anúncio encerrado com sucesso.`);
+    }
+    else
+      generalResult.push(`${item.seller_custom_field} - Problema ao encerrar o anúncio.`);
+
+    let params = getSyncParams(item,result);
+    syncLog.log(params);
   }
 
   async function handleItems(item){
     let idProductMl = await checkProductIsConnectedML(item);
-    if(idProductMl)
-      await updateInfoItem(item);
-    else
-      await addNewAnnounce(item);
+    if(command == 'connect'){
+      if(idProductMl)
+        await updateInfoItem(item);
+      else
+        await addNewAnnounce(item);
+    }
+    else if(command=='pause' && idProductMl){
+       await pauseAnnounce(item);
+    }
+    else if(command=='disconnect' && idProductMl){
+      await closeAnnounce(item);
+    }
   }
 
   async function sendApi(items){
