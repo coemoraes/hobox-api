@@ -101,7 +101,7 @@ module.exports = async function(platform, cb){
 
     function selectItemForUpdate(listItems){
       return listItems.reduce( function(acum, elem){
-        if(acum == null || elem.sold_quantity > acum.sold_quantity){
+        if( acum == null  || elem.sold_quantity > acum.sold_quantity){
           acum = elem;
         }else if(acum.sold_quantity == elem.sold_quantity && (acum.status=='paused' || acum.status=='closed') && elem.status=='active'){
           acum = elem;
@@ -119,7 +119,27 @@ module.exports = async function(platform, cb){
     return self.indexOf(value) === index;
   }
 
+  async function unsetItem(item){
+    try{
+      let result = await db.collection('product').updateAsync(
+        { owner: ownerId, sku: item.seller_custom_field },
+        { $unset: {"marketplaces.mercadolivre": null } },
+        { upsert: false }
+      );
+    }catch(err){
+      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'unset product' } });
+    }
+
+  }
+
   async function saveItem(item){
+    if(item.status=='closed')
+      await unsetItem(item);
+    else
+      await setItem(item);
+  }
+
+  async function setItem(item){
     try{
       let result = await db.collection('product').updateAsync(
         { owner: ownerId, sku: item.seller_custom_field },
@@ -129,6 +149,7 @@ module.exports = async function(platform, cb){
     }catch(err){
       logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'save product' } });
     }
+
   }
 
   async function clear(){
