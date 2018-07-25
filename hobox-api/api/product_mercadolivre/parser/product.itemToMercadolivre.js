@@ -101,10 +101,11 @@ function getItemId(item){
 function mapCategories(item,mappedCategories){
   categoryDefault = 'MLB3530';
   let reducer  = function(cat,current){
-    if(item.categories[0]==current.hobox)
-      return cat=current.marketplace
-    else
-      return cat;
+    for(let i = 0; i < item.categories.length;i++){
+      if(item.categories[i].id == current.hobox)
+        cat = current.marketplace;
+    }
+    return cat;
   };
   let categoryId = mappedCategories? mappedCategories.reduce(reducer, categoryDefault) : categoryDefault;
   return {
