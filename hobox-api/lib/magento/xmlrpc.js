@@ -28,12 +28,22 @@ module.exports = function(config) {
         product: {
           items: function(storedCode, updatedFrom, attributeSet, cb) {
             if (magento.manual.integrator_product)
-              magento.manual.integrator_product.items(storedCode, updatedFrom, attributeSet, cb);
+              magento.manual.integratorapi_product.listItems(storedCode, updatedFrom, attributeSet, cb);
             else
               magento.manual.init(function(err) {
                 if (err){ return cb(err); }
-                magento.manual.integrator_product.items(storedCode, updatedFrom, attributeSet, cb);
+                magento.manual.integratorapi_product.listItems(storedCode, updatedFrom, attributeSet, cb);
               });
+          },
+          listAllAttributes: function(cb){
+            if (magento.manual.integratorapi_product) {
+              magento.manual.integratorapi_product.listAllAttributes(cb);
+            } else {
+              magento.manual.init(function(err) {
+                if (err) { throw err; }
+                magento.manual.integratorapi_product.listAllAttributes(cb);
+              });
+            }
           },
           itemsPaged: function(storedCode, curPage, pageSize, updated_from, attribute_set, getVariationPrices, cb) {
             if (magento.manual.integrator_product)
@@ -382,6 +392,18 @@ module.exports = function(config) {
                     magento.manual.catalog_product_attribute_tier_price.update(product_id_or_sku, tierPrices, cb);
                   });
                 }
+              }
+            }
+          },
+          attribute_set:{
+            list: function(cb){
+              if (magento.manual.catalog_product_attribute_set) {
+                magento.manual.integratorapi_product.listAllAttributes(cb);
+              } else {
+                magento.manual.init(function(err) {
+                  if (err) { throw err; }
+                  magento.manual.integratorapi_product.listAllAttributes(cb);
+                });
               }
             }
           }
