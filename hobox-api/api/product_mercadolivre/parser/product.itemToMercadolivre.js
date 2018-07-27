@@ -74,7 +74,7 @@ mappingAttributes = (mappedAt, attributes)=>{
 }
 
 function mapOptions(options, value){
-  return options.reduce((option, current)=> current.hobox==value? option = current.ml: option,'');
+  return options.reduce((option, current)=> current.value==value? option = current.ml: option,'');
 }
 
 function mapPictures(item){
