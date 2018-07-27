@@ -101,7 +101,7 @@ module.exports = async function(platform, cb){
 
     function selectItemForUpdate(listItems){
       return listItems.reduce( function(acum, elem){
-        if( acum == null  || elem.sold_quantity > acum.sold_quantity){
+        if( acum == null  || elem.sold_quantity > acum.sold_quantity && elem.status!='closed' ){
           acum = elem;
         }else if(acum.sold_quantity == elem.sold_quantity && (acum.status=='paused' || acum.status=='closed') && elem.status=='active'){
           acum = elem;
