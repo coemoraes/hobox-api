@@ -1,6 +1,6 @@
 const common =  require('../../platform/common');
 const data = require('../data');
-
+const events =  require('../../../service/event');
 
 module.exports = async function(req, res){
   const db = req.db;
@@ -22,8 +22,10 @@ module.exports = async function(req, res){
         { $set: plataform },
         { upsert: true }
       );
-      if(result.result.upserted)
+      if(result.result.upserted){
         setSyncConfigDefault(result.result.upserted[0]._id);
+      }
+      events.emit('onAddNewMagentoPlatform', {owner: ownerId});
       res.json('success');
     }catch(err){
       res.status(400).send({message: err.message});
