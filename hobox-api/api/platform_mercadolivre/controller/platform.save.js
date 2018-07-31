@@ -1,15 +1,12 @@
 const data = require('../data');
 const mercadolivre = require('../../../service/mercadolivre');
-const common = require('../../platform/common');
-
 
 module.exports = async function(req, res){
   let db = req.db;
   const ownerId = req.decoded._id;
   const idClient  = JSON.parse(req.body.plataform._id);
   const syncOrdersFrom =  req.body.plataform.settings.syncOrdersFrom;
-  const mappingOrderStatus = data.mercadolivreStatus;
-  const mappedAttributesDefault = data.mappedAttributesDefault;
+
 
   try{
     let platform = await db.collection('plataform').findOneAsync(
@@ -19,14 +16,21 @@ module.exports = async function(req, res){
         }
     );
     platform.owner = ownerId;
-    platform.mappedOrderStatus = mappingOrderStatus;
-    platform.mappedAttributes = mappedAttributesDefault;
     platform.settings.syncOrdersFrom = syncOrdersFrom ? syncOrdersFrom : new Date();
+    await setPlatform(platform);
 
+  }catch(err){
+    return res.status(400).send({message: err.message})
+  }
+
+  async function setPlatform(platform){
     try{
-        let result  = await db.collection('plataform').updateAsync({_id: idClient}, platform);
+        let result  = await db.collection('plataform').updateAsync(
+            { _id: idClient },
+            { $set: platform }
+        );
         if(result.result.upserted || !platform.syncConfig)
-            setSyncConfigDefault(idClient);
+            setDefaultConfig(idClient);
         await testConnection(platform) == true ?
             res.json({message: 'updated and conected'})
         :
@@ -34,8 +38,29 @@ module.exports = async function(req, res){
     }catch(err){
         res.status(400).send({message: err.message})
     }
-  }catch(err){
-    return res.status(400).send({message: err.message})
+  }
+
+  async function setDefaultConfig(idPlatform){
+    const mappingOrderStatus = data.mercadolivreStatus;
+    const mappedAttributesDefault = data.mappedAttributesDefault;
+    try{
+        await db.collection('plataform').updateAsync(
+          { _id: idPlatform },
+          {
+            $set:{
+                mappedOrderStatus: mappingOrderStatus,
+                mappedAttributes: mappedAttributesDefault,
+                syncConfig: data.syncConfigDefault
+            }
+          },
+          { upsert: false }
+        );
+
+        return ({message: 'updated'});
+
+    }catch(err){
+        return(err);
+    }
   }
 
 };
@@ -47,7 +72,3 @@ const testConnection = async function(platform){
 }
 
 
-function setSyncConfigDefault(idPlatform){
-    common.setSyncConfig(idPlatform,data.syncConfigDefault);
-
-}
