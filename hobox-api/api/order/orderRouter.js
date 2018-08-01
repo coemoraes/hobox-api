@@ -2,6 +2,8 @@ var express = require('express');
 var router = express.Router();
 const orderHandlers = require('./orderController');
 const orderSyncMagento = require('./controller/order.sync.magento');
+const listOrders = require('./controller/order.list');
+
 
 
 /**
@@ -129,7 +131,7 @@ const orderSyncMagento = require('./controller/order.sync.magento');
  */
 
 //get orders  - replace params page for query param
-router.get('/',orderHandlers.listOrders);
+router.get('/',listOrders);
 
 router.get('/status',orderHandlers.getOrderStatus);
 
