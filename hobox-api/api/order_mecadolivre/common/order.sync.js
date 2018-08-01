@@ -4,6 +4,12 @@ const parser = require('../parser');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
 
+/**
+ * @param  {Object} marketplace object of marketplace
+ * @param  {Function} cb callback
+ * @return {Promise}
+ */
+
 //get orders from mercado livre
 module.exports =  async (marketplace,cb) => {
     let meliObject;
@@ -38,7 +44,6 @@ module.exports =  async (marketplace,cb) => {
         }
     }
 
-
     async function controlRequestOrders(){
         let total = 1;
         for(let _offset=0; _offset<total; _offset=_offset+50){
@@ -70,18 +75,19 @@ module.exports =  async (marketplace,cb) => {
         return result.results.every(isDateTimeGreaterLimit)
     }
 
-   function isDateTimeGreaterLimit(order){
-        console.log(order.date_created, marketplace.settings.syncOrdersFrom);
-        return new Date(order.date_created) > new Date(marketplace.settings.syncOrdersFrom);
+    function isDateTimeGreaterLimit(order){
+      return new Date(order.date_created) > new Date(marketplace.settings.syncOrdersFrom);
     }
 
     async function saveOrder(order){
         const ownerId = order.owner;
         db.collection('orders').update(
             { id: order.id, owner: ownerId },
-            { $set: order },
+            { $set: order,
+              $setOnInsert: { sync:'pending' }
+            },
             { upsert: true },
-            (err, res) => handleResponse(err, res)
+            ( err, res ) => handleResponse(err, res)
         );
 
         function handleResponse(err, res){
@@ -106,7 +112,7 @@ module.exports =  async (marketplace,cb) => {
                 order.owner = ownerId;
                 if(order.shipping.id){
                     try{
-                    shipping = await meliObject.getAsync(`/shipments/${order.shipping.id}`,{});
+                        shipping = await meliObject.getAsync(`/shipments/${order.shipping.id}`,{});
                     }catch(err){
                         logger.warn({message: err, meta:{resource:'order', origin:'mercadolivre', id: order.id, action:'getShipping', destiny:'hobox', owner: ownerId} });
                     }
