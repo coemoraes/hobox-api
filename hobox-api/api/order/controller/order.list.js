@@ -25,9 +25,9 @@ module.exports = function(req, res){
   function handleQuery(){
     req.query.marketplaces ? filter.push({ plataform: { $in:  req.query.marketplaces } }) : null;
     req.query.status ? filter.push({ 'status.value': { $in: req.query.status } }) : null;
-    req.query.trackingNumber ? filter.push({ 'tracking_number': req.query.trackingNumber }) : null;
-    req.query.priceTo ? filter.push({ total: { $lte: parseFloat(req.query.priceTo) }}) : null;
+    req.query.trackingNumber ? filter.push({ 'tracking_number': { $regex: `.*${req.query.trackingNumber}.*`, $options: 'i'} }) : null;
     req.query.priceFrom ? filter.push({ total: { $gte: parseFloat(req.query.priceFrom) }}) : null;
+    req.query.priceTo ? filter.push({ total: { $lte: parseFloat(req.query.priceTo) }}) : null;
     req.query.datetimeFrom ? filter.push({ dateCreated: { $lte: req.query.datetimeFrom }}) : null;
     req.query.datetimeTo ? filter.push({ dateCreated: { $gte: req.query.datetimeTo }}) : null;
     req.query.customer ? filter.push({ $or:[
