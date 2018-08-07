@@ -23,9 +23,7 @@ module.exports = function(req, res){
   });
 
   function handleQuery(){
-    console.log(' req.query.status ', req.query.status );
-    console.log(' req.query.customer ', req.query.customer );
-
+    req.query.id ? filter.push({id:  parseInt(req.query.id) }) : null;
     req.query.marketplaces ? filter.push({ plataform: { $in:  req.query.marketplaces } }) : null;
     req.query.status && req.query.status[0] !='' ? filter.push({ 'status.value': { $in: req.query.status } }) : null;
     req.query.trackingNumber ? filter.push({ 'tracking_number': { $regex: `.*${req.query.trackingNumber}.*`, $options: 'i'} }) : null;
