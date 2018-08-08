@@ -4,13 +4,14 @@
 module.exports = async function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
-  let id = req.query.id? req.query.id: null;
   const limit = req.query.limit ? req.query.limit : 100;
   const currentPage = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
+  let filter = [];
+
+  handleQuery();
 
   try{
-    let query = {owner: ownerId };
-    id ? query.id = id : null;
+    let query = {owner: ownerId, $and: filter };
     let result = [];
     let count = await db.collection('synclog').find(query).countAsync( { applySkipLimit: true } );
     result = await db.collection('synclog').find(query).sort({ dateTime: -1 }).limit(limit).skip(currentPage).toArrayAsync();
@@ -29,5 +30,17 @@ module.exports = async function(req, res){
   }catch(err){
     console.log(err);
     res.status(400).send(err);
+  }
+
+  function handleQuery(){
+    console.log('resource',req.query.resource, req.query.status );
+    req.query.id ? filter.push({id:   { $regex: `.*${req.query.id}.*`, $options: 'i'} }) : null;
+    req.query.resource && req.query.resource[0] !='' ? filter.push({'resource': { $in: req.query.resource } }) : null;
+    req.query.status && req.query.status[0] !='' ? filter.push({ 'status': { $in: req.query.status } }) : null;
+    req.query.origin && req.query.origin[0] !='' ? filter.push({ 'origin': { $in: req.query.origin } }) : null;
+    req.query.destiny && req.query.destiny[0] !='' ? filter.push({ 'destiny': { $in: req.query.destiny } }) : null;
+
+    if(filter.length < 1)
+      filter.push({})
   }
 };
