@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const productHandlers = require('./controller/product.js');
+const productList = require('./controller/product.list');
+
 const syncProductMagento = require('./controller/product.sync.magento');
 
 
@@ -121,7 +123,7 @@ const syncProductMagento = require('./controller/product.sync.magento');
  */
 
 //get all products
-router.get('/',productHandlers.getList);
+router.get('/',productList);
 
 
 /**
