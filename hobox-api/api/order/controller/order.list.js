@@ -3,14 +3,19 @@
 module.exports = function(req, res){
   let db = req.db;
   let ownerId = req.decoded._id;
+  const sortBy = req.query.sortBy ? req.query.sortBy : 'id';
+  const direction = req.query.direction ? parseInt(req.query.direction=='asc'? 1 : -1) : -1;
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
   let filter = [];
+  let currentSort={};
+  currentSort[sortBy] = direction;
+
 
   handleQuery();
 
   db.collection('orders').find({ owner: ownerId, $and: filter }).count(function(err, count){
-      db.collection('orders').find({ owner: ownerId, $and: filter }).sort({id:-1}).limit(limit).skip(page).toArray(
+      db.collection('orders').find({ owner: ownerId, $and: filter }).sort(currentSort).limit(limit).skip(page).toArray(
           function(err, orders){
               if(err)
                 res.json(err);
