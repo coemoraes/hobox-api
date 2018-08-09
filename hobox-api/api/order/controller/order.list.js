@@ -9,8 +9,8 @@ module.exports = function(req, res){
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
   let filter = [];
   let currentSort={};
-  currentSort[sortBy] = direction;
 
+  currentSort[handleSort(sortBy)] = direction;
 
   handleQuery();
 
@@ -26,6 +26,16 @@ module.exports = function(req, res){
           }
       );
   });
+
+  function handleSort(sortBy){
+    switch(sortBy){
+      case 'customer': return 'buyer.firstName';
+      case 'trackingNumber': return 'tracking_number';
+      default : return sortBy;
+
+    }
+
+  }
 
   function handleQuery(){
     req.query.id ? filter.push({id:  parseInt(req.query.id) }) : null;
