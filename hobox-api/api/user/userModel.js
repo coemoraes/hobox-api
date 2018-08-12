@@ -2,6 +2,8 @@ const Joi = require('joi');
 const db = require('../../service/db');
 var jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
+const ObjectId = require('mongodb').ObjectId;
+
 
 let type = {
     email : !undefined,
@@ -76,4 +78,48 @@ exports.getUserList = async() => {
 function validate(User = type){
     const result = Joi.validate(User, schema);
     return result.error;
+}
+
+exports.getCurrentUser = async(id) =>{
+    try{
+        result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
+        return result ?
+            {
+               name: result.fullName,
+               lastname: result.lastname,
+               email: result.email
+            }
+            :  null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+
+}
+
+exports.updateCurrentUser = async(id,currentUser) =>{
+    try{
+        let result  = await db.collection('user').findOneAndUpdateAsync(
+            {_id: ObjectId(id) },
+            { $set: {name: currentUser.name, lastname: currentUser.lastname} },
+            { returnOriginal: false }
+
+        );
+        result = result.value;
+        return result ?
+            {
+               name: result.fullName,
+               lastname: result.lastname,
+               email: result.email
+            }
+            :  null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+
 }

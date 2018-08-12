@@ -11,8 +11,12 @@ router.post('/add',userHandlers.register);
 router.get('/all',userHandlers.list);
 
 
-router.get('/me', ensureAuthorized, function(req, res) {
-    User.findOne({token: req.token}, function(err, user) {
+router.get('/me', userHandlers.getCurrentUser);
+
+
+router.put('/', userHandlers.updateCurrentUser);
+
+    /* User.findOne({token: req.token}, function(err, user) {
             if (err) {
                 res.json({
                     type: false,
@@ -24,8 +28,8 @@ router.get('/me', ensureAuthorized, function(req, res) {
                     data: user
                 });
             }
-        });
-    });
+        }); */
+//});
 
     function ensureAuthorized(req, res, next) {
     var bearerToken;
