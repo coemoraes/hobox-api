@@ -52,3 +52,17 @@ exports.updateCurrentUser = async function(req, res) {
   :
     res.json(result);
 };
+
+
+exports.updatePasswordUser = async function(req, res) {
+  const _id = req.decoded._id;
+  const userPassword = req.body.userPassword;
+  let result = await User.updatePasswordUser(_id,userPassword);
+  if(result.type==false){
+    res.status(400);
+    res.statusMessage = result.message;
+    res.send();
+    }
+  else
+    res.json(result);
+};

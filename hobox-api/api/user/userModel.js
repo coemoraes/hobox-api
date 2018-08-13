@@ -17,6 +17,13 @@ const schema = Joi.object().keys({
     email: Joi.string().email().required()
 }).with('email', 'password');
 
+
+const passwordSchema = Joi.object().keys({
+    currentPassword: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required(),
+    newPassword: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required(),
+    confirmPassword: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required().valid(Joi.ref('newPassword'))
+});
+
 exports.checkUserExist = async (User = type) => {
     let result;
     try{
@@ -80,12 +87,17 @@ function validate(User = type){
     return result.error;
 }
 
+function validatePassword(Password = {currentPassword : !undefined, newPassword: !undefined,confirmPassword: !undefined}){
+    const result = Joi.validate(Password,passwordSchema );
+    return result.error;
+}
+
 exports.getCurrentUser = async(id) =>{
     try{
         result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
         return result ?
             {
-               name: result.fullName,
+               name: result.name,
                lastname: result.lastname,
                email: result.email
             }
@@ -110,7 +122,7 @@ exports.updateCurrentUser = async(id,currentUser) =>{
         result = result.value;
         return result ?
             {
-               name: result.fullName,
+               name: result.name,
                lastname: result.lastname,
                email: result.email
             }
@@ -120,6 +132,58 @@ exports.updateCurrentUser = async(id,currentUser) =>{
             type: false,
             data: "Error occured: " + err
         });
+    }
+
+}
+
+const isTrueUser = async(id, currentPassword)=>{
+    let user = await db.collection('user').findOneAsync({_id: ObjectId(id) });
+    console.log('SAIU',user);
+    return (!user || !bcrypt.compareSync(currentPassword, user.password)) ? false : true;
+
+}
+
+const setNewPassword =  async(id,newHashPassword)=>{
+    try{
+        let result  = await db.collection('user').findOneAndUpdateAsync(
+            {_id: ObjectId(id) },
+            { $set: { password: newHashPassword } },
+            { returnOriginal: false }
+        );
+        return({
+            type: true,
+            data: "success"
+        });
+    } catch(err){
+        return({
+            type: false,
+            message: "Error occured: " + err
+        });
+    }
+}
+
+exports.updatePasswordUser = async(id,passwordUser) =>{
+    console.log('entrou',passwordUser);
+    const salt = bcrypt.genSaltSync(10);
+    const newHashPassword = bcrypt.hashSync(passwordUser.newPassword, salt);
+    let valid = validatePassword({ currentPassword: passwordUser.currentPassword, newPassword: passwordUser.newPassword, confirmPassword: passwordUser.confirmPassword });
+    if(valid!= null){
+        let validMessage = '';
+        valid.details.map(a=>validMessage = a.message+'  ');
+        return {
+            type:false,
+            message: validMessage
+        };
+    }else{
+        let trueUser = await isTrueUser(id,passwordUser.currentPassword)
+        if(trueUser == false){
+            return({
+                type: false,
+                message: "wrong password"
+            });
+        }
+        else
+           return await setNewPassword(id,newHashPassword);
     }
 
 }
