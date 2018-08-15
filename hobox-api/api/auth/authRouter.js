@@ -66,6 +66,10 @@ var authHandlers = require('./authController');
 //signIn
 router.post('/signIn',authHandlers.sign_in);
 
+//forgot password recover
+router.post('/forgotPassword',authHandlers.forgotPassword);
+
+
 router.get('/plataforms/mercadolivre/authorization',authHandlers.authotizarionMercadoLivre);
 //router.get('/plataforms/mercadolivre/accesstoken',authHandlers.getMercadoLivreAccessToken);
 

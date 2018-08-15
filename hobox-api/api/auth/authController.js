@@ -1,6 +1,9 @@
 'use strict';
 const jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
+const User = require('../user/userModel');
+const smtpTransport = require('../../service/smtpTransport');
+let email = process.env.MAILER_EMAIL_ID || 'rogeres19@gmail.com';
 
 exports.sign_in = function(req, res) {
     var db = req.db;
@@ -62,4 +65,46 @@ exports.authotizarionMercadoLivre = function(req, res){
             }
         }
     );
+
+
+};
+
+exports.forgotPassword = async function(req, res) {
+    let result = await User.getUserByEmail(req.body.email);
+    console.log('result',result);
+
+    if(result && result.type == true){
+      User.setResetPasswordToken(result.user,cb)
+    }
+    else
+      res.status(422).send('User not found.');
+
+    function cb(err,user){
+      if(err || user==null)
+        return res.status(422).json({ message: err });
+      else
+        sendEmail(user)
+    }
+
+    function sendEmail(user) {
+      const data = {
+        to: user.email,
+        from: email,
+        template: 'forgot-password-email',
+        subject: 'Password help has arrived!',
+        context: {
+          url: 'http://localhost:3000/auth/reset_password?token=' + user.resetPasswordToken,
+          name: user.name
+        }
+      };
+
+      smtpTransport.sendMail(data, function(err) {
+        if (!err) {
+          return res.json({ message: 'Kindly check your email for further instructions' });
+        } else {
+          return res.status(422).json({ message: err });
+        }
+      });
+    }
+
 };

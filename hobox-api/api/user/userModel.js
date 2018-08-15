@@ -3,6 +3,8 @@ const db = require('../../service/db');
 var jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
 const ObjectId = require('mongodb').ObjectId;
+const crypto = require('crypto');
+
 
 
 let type = {
@@ -184,6 +186,41 @@ exports.updatePasswordUser = async(id,passwordUser) =>{
         }
         else
            return await setNewPassword(id,newHashPassword);
+    }
+
+}
+
+exports.getUserByEmail = async (currentEmail) => {
+    console.log(currentEmail);
+    let result;
+    try{
+        result  = await db.collection('user').findOneAsync({email: currentEmail});
+        console.log(result);
+        return result ? { user: result, type: true }: null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+}
+
+exports.setResetPasswordToken = async(user,cb) => {
+    crypto.randomBytes(20, function(err, buffer) {
+        if(err)
+            return cb(err,buffer);
+        const token = buffer.toString('hex');
+        setResetPasswordToken(token);
+      });
+
+    function setResetPasswordToken(token) {
+        console.log('id',user);
+      db.collection('user').findOneAndUpdate(
+          { _id: ObjectId(user._id) },
+          { $set: { resetPasswordToken: token, resetPasswordExpires: Date.now() + 86400000 } },
+          { returnOriginal: false }
+        ,function(err,result){cb(err,result.value)}
+      );
     }
 
 }
