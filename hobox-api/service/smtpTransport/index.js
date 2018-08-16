@@ -1,6 +1,6 @@
 const hbs = require('nodemailer-express-handlebars'),
 email = process.env.MAILER_EMAIL_ID || 'rogeres19@gmail.com',
-pass = process.env.MAILER_PASSWORD || 'eushow19',
+pass = process.env.MAILER_PASSWORD || '123456',
 nodemailer = require('nodemailer')
 path = require('path');
 
