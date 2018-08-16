@@ -71,7 +71,6 @@ exports.authotizarionMercadoLivre = function(req, res){
 
 exports.forgotPassword = async function(req, res) {
     let result = await User.getUserByEmail(req.body.email);
-    console.log('result',result);
 
     if(result && result.type == true){
       User.setResetPasswordToken(result.user,cb)
@@ -91,9 +90,9 @@ exports.forgotPassword = async function(req, res) {
         to: user.email,
         from: email,
         template: 'forgot-password-email',
-        subject: 'Password help has arrived!',
+        subject: 'Recuperar Senha',
         context: {
-          url: 'http://localhost:3000/auth/reset_password?token=' + user.resetPasswordToken,
+          url: 'http://localhost:8080/user/reset-password?token=' + user.resetPasswordToken,
           name: user.name
         }
       };
@@ -107,4 +106,44 @@ exports.forgotPassword = async function(req, res) {
       });
     }
 
+};
+
+/**
+ * Reset password
+ */
+exports.resetPassword = async function(req, res) {
+    if(req.body.newPassword != req.body.confirmPassword) {
+        return res.status(422).send({
+            message: 'Passwords do not match'
+            });
+    }else{
+        let result = await User.setNewPasswordReset(req.body.token, req.body.newPassword);
+        if(result && result.type == true){
+            sendEmail(result.user);
+        }else
+            return res.status(400).json({
+                message: 'Password reset token is invalid or has expired.'
+            });
+    }
+
+    function sendEmail(user){
+        const data = {
+            to: user.email,
+            from: email,
+            template: 'reset-password-email',
+            subject: 'Sua senha foi alterada',
+            context: {
+                name: user.name
+            }
+        };
+
+        smtpTransport.sendMail(data, function(err) {
+            if (!err) {
+                return res.json({ message: 'Password reset' });
+            } else {
+                return res.status(422).json({ message: err });
+            }
+        });
+
+    }
 };

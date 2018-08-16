@@ -69,6 +69,8 @@ router.post('/signIn',authHandlers.sign_in);
 //forgot password recover
 router.post('/forgotPassword',authHandlers.forgotPassword);
 
+//reset password
+router.post('/resetPassword',authHandlers.resetPassword);
 
 router.get('/plataforms/mercadolivre/authorization',authHandlers.authotizarionMercadoLivre);
 //router.get('/plataforms/mercadolivre/accesstoken',authHandlers.getMercadoLivreAccessToken);

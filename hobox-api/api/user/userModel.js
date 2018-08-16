@@ -224,3 +224,32 @@ exports.setResetPasswordToken = async(user,cb) => {
     }
 
 }
+
+exports.setNewPasswordReset = async (token,newPassword) => {
+    let result;
+    const salt = bcrypt.genSaltSync(10);
+    try{
+        result = await db.collection('user').findOneAndUpdateAsync(
+            {
+              resetPasswordToken: token,
+              resetPasswordExpires: {
+                $gt: Date.now()
+              }
+            },
+            {
+                $set:{
+                    hashPassword: bcrypt.hashSync(newPassword, salt),
+                    resetPasswordToken: undefined,
+                    resetPasswordExpires: undefined
+                }
+            },
+            { returnOriginal: false }
+        );
+        return result.value ? { user: result.value, type: true }: null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+};

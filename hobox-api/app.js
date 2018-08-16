@@ -7,6 +7,8 @@ var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 const swaggerSpec = require('./service/swagger');
 const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
+var events = require('events');
+
 
 process.on('unhandledRejection', (reason, promise) => {
   console.warn('Unhandled promise rejection:', promise, 'reason:', reason.stack || reason);
@@ -33,58 +35,6 @@ var db = require('./service/db');
 
 var app = express();
 
-//agenda
-/* agenda.define('getOrdersFromMercadoLivre', function(job, done) {
-  cronJobs.getOrderFromMlScheduled(db, mercadolivreCredentials);
-  done();
-});
-
-agenda.on('ready', function() {
-  agenda.every('15 minute', 'getOrdersFromMercadoLivre',{variable:'teste'});
-  agenda.start();
-});
- */
-/* agenda.define('hello', (o) => {
-  let data = o.attrs.data;
-  console.log('Hello, World!',data.variable);
-  //process.exit(0);
-});
-agenda.on('ready', function() {
-  agenda.every('2 minutes', 'hello',{variable:'teste'});
-  agenda.start();
-});
-
-agenda.define('sendOrdersToMagento', function(job, done) {
-  cronJobs.sendOrderToMagento(db);
-  done();
-});
-
-agenda.on('ready', function() {
-  agenda.every('15 minutes', 'sendOrdersToMagento',{variable:'teste'});
-  agenda.start();
-});
-
-agenda.define('updateStock', function(job, done) {
-  cronJobs.syncStock(db);
-  done();
-});
-
-agenda.on('ready', function() {
-  agenda.every('15 minutes', 'updateStock',{variable:'teste'});
-  agenda.start();
-});
-
-agenda.define('updateProduct', function(job, done) {
-  cronJobs.syncProductsMagento(db);
-  done();
-});
-
-agenda.on('ready', function() {
-  agenda.every('20 minutes', 'updateProduct',{variable:'teste'});
-  agenda.start();
-}); */
-
-//app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 app.set('superNode-auth','GROWINGup');
 
@@ -92,7 +42,6 @@ app.set('superNode-auth','GROWINGup');
 //app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 
 //create log for all requests
-
 app.use(morgan('combined', {
     stream: fs.createWriteStream('./logs/access.log', {flags: 'a'})
 }));
@@ -116,6 +65,7 @@ app.use(function(req,res,next){
 //define routes
 app.use('/', index);
 app.use('/login/', auth);
+app.use('/auth/', auth);
 
 app.get('/swagger.json', function(req, res) {
     res.setHeader('Content-Type', 'application/json');
