@@ -4,6 +4,8 @@ bcrypt = require('bcrypt-nodejs');
 const User = require('../user/userModel');
 const smtpTransport = require('../../service/smtpTransport');
 let email = process.env.MAILER_EMAIL_ID || 'rogeres19@gmail.com';
+const app = require('../../app');
+
 
 exports.sign_in = function(req, res) {
     var db = req.db;
@@ -25,7 +27,6 @@ exports.sign_in = function(req, res) {
 exports.authotizarionMercadoLivre = function(req, res){
     var db = req.db;
     const mercadolivreCredentials = req.mercadolivreCredentials;
-    const app = require('../../app');
     let code = req.query.code;
     const meli = require('mercadolibre');
     const baseUrl  = req.protocol + '://' + req.headers.host;
@@ -71,6 +72,7 @@ exports.authotizarionMercadoLivre = function(req, res){
 
 exports.forgotPassword = async function(req, res) {
     let result = await User.getUserByEmail(req.body.email);
+    const clientUrl = app.settings.clientUrl;
 
     if(result && result.type == true){
       User.setResetPasswordToken(result.user,cb)
@@ -92,7 +94,7 @@ exports.forgotPassword = async function(req, res) {
         template: 'forgot-password-email',
         subject: 'Recuperar Senha',
         context: {
-          url: 'http://localhost:8080/user/reset-password?token=' + user.resetPasswordToken,
+          url: clientUrl + '/user/reset-password?token=' + user.resetPasswordToken,
           name: user.name
         }
       };
