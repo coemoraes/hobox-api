@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
 const User = require('../user/userModel');
 const smtpTransport = require('../../service/smtpTransport');
-let email = process.env.MAILER_EMAIL_ID || 'rogeres19@gmail.com';
+let email = process.env.MAILER_EMAIL_ID || 'noreply@hobox.com.br';
 
 
 exports.sign_in = function(req, res) {
