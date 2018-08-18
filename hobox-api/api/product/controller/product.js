@@ -7,7 +7,7 @@ const logger = require('../../../service/winston');
 
 
 //get list of products
-exports.getList =  function(req, res){
+/* exports.getList =  function(req, res){
   let db = req.db;
   let ownerId = req.decoded._id;
   const limit = req.query.limit ? req.query.limit : 100;
@@ -104,7 +104,7 @@ exports.getList =  function(req, res){
     });
   });
 
-}
+} */
 
 //get product by SKU
 exports.getProduct =  function(req, res){
@@ -119,7 +119,6 @@ exports.getProduct =  function(req, res){
   });
 
 }
-
 //synchonize product magento
 exports.syncProductIntegrator = async function(req, res){
   let db = req.db;
@@ -214,9 +213,10 @@ exports.syncProductIntegrator = async function(req, res){
 
 
 };
+/* */
 
 //synchonize stock magento
-exports.syncStock = async function(req, res){
+/* exports.syncStock = async function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
   let productsIds=[];
@@ -267,7 +267,7 @@ exports.syncStock = async function(req, res){
     );
   }
 
-}
+} */
 
 
 exports.info = function(req, res){

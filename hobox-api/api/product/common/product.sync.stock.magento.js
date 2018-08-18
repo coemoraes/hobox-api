@@ -1,8 +1,6 @@
-//const parser = require('../parser');
 const magento = require('../../../service/magento');
-//const helper = require('../helper');
 const db = require('../../../service/db');
-//const logger = require('../../../service/winston');
+const logger = require('../../../service/winston');
 
 module.exports = async function(platform, cb){
 
@@ -12,11 +10,24 @@ module.exports = async function(platform, cb){
       let productsIds = products.map(product =>  { return product.id; });
       magento(platform).xmlrpc.auto.catalog.product.stock.list(
           productsIds,
-          function(err, result){
-              if(!err && result)
-                  updateStock(result, ownerId);
+          async function(err, result){
+              if(err)
+                cb(err.message,null);
+              else{
+                  await updateStock(result, ownerId);
+                  setLastTimeSyncAction();
+                  cb(null,'ok');
+              }
           }
       );
+  }
+
+  async function setLastTimeSyncAction(){
+    await db.collection('plataform').updateAsync(
+      { _id: platform._id},
+      { $set : {'syncConfig.stock.receive.lastModified': new Date() }  },
+      { upsert: false }
+    );
   }
 
 
@@ -24,21 +35,18 @@ module.exports = async function(platform, cb){
     return platform.syncConfig && platform.syncConfig.stock.receive.value;
   }
 
-  function updateStock(result, ownerId){
-      result.map(product => {
-          db.collection('product').update(
-              { id: product.id, owner: ownerId },
-              {$set : { qty: product.qty }},
-              {upsert: false},
-              function(err, result){
-                  if(err)
-                      fs.createWriteStream('./logs/magento.log', {flags: 'a'}).
-                      write(new Date() +' error on update stock of the product: '+  productId+ '\n');
-                  else{
-                      return;
-                  }
-              }
-          );
+  async function updateStock(result, ownerId){
+      result.map(async (product) => {
+        try{
+            await db.collection('product').updateAsync(
+                { id: product.product_id, owner: ownerId },
+                { $set : { qty: parseInt(product.qty) } },
+                { upsert: false }
+            );
+            logger.info({message: 'updated', meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'success', owner: ownerId, action:'update stock' } });
+        }catch(err){
+            logger.error({message: err, meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'update stock' } })
+        }
       });
   }
 

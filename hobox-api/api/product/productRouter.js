@@ -4,6 +4,8 @@ const productHandlers = require('./controller/product.js');
 const productList = require('./controller/product.list');
 
 const syncProductMagento = require('./controller/product.sync.magento');
+const syncStocktMagento = require('./controller/product.sync.stock.magento');
+
 
 
 /**
@@ -189,7 +191,7 @@ router.post('/magento/sync',syncProductMagento);
 */
 
 //sync stock of products
-router.post('/magento/sync/stock',productHandlers.syncStock);
+router.post('/magento/sync/stock',syncStocktMagento);
 
 
 //sync products
