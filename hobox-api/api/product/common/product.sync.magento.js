@@ -8,12 +8,13 @@ module.exports = async function(platform,callback){
   const ownerId =  platform.owner;
 
   if(isAllowedReceiveProductsFromMagento(platform)){
-      magento(platform).xmlrpc.auto.integrator.product.items('default', null, null,
+      magento(platform).xmlrpc.auto.integrator.product.items('default', getDatetimeLastSync(), null,
           async function(err, result){
               if(err)
                 callback(err.message,null);
               else{
-                updateProducts(result);
+                await updateProducts(result);
+                await setLastTimeSyncAction();
                 callback(null,'ok');
               }
           }
@@ -24,6 +25,12 @@ module.exports = async function(platform,callback){
 
   function isAllowedReceiveProductsFromMagento(platform){
     return platform.syncConfig && platform.syncConfig.product.receive.value;
+  }
+
+  function getDatetimeLastSync(){
+    return platform.syncConfig && platform.syncConfig.product.receive.lastModified ?
+      platform.syncConfig.product.receive.lastModified
+    : null;
   }
 
   async function updateProducts(result){
@@ -88,4 +95,15 @@ module.exports = async function(platform,callback){
     );
 
   }
+
+  async function setLastTimeSyncAction(){
+    await db.collection('plataform').updateAsync(
+      { _id: platform._id},
+      { $set : {'syncConfig.product.receive.lastModified': new Date() }  },
+      { upsert: false }
+    );
+  }
+
+
+
 }
