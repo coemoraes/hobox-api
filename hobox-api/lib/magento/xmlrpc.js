@@ -305,7 +305,7 @@ module.exports = function(config) {
                 });
               } else {
                 magento.manual.init(function(err) {
-                  if (err) { cb(err); /*throw err;*/ }
+                  if (err) { return cb(err); /*throw err;*/ }
                   magento.manual.cataloginventory_stock_item.list(product_id_or_sku, function (err, res) {
                     if(err) cb(err, res);
                     else {
