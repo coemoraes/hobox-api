@@ -14,6 +14,7 @@ exports.listOrders = function(req, res){
     let ownerId = req.decoded._id;
     const limit = req.query.limit ? req.query.limit : 100;
     const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
+
     db.collection('orders').find({ owner: ownerId }).count(function(err, count){
         db.collection('orders').find({ owner: ownerId  }).sort({id:-1}).limit(limit).skip(page).toArray(
             function(err, orders){
