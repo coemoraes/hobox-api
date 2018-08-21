@@ -1,6 +1,7 @@
 const magento = require('../../../service/magento');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
+const syncLog = require('../../../service/syncLog');
 
 module.exports = async function(platform, cb){
 
@@ -12,7 +13,7 @@ module.exports = async function(platform, cb){
           productsIds,
           async function(err, result){
               if(err)
-                cb(err.message,null);
+                cb(err,null);
               else{
                   await updateStock(result, ownerId);
                   setLastTimeSyncAction();
@@ -38,12 +39,16 @@ module.exports = async function(platform, cb){
   async function updateStock(result, ownerId){
       result.map(async (product) => {
         try{
-            await db.collection('product').updateAsync(
+            let current = await db.collection('product').updateAsync(
                 { id: product.product_id, owner: ownerId },
                 { $set : { qty: parseInt(product.qty) } },
                 { upsert: false }
             );
-            logger.info({message: 'updated', meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'success', owner: ownerId, action:'update stock' } });
+
+            if(current.result.nModified > 0 || current.result.upserted){
+                logger.info({message: 'updated', meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'success', owner: ownerId, action:'update stock' } });
+                syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'stock', status:'success', owner: ownerId, message:'stock updated'});
+            }
         }catch(err){
             logger.error({message: err, meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'update stock' } })
         }
