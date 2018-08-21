@@ -2,6 +2,7 @@ const magento = require('../../../service/magento');
 const helper = require('../helper');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
+const syncLog = require('../../../service/syncLog');
 
 //sync products
 module.exports = async function(platform,callback){
@@ -60,17 +61,26 @@ module.exports = async function(platform,callback){
             price: !isNaN(priceCurrent) ? priceCurrent : 0
           };
 
-          //save product
-          let result = await db.collection('product').updateAsync(
-              { id: product.id, owner: ownerId },
-              { $set: product },
-              { upsert: true }
-          );
 
-          if(result.result.nModified > 0)
-            setLastTimeUpdated(product);
-          else if(result.result.upserted){
-            logger.info({message:'created', meta:{resource:'product', origin:'magento', id: product.id, action:'create', destiny:'hobox', owner: ownerId} } );
+          try{
+            //save product
+            let result = await db.collection('product').updateAsync(
+                { id: product.id, owner: ownerId },
+                { $set: product },
+                { upsert: true }
+            );
+
+            if(result.result.nModified > 0){
+              setLastTimeUpdated(product);
+              syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'product', status:'success', owner: product.owner, message:'product updated'})
+            }
+            else if(result.result.upserted){
+              syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'product', status:'success', owner: product.owner, message:'product inserted'})
+              logger.info({message:'created', meta:{resource:'product', origin:'magento', id: product.id, action:'create', destiny:'hobox', owner: ownerId} } );
+            }
+          }catch(err){
+            logger.error({message: err, meta:{resource:'product', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'update product' } })
+            syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'product', status:'error', owner: product.owner, message: err.message})
           }
 
       });
@@ -103,7 +113,6 @@ module.exports = async function(platform,callback){
       { upsert: false }
     );
   }
-
 
 
 }
