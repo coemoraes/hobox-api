@@ -5,7 +5,7 @@ const logger = require('../../../service/winston');
 const syncLog = require('../../../service/syncLog');
 
 //sync products
-module.exports = async function(platform,callback){
+module.exports = async function(platform,isFullSync=false,callback){
   const ownerId =  platform.owner;
 
   if(isAllowedReceiveProductsFromMagento(platform)){
@@ -29,7 +29,7 @@ module.exports = async function(platform,callback){
   }
 
   function getDatetimeLastSync(){
-    return platform.syncConfig && platform.syncConfig.product.receive.lastModified ?
+    return platform.syncConfig && platform.syncConfig.product.receive.lastModified && isFullSync==false?
       platform.syncConfig.product.receive.lastModified
     : null;
   }
