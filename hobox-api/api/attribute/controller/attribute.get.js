@@ -9,7 +9,7 @@ module.exports =  function(req, res){
       });
     }
     else{
-       return res.json(result.attributes);
+       return result && result.attributes? res.json(result.attributes): res.json([]);
     }
   });
 };
