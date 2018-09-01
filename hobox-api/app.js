@@ -74,11 +74,12 @@ app.get('/swagger.json', function(req, res) {
 
 //check user is authenticated
 require('./middleware/authenticated')(app);
+
+app.use('/users/', users);
+
 //check user is deactivated
 require('./middleware/checkIsDeactivated')(app);
 
-
-app.use('/users/', users);
 app.use('/products/',product_mercadolivre);
 app.use('/products/', products);
 app.use('/plataforms/', platforms);

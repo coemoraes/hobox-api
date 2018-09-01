@@ -25,6 +25,7 @@ router.put('/deactivate',userHandlers.softDeleteAccount);
 //RecoverAccount
 router.put('/recover',userHandlers.recoverAccount);
 
+
 module.exports = router;
 
 

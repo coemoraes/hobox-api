@@ -1,6 +1,17 @@
 'use strict';
 const User = require('./userModel');
 
+exports.recoverAccount = async function(req,res){
+  const _id = req.decoded._id;
+  const userPassword = req.body.userPassword;
+  let result = await User.recoverAccount(_id,userPassword);
+  return result.type && result.type == false ?
+      res.status(400).send(result)
+    :
+      res.json(result);
+
+};
+
 exports.register = async function(req, res) {
   const user = {
     email : req.body.email,
@@ -24,17 +35,6 @@ exports.softDeleteAccount = async function(req,res){
       return res.status(401).send(result);
   else
      return res.json(result);
-
-};
-
-exports.recoverAccount = async function(req,res){
-  const _id = req.decoded._id;
-  const userPassword = req.body.userPassword;
-  let result = await User.recoverAccount(_id,userPassword);
-  return result.type && result.type == false ?
-      res.status(400).send(result)
-    :
-      res.json(result);
 
 };
 
