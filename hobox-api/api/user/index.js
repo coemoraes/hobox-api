@@ -1,3 +1,2 @@
-const user = require('./userRouter.js');
-
-module.exports = user;
+module.exports = require('./job');
+module.exports = require('./userRouter.js');

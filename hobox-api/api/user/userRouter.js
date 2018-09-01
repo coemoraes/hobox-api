@@ -19,6 +19,12 @@ router.put('/', userHandlers.updateCurrentUser);
 //update password
 router.put('/password',userHandlers.updatePasswordUser);
 
+//softDeleteAccount
+router.put('/deactivate',userHandlers.softDeleteAccount);
+
+//RecoverAccount
+router.put('/recover',userHandlers.recoverAccount);
+
 module.exports = router;
 
 

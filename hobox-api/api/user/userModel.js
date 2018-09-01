@@ -5,8 +5,6 @@ bcrypt = require('bcrypt-nodejs');
 const ObjectId = require('mongodb').ObjectId;
 const crypto = require('crypto');
 
-
-
 let type = {
     email : !undefined,
     password: !undefined,
@@ -26,6 +24,42 @@ const passwordSchema = Joi.object().keys({
     confirmPassword: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required().valid(Joi.ref('newPassword'))
 });
 
+const removeDataFromAccount = async(id)=>{
+    try{
+        await Promise.all([
+            db.collection('plataform').removeAsync({owner: id}),
+            db.collection('order').removeAsync({owner: id}),
+            db.collection('product').removeAsync({owner: id}),
+            db.collection('attribute').removeAsync({owner: id}),
+            db.collection('category').removeAsync({owner: id}),
+            db.collection('user').removeAsync({_id: ObjectId(id)})
+        ]);
+        return true;
+    }catch(err){
+        return({
+            type: false,
+            message: err.message
+        });
+    }
+};
+
+const handleIsDeleted = async (id,isDeleted,deletedDatetime=null) =>{
+
+   try{
+       await db.collection('user').updateOneAsync(
+            { _id: ObjectId(id) },
+            { $set: { 'isDeleted': isDeleted, 'isDeletedCreatedAt': deletedDatetime} },
+            { upsert: false }
+        );
+        return true;
+    }catch(err){
+        return({
+            type: false,
+            message: err.message
+        });
+    }
+}
+
 exports.checkUserExist = async (User = type) => {
     let result;
     try{
@@ -43,6 +77,44 @@ exports.checkUserExist = async (User = type) => {
         });
     }
 }
+
+exports.softDeleteAccount = async(id, passwordUser) =>{
+    let trueUser = await isTrueUser(id,passwordUser.currentPassword);
+    if(trueUser == false){
+        return({
+            type: false,
+            message: "wrong password"
+        });
+    }else{
+        return await handleIsDeleted(id,true, new Date());
+    }
+}
+
+exports.recoverAccount = async(id, passwordUser) =>{
+    let trueUser = await isTrueUser(id,passwordUser.currentPassword);
+    if(trueUser == false){
+        return({
+            type: false,
+            message: "wrong password"
+        });
+    }else{
+        return await handleIsDeleted(id,false);
+    }
+}
+
+exports.hardDeleteAccount = async() =>{
+    try{
+        let accountsToDelete = db.collection('user').find().toArrayAsync(
+            { idDeleted: true, isDeletedCreatedAt: { $lte : new Date() - 48*60*60*1000 } }
+        );
+        accountsToDelete.map(async (account)=> await removeDataFromAccount(account._id));
+    } catch(err){
+        return({
+            type: false,
+            message: err.message
+        });
+    }
+};
 
 exports.addUser = async (User=type) => {
     let salt = bcrypt.genSaltSync(10);
@@ -246,6 +318,20 @@ exports.setNewPasswordReset = async (token,newPassword) => {
             { returnOriginal: false }
         );
         return result.value ? { user: result.value, type: true }: null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+};
+
+exports.checkIsDeleted = async (id)=>{
+    try{
+        result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
+        return result && result.isDeleted == true ?
+          { data: "User is deactivated", status: true }
+        : { data: "User is active", status : false };
     }catch(err){
         return({
             type: false,
