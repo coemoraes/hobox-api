@@ -5,7 +5,8 @@ exports.recoverAccount = async function(req,res){
   const _id = req.decoded._id;
   const userPassword = req.body.userPassword;
   let result = await User.recoverAccount(_id,userPassword);
-  return result.type && result.type == false ?
+  console.log(result);
+  return result.type == false ?
       res.status(400).send(result)
     :
       res.json(result);
