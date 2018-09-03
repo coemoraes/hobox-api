@@ -61,8 +61,12 @@ module.exports = async function(platform, cb){
   }
 
   async function getItemsFromMercadolivre(i){
+    try{
       let items = await meliObject.getAsync(`/users/${sellerId}/items/search`,{limit: pageSize, offset:i});
       return items;
+    }catch(err){
+      return { error: err };
+    }
   }
 
   async function connectMeli(){

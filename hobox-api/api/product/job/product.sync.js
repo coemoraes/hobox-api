@@ -7,7 +7,7 @@ module.exports = async function(db){
   marketplaces.forEach(main);
 
   async function main(platform){
-    await common.syncProductsMagento(platform,cb);
+    await common.syncProductsMagento(platform,null,cb);
   }
 
   function cb(err,res){

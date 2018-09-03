@@ -8,10 +8,10 @@ exports.getProductsForUpdate = async function (platform){
     "marketplaces.mercadolivre.seller_id": platform.settings.seller
    }
   ).toArrayAsync();
-  return listProduct.filter(obj => filterBydate(obj) );
+  return listProduct.length > 0 ? listProduct.filter(obj => filterBydate(obj) ) : [];
 
   async function filterBydate(obj){
-    if(obj.marketplaces.mercadolivre.last_updated < obj.lastModified.toISOString()){
+    if(!obj.lastModified || obj.marketplaces.mercadolivre.last_updated < obj.lastModified.toISOString()){
       return obj;
     }
   }
