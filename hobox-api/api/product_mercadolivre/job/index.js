@@ -17,7 +17,7 @@ agenda.define('updateProductsMercadoLivre', function(job, done) {
 
 //define agenda para atualizar produtos em Hobox
 agenda.define('updateStockMercadoLivre', function(job, done) {
-  sync(common.update);
+  sync(common.updateStock);
   done(console.log('Stock ML updated'));
 });
 
