@@ -5,7 +5,7 @@ const morgan = require('morgan');
 var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
-const swaggerSpec = require('./service/swagger');
+//const swaggerSpec = require('./service/swagger');
 const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
 var events = require('events');
 
@@ -33,7 +33,11 @@ const category_mercadolivre = require('./api/category_mercadolivre');
 // Database
 var db = require('./service/db');
 
+var helmet = require('helmet');
+
+
 var app = express();
+
 
 app.set('view engine', 'jade');
 app.set('superNode-auth','GROWINGup');
@@ -46,6 +50,7 @@ app.use(morgan('combined', {
     stream: fs.createWriteStream('./logs/access.log', {flags: 'a'})
 }));
 
+app.use(helmet());
 app.use(morgan('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -67,10 +72,10 @@ app.use('/', index);
 app.use('/login/', auth);
 app.use('/auth/', auth);
 
-app.get('/swagger.json', function(req, res) {
+/*  app.get('/swagger.json', function(req, res) {
     res.setHeader('Content-Type', 'application/json');
     res.send(swaggerSpec);
-});
+}); */
 
 //check user is authenticated
 require('./middleware/authenticated')(app);
