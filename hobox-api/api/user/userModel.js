@@ -1,6 +1,5 @@
 const Joi = require('joi');
 const db = require('../../service/db');
-var jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
 const ObjectId = require('mongodb').ObjectId;
 const crypto = require('crypto');
@@ -8,11 +7,13 @@ const crypto = require('crypto');
 let type = {
     email : !undefined,
     password: !undefined,
-    fullName: !undefined
+    name: !undefined,
+    lastname: !undefined
 };
 
 const schema = Joi.object().keys({
-    fullName: Joi.string().alphanum().min(3).max(50).required(),
+    name: Joi.string().min(3).max(50).required(),
+    lastname: Joi.string().min(3).max(50).required(),
     password: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required(),
     email: Joi.string().email().required()
 }).with('email', 'password');
@@ -67,7 +68,7 @@ exports.checkUserExist = async (User = type) => {
         return result ?
             {
                 type: false,
-                data: "User already exists!",
+                data: "User already exists!"
             }
             :  null;
     }catch(err){
@@ -119,14 +120,21 @@ exports.hardDeleteAccount = async() =>{
 exports.addUser = async (User=type) => {
     let salt = bcrypt.genSaltSync(10);
     let hash_password = bcrypt.hashSync(User.password, salt);
-    let valid = validate({ email:User.email, password: User.password, fullName: User.fullName });
+    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname });
     if(valid!= null){
-      return valid;
+      return {
+        type: false,
+        validation: valid
+      };
     }
     else{
         let result;
         try{
-            result = await db.collection('user').saveAsync({fullName: User.fullName, email: User.email, password: hash_password});
+            result = await db.collection('user').findOneAndUpdateAsync(
+                {email: User.email},
+                {name: User.name, lastname: User.lastname, email: User.email, password: hash_password},
+                {upsert: true, returnOriginal: false }
+            );
             return result;
         }catch(err){
             return({

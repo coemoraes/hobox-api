@@ -1,5 +1,6 @@
 'use strict';
 const User = require('./userModel');
+const jwt = require('jsonwebtoken');
 
 exports.recoverAccount = async function(req,res){
   const _id = req.decoded._id;
@@ -14,18 +15,17 @@ exports.recoverAccount = async function(req,res){
 };
 
 exports.register = async function(req, res) {
-  const user = {
-    email : req.body.email,
-    password: req.body.password,
-    fullName: req.body.fullName
-  };
-
+  const user = req.body.user;
+  const key = req.app.get('superNode-auth');
+  console.log('user',user);
   let result = await User.checkUserExist(user);
   if(result)
     return res.status(400).send(result)
 
   result = await User.addUser(user);
-  result.type && result.type == false ? res.status(400).send(result): res.json(result);
+  result.type && result.type == false ?
+    res.status(400).send(result):
+    res.json({ username: result.value.name, token: jwt.sign({ email: result.value.email, fullName: result.value.name, _id: result.value._id },key/* , { expiresIn: 24*60*60 } */) });
 };
 
 exports.softDeleteAccount = async function(req,res){

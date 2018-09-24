@@ -5,7 +5,7 @@ var userHandlers = require('./userController.js');
 
 
 //add new user
-router.post('/add',userHandlers.register);
+router.post('/',userHandlers.register);
 
 //get all users
 router.get('/all',userHandlers.list);

@@ -71,6 +71,7 @@ app.use(function(req,res,next){
 app.use('/', index);
 app.use('/login/', auth);
 app.use('/auth/', auth);
+app.use('/users/',users.userOpenRouter);
 
 /*  app.get('/swagger.json', function(req, res) {
     res.setHeader('Content-Type', 'application/json');
