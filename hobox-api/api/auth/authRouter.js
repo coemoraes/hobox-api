@@ -66,6 +66,8 @@ var authHandlers = require('./authController');
 //signIn
 router.post('/signIn',authHandlers.sign_in);
 
+router.post('/google',[authHandlers.authGoogle,authHandlers.handleAuthGoogle]);
+
 //forgot password recover
 router.post('/forgotPassword',authHandlers.forgotPassword);
 

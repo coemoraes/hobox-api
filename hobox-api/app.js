@@ -5,6 +5,7 @@ const morgan = require('morgan');
 var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
+const passport = require('passport');
 //const swaggerSpec = require('./service/swagger');
 const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
 var events = require('events');
@@ -56,6 +57,7 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(passport.initialize());
 
 // DB torna-se acessível
 app.use(function(req,res,next){

@@ -4,7 +4,33 @@ bcrypt = require('bcrypt-nodejs');
 const User = require('../user/userModel');
 const smtpTransport = require('../../service/smtpTransport');
 let email = process.env.MAILER_EMAIL_ID || 'noreply@hobox.com.br';
+const passport = require('passport');
+const GoogleTokenStrategy = require('passport-google-token').Strategy;
+const config = require('../../config/google');
 
+
+const googleCredential = process.env && process.env.NODE_ENV=='production' ?(
+    config.production
+) : (
+    config.development
+);
+
+passport.use(
+    new GoogleTokenStrategy(
+        {
+            clientID: googleCredential.clientId,
+            clientSecret: googleCredential.clientSecret
+        },
+        async function (accessToken, refreshToken, profile, done) {
+            console.log(profile);
+            let user = await User.upsertGoogleUser(accessToken, profile);
+            if(user.type && user.type == false)
+                return done(user,null);
+            else
+                return done(null,user);
+        }
+    )
+);
 
 exports.sign_in = function(req, res) {
     var db = req.db;
@@ -21,6 +47,18 @@ exports.sign_in = function(req, res) {
             return res.json({ username: user.name, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
         }
     );
+};
+
+exports.authGoogle = passport.authenticate('google-token',{session: false});
+
+exports.handleAuthGoogle = async (req,res) =>{
+    let user = req.user;
+    if (!req.user) {
+        return res.send(401, 'User Not Authenticated');
+    }
+    const key = req.app.get('superNode-auth');
+    console.log(user);
+    return res.json({ username: user.name, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
 };
 
 exports.authotizarionMercadoLivre = function(req, res){

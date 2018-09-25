@@ -61,6 +61,47 @@ const handleIsDeleted = async (id,isDeleted,deletedDatetime=null) =>{
     }
 }
 
+exports.upsertGoogleUser = async (accessToken, profile)=>{
+    let result;
+    try{
+        //check account exist
+        result  = await db.collection('user').findOneAsync({"email" : profile.emails[0].value });
+        console.log('resuklt inter', result);
+        //create new account
+        if(!result){
+            console.log('resuklt 2', result);
+            try{
+                result = await db.collection('user').findOneAndUpdateAsync(
+                    { email: profile.emails[0].value },
+                    {
+                        name: profile.name.givenName,
+                        lastname: profile.name.familyName,
+                        email: profile.emails[0].value,
+                        googleProvider: {
+                            id: profile.id,
+                            token: accessToken
+                        }
+                    },
+                    { upsert: true, returnOriginal: false }
+                );
+                return result.value;
+            }catch(err){
+                return({
+                    type: false,
+                    message: err.message
+                });
+            }
+        }else{
+            return result;
+        }
+    }catch(err){
+        return({
+            type: false,
+            message: err.message
+        });
+    }
+};
+
 exports.checkUserExist = async (User = type) => {
     let result;
     try{
