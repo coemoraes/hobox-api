@@ -22,8 +22,9 @@ passport.use(
             clientSecret: googleCredential.clientSecret
         },
         async function (accessToken, refreshToken, profile, done) {
-            console.log(profile);
+            console.log('google-profile',profile);
             let user = await User.upsertGoogleUser(accessToken, profile);
+            console.log('google login',user);
             if(user.type && user.type == false)
                 return done(user,null);
             else
@@ -57,8 +58,29 @@ exports.handleAuthGoogle = async (req,res) =>{
         return res.send(401, 'User Not Authenticated');
     }
     const key = req.app.get('superNode-auth');
-    console.log(user);
+    if(user.isNew)
+        sendConfirmationEmail(user);
     return res.json({ username: user.name, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
+
+    function sendConfirmationEmail(user){
+        const data = {
+            to: user.email,
+            from: email,
+            template: 'welcome-email',
+            subject: 'Bem-vindo ao Hobox',
+            context: {
+                name: user.name
+            }
+        };
+
+        smtpTransport.sendMail(data, function(err) {
+            if (!err) {
+              console.log('enviou email');
+            } else {
+                console.log('erro ao enviar email');
+            }
+        });
+    }
 };
 
 exports.authotizarionMercadoLivre = function(req, res){
@@ -185,6 +207,5 @@ exports.resetPassword = async function(req, res) {
                 return res.status(422).json({ message: err });
             }
         });
-
     }
 };

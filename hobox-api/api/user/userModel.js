@@ -84,6 +84,7 @@ exports.upsertGoogleUser = async (accessToken, profile)=>{
                     },
                     { upsert: true, returnOriginal: false }
                 );
+                result.value.isNew = true;
                 return result.value;
             }catch(err){
                 return({

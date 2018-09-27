@@ -1,6 +1,9 @@
 'use strict';
 const User = require('./userModel');
 const jwt = require('jsonwebtoken');
+const smtpTransport = require('../../service/smtpTransport');
+let email = process.env.MAILER_EMAIL_ID || 'noreply@hobox.com.br';
+
 
 exports.recoverAccount = async function(req,res){
   const _id = req.decoded._id;
@@ -25,7 +28,29 @@ exports.register = async function(req, res) {
   result = await User.addUser(user);
   result.type && result.type == false ?
     res.status(400).send(result):
-    res.json({ username: result.value.name, token: jwt.sign({ email: result.value.email, fullName: result.value.name, _id: result.value._id },key/* , { expiresIn: 24*60*60 } */) });
+    sendEmailAndResponse(result.value);
+
+    function sendEmailAndResponse(user){
+      const data = {
+          to: user.email,
+          from: email,
+          template: 'welcome-email',
+          subject: 'Bem-vindo ao Hobox',
+          context: {
+              name: user.name
+          }
+      };
+
+      smtpTransport.sendMail(data, function(err) {
+          if (!err) {
+            console.log('enviou email');
+          } else {
+              console.log('erro ao enviar email');
+          }
+      });
+      return res.json({ username: user.name, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
+
+  }
 };
 
 exports.softDeleteAccount = async function(req,res){
