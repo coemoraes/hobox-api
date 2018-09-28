@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
 const User = require('../user/userModel');
 const smtpTransport = require('../../service/smtpTransport');
-let email = process.env.MAILER_EMAIL_ID || 'noreply@hobox.com.br';
+let email = process.env.MAILER_EMAIL_ID || 'rogeres@k2everest.com.br';
 const passport = require('passport');
 const GoogleTokenStrategy = require('passport-google-token').Strategy;
 const config = require('../../config/google');
@@ -77,7 +77,7 @@ exports.handleAuthGoogle = async (req,res) =>{
             if (!err) {
               console.log('enviou email');
             } else {
-                console.log('erro ao enviar email');
+                console.log('erro ao enviar email',err);
             }
         });
     }
