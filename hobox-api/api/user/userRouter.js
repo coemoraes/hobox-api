@@ -13,8 +13,14 @@ router.get('/all',userHandlers.list);
 //get info about me
 router.get('/me', userHandlers.getCurrentUser);
 
+//get info about my company
+router.get('/me/company', userHandlers.getCompanyUser);
+
 //update info about me
 router.put('/', userHandlers.updateCurrentUser);
+
+//update info about company
+router.put('/company', userHandlers.updateCompanyUser);
 
 //update password
 router.put('/password',userHandlers.updatePasswordUser);

@@ -233,6 +233,19 @@ exports.getCurrentUser = async(id) =>{
         });
     }
 
+};
+
+exports.getCompanyUser = async(id) =>{
+    try{
+        result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
+        return result && result.company ?  result.company :  null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+
 }
 
 exports.updateCurrentUser = async(id,currentUser) =>{
@@ -259,6 +272,44 @@ exports.updateCurrentUser = async(id,currentUser) =>{
     }
 
 }
+
+exports.updateCompanyUser = async(id,company) =>{
+    try{
+        let result  = await db.collection('user').findOneAndUpdateAsync(
+            {_id: ObjectId(id) },
+            { $set:
+                {
+                   company: {
+                        name: company.name,
+                        website: company.website,
+                        documentNumber: company.documentNumber,
+                        documentName: company.documentName,
+                        phone: company.phone,
+                        address: {
+                            street: company.address.street,
+                            city: company.address.city,
+                            state: company.address.state,
+                            zip: company.address.zip
+
+                        }
+                    }
+                }
+            },
+            { returnOriginal: false, upsert: false }
+
+        );
+        result = result.value;
+        return result ?
+           result.company
+            :  null;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+
+};
 
 const isTrueUser = async(id, currentPassword)=>{
     let user = await db.collection('user').findOneAsync({_id: ObjectId(id) });

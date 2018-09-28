@@ -91,6 +91,16 @@ exports.getCurrentUser = async function(req, res) {
     res.json(result);
 };
 
+exports.getCompanyUser = async function(req, res) {
+  const _id=  req.decoded._id;
+  let result = await User.getCompanyUser(_id);
+  result && result.type == false ?
+    res.status(400).send(result)
+  :
+    res.json(result);
+};
+
+
 exports.updateCurrentUser = async function(req, res) {
   const _id = req.decoded._id;
   const currentUser = req.body.user;
@@ -114,3 +124,17 @@ exports.updatePasswordUser = async function(req, res) {
   else
     res.json(result);
 };
+
+exports.updateCompanyUser = async function(req, res) {
+  const _id = req.decoded._id;
+  let company = req.body.company;
+  let result = await User.updateCompanyUser(_id,company);
+  if(result.type==false){
+    res.status(400);
+    res.statusMessage = result.message;
+    res.send();
+    }
+  else
+    res.json(result);
+};
+
