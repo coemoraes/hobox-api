@@ -19,7 +19,7 @@ module.exports = async function(req, res){
 
   if(platform){
     if(!helpers.isAllowedUpdateProductMercadolivre(platform)){
-      return res.status(405).send({message: 'Verifique as configurações de sincronização'});
+      return res.status(403).send({message: 'Verifique as configurações de sincronização'});
 
     }
 
@@ -30,7 +30,7 @@ module.exports = async function(req, res){
     meliObject = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
     await sendApi(itemsMapped);
   }else{
-     return res.status(405).send({message:'There is not platform registered'});
+     return res.status(400).send({message:'There is not platform registered'});
 
   }
 
