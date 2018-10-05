@@ -10,4 +10,6 @@ module.exports.updateOrderStatus = require('./platform.update.orderStatus');
 module.exports.updateMappedAttributes = require('./platform.update.mappedAttributes');
 module.exports.updateMappedCategories = require('./platform.update.mappedCategories');
 module.exports.updateSyncConfig = require('./platform.update.syncConfig');
+module.exports.magentoTest = require('./platform.test.magento');
+
 

@@ -26,7 +26,7 @@ module.exports = async function(req, res){
         setSyncConfigDefault(result.result.upserted[0]._id);
       }
       events.emit('onAddNewMagentoPlatform', {owner: ownerId});
-      res.json('success');
+      return res.json({message:'dados salvos'});
     }catch(err){
       res.status(400).send({message: err.message});
     }
@@ -43,3 +43,4 @@ function setSyncConfigDefault(_idPlatform){
   common.setSyncConfig(_idPlatform, data.syncConfigDefault);
 
 }
+

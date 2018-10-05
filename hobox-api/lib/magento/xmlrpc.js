@@ -25,6 +25,18 @@ module.exports = function(config) {
         }
       },
       integrator: {
+        test:{
+          ping: function(cb){
+            if (magento.manual.integratorapi_hobox) {
+              magento.manual.integratorapi_hobox.ping(cb);
+            } else {
+              magento.manual.init(function(err) {
+                if (err) { return cb(err); }
+                magento.manual.integratorapi_hobox.ping(cb);
+              });
+            }
+          }
+        },
         product: {
           items: function(storedCode, updatedFrom, attributeSet, cb) {
             if (magento.manual.integrator_product)

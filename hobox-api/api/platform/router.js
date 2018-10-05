@@ -114,9 +114,12 @@ router.get('/:id',settingHandlers.get);
  *         schema:
  *              $ref: '#/definitions/Plataform'
  */
-
+//create magento plataform
+router.post('/magento/test',settingHandlers.magentoTest);
 //create magento plataform
 router.post('/magento',settingHandlers.setMagento);
+
+
 
 /**
  *@swagger
