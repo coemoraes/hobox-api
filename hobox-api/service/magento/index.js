@@ -13,6 +13,7 @@ const getConfig = function(platform){
   let config = undefined;
   if(platform)
     config = {
+        owner: platform.owner,
         host:  platform.settings.url,
         port: 443,
         xmlrpc_path: platform.settings.url_api,
@@ -34,6 +35,7 @@ const getConfig = function(platform){
 const magentoConfigured = function(marketplace){
     return magento(getConfig(marketplace))
 };
+
 
 module.exports = magentoConfigured;
 

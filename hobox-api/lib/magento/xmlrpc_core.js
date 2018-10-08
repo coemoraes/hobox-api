@@ -1,7 +1,12 @@
 /*
  * Copyright by and autor: qzaidi https://gist.github.com/qzaidi
  * Source: https://gist.github.com/1289509
- */
+*/
+
+
+//import method for check connection
+const emitConnectionStatus = require('./emitterConnetionStatus');
+
 
 module.exports = function(config, isSecure) {
   var xmlrpc = require('xmlrpc');
@@ -15,11 +20,14 @@ module.exports = function(config, isSecure) {
 
     config: config,
 
+
     client: createClientFunction(config),
 
     init: function(cb) {
       this._discover(cb);
       console.log("init");
+      console.log('config',config.owner);
+
       return this;
     },
 
@@ -28,11 +36,13 @@ module.exports = function(config, isSecure) {
       self.client.methodCall('login', [ config.login, config.pass ], function(err,sessionId) {
         if (err){
           console.log("Login Error: " + err);
+          emitConnectionStatus(config.owner,false); // emit status false
           next(err);
         }
         else {
           console.log('session-id:' + sessionId + ' on host: ' + config.host );
           self.client.sessionId = sessionId;
+          emitConnectionStatus(config.owner,true); // emit status true
           next();
         }
       });

@@ -4,7 +4,8 @@ module.exports = function(config) {
     port: config.port,
     path: config.xmlrpc_path,
     login: config.login,
-    pass:  config.pass
+    pass:  config.pass,
+    owner: config.owner
   };
   //var isSecure = config.isSecure;
   var isSecure = true;

@@ -11,5 +11,7 @@ module.exports.updateMappedAttributes = require('./platform.update.mappedAttribu
 module.exports.updateMappedCategories = require('./platform.update.mappedCategories');
 module.exports.updateSyncConfig = require('./platform.update.syncConfig');
 module.exports.magentoTest = require('./platform.test.magento');
+module.exports.updateConnMagento = require('./platform.update.connMagento');
+
 
 

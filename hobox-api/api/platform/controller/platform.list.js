@@ -10,7 +10,8 @@ module.exports = function(req, res){
                   return ({
                       _id: plataform._id,
                       url: plataform.settings.url,
-                      plataform: plataform.plataform
+                      plataform: plataform.plataform,
+                      connected: plataform.connected
                   });
               });
               res.status(200).send(result);
