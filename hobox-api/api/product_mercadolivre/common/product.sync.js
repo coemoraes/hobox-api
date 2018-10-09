@@ -2,6 +2,8 @@ const syncLog = require('../../../service/syncLog');
 const Meli = require('../../../service/mercadolivre');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
+const events =  require('../../../service/event');
+
 
 module.exports = async function(platform, cb){
   const ownerId = platform.owner;
@@ -14,10 +16,14 @@ module.exports = async function(platform, cb){
   let products = [];
   let itemsForUpdate = [];
 
-  if(isAllowedUpdateProductMercadolivre(platform)){
 
-      if(connect.error)
-        return cb(connect.error,null);
+  if(connect.error){
+    events.emit('updateConnMl', {owner: ownerId, statusConn: false});
+    return cb(connect.error,null);
+  }
+
+  if(isAllowedUpdateProductMercadolivre(platform)){
+      events.emit('updateConnMl', {owner: ownerId, statusConn: true});
 
       for(let i=0; i<itemsTotal; i=i+pageSize){
         let items = await getItemsFromMercadolivre(i);

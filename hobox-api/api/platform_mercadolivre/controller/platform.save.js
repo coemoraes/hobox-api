@@ -1,5 +1,7 @@
 const data = require('../data');
 const mercadolivre = require('../../../service/mercadolivre');
+const events =  require('../../../service/event');
+
 
 module.exports = async function(req, res){
   let db = req.db;
@@ -31,10 +33,14 @@ module.exports = async function(req, res){
         );
         if(result.result.upserted || !platform.syncConfig)
             setDefaultConfig(idClient);
-        await testConnection(platform) == true ?
+        await testConnection(platform) == true ? (
+            events.emit('updateConnMl', {owner: ownerId, statusConn: true}),
             res.json({message: 'updated and conected'})
-        :
+        ) : (
+            events.emit('updateConnMl', {owner: ownerId, statusConn: false}),
             res.json({message: 'updated but not connected'})
+        );
+
     }catch(err){
         res.status(400).send({message: err.message})
     }
@@ -67,8 +73,9 @@ module.exports = async function(req, res){
 
 const testConnection = async function(platform){
     let meli = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
-    let result  = await meli.getAsync('/sites/MLB/categories');
-    return (result.length > 0 ? true : result)
+    let userId = platform.settings.seller;
+    let result = await meli.getAsync(`/users/${userId}`);
+    return (result.message ? false : true);
 }
 
 
