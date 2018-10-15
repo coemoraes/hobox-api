@@ -1,8 +1,7 @@
 const meli = require('mercadolibre');
-let Promise = require("bluebird");
-const syncLog = require('../../../service/syncLog');
 const cron = require('cron');
-var fs = require('fs');
+const logger = require('../../../service/winston');
+
 
 //refresh token mercado livre
 module.exports =  function(db, mercadolivreCredentials){
@@ -14,7 +13,7 @@ module.exports =  function(db, mercadolivreCredentials){
           db.collection('plataform').find({plataform: 'mercadolivre'}).toArray(
             function(err, plataforms) {
               if (err) {
-                  console.log(err);
+                return logger.error({message: err.message, meta:{resource:'access_token', origin: 'all', destiny:'mercadolivre', status: 'error on get platforms', action:'update token' } });
               }else {
                   plataforms.map(
                     function(plataform){
@@ -22,11 +21,10 @@ module.exports =  function(db, mercadolivreCredentials){
                       meliObject.refreshAccessToken(
                         function(err, result){
                           if(!err && result.refresh_token){
-                            fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() + ' - ' + 'RefreshToken'+' - ' + plataform.settings.nickname + ' - '+ result.user_id + '\n');
                             updateAccessToken(db, plataform._id, result.refresh_token,result.access_token);
                           }
                           else
-                            fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() + ' - ' + 'RefreshToken'+' - ' + plataform.settings.nickname + ' - '+ err.message + '\n');
+                            logger.error({message: result.message, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
                         });
                       }
                   );
@@ -37,7 +35,6 @@ module.exports =  function(db, mercadolivreCredentials){
       });
 
       function updateAccessToken(db, plataformId, refreshToken, accessToken){
-          console.log(plataformId,refreshToken, accessToken );
           db.collection('plataform').update(
             {_id: plataformId},
             {
@@ -48,9 +45,9 @@ module.exports =  function(db, mercadolivreCredentials){
             },
             function(err, result){
                 if(err)
-                    return fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' error'+ '\n');
+                  return logger.error({message: result.message, meta:{resource:'access_token', origin: plataformId, destiny:'mercadolivre', status: 'error', action:'update token' } });
                 else{
-                    return  fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(new Date() +' saved'+ '\n');
+                  return logger.info({message:'updated', meta:{resource:'access_token', origin: plataformId, action:'update token', destiny:'mercadolivre'} } );
                 }
             }
           );
