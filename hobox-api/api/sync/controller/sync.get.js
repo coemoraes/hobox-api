@@ -5,7 +5,7 @@ module.exports = async function(req, res){
   const db = req.db;
   const ownerId = req.decoded._id;
   const limit = req.query.limit ? req.query.limit : 100;
-  const sortBy = req.query.sortBy ? req.query.sortBy : 'id';
+  const sortBy = req.query.sortBy ? req.query.sortBy : 'dateTime';
   const direction = req.query.direction ? parseInt(req.query.direction=='asc'? 1 : -1) : -1;
   const currentPage = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
   let filter = [];
