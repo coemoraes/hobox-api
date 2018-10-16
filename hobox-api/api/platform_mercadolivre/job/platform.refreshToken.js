@@ -23,8 +23,11 @@ module.exports =  function(db, mercadolivreCredentials){
                           if(!err && result.refresh_token){
                             updateAccessToken(db, plataform._id, result.refresh_token,result.access_token);
                           }
-                          else
+                          else if(!err && result.error){
                             logger.error({message: result.message, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
+                          }
+                          else
+                            logger.error({message: err, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
                         });
                       }
                   );
