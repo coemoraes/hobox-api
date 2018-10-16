@@ -1,6 +1,7 @@
 const meli = require('mercadolibre');
 const cron = require('cron');
 const logger = require('../../../service/winston');
+const events =  require('../../../service/event');
 
 
 //refresh token mercado livre
@@ -21,17 +22,21 @@ module.exports =  function(db, mercadolivreCredentials){
                       meliObject.refreshAccessToken(
                         function(err, result){
                           if(!err && result.refresh_token){
+                            events.emit('updateConnMl', {owner: plataform.owner, statusConn: true});
                             updateAccessToken(db, plataform._id, result.refresh_token,result.access_token);
                           }
-                          else if(!err && result.error){
-                            logger.error({message: result.message, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
+                          else {
+                            events.emit('updateConnMl', {owner: plataform.owner, statusConn: false});
+                            if(!err && result.error)
+                              logger.error({message: result.message, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
+                            else
+                              logger.error({message: err, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
                           }
-                          else
-                            logger.error({message: err, meta:{resource:'access_token', origin: plataform.settings.nickname, destiny:'mercadolivre', status: 'error', owner: plataform.owner, action:'update token' } });
-                        });
-                      }
+                        }
+                      );
+                    }
                   );
-              }
+               }
             }
           );
         }

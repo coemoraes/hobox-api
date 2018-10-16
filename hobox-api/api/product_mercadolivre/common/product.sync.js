@@ -16,15 +16,12 @@ module.exports = async function(platform, cb){
   let products = [];
   let itemsForUpdate = [];
 
-
   if(connect.error){
     events.emit('updateConnMl', {owner: ownerId, statusConn: false});
     return cb(connect.error,null);
   }
 
   if(isAllowedUpdateProductMercadolivre(platform)){
-      events.emit('updateConnMl', {owner: ownerId, statusConn: true});
-
       for(let i=0; i<itemsTotal; i=i+pageSize){
         let items = await getItemsFromMercadolivre(i);
         if(items.error){
@@ -77,9 +74,10 @@ module.exports = async function(platform, cb){
 
   async function connectMeli(){
     try{
-      return meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+      meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+      return meliObject;
     }catch(err){
-      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller :sellerId, owner: ownerId, action:'meli.get.products' } });
+      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',seller: sellerId, owner: ownerId, action:'meli.get.products' } });
       return ({error: err});
     }
   }
