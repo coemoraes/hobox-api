@@ -1,0 +1,106 @@
+definitions:
+
+  Plataform:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      plataform:
+        type: string
+      url:
+        type: string
+
+  MagentoSettings:
+    properties:
+        url:
+            type: string
+        pathApi:
+            type: string
+        user:
+            type: string
+        password:
+            type: string
+        store:
+            type: string
+
+
+/plataforms:
+  get:
+    tags:
+      - Plataforms
+    description: Returns all plataforms
+    produces:
+      - application/json
+    responses:
+      200:
+        description: An array of plataforms
+        schema:
+          type: array
+          items:
+              $ref: '#/definitions/Plataform'
+
+
+/plataforms/{id}:
+  get:
+    tags:
+      - Plataforms
+    description: Returns a single plataform
+    produces:
+      - application/json
+    parameters:
+      - name: id
+        description: plataforms id
+        in: path
+        required: true
+        schema:
+          $ref: "#/definitions/Plataform"
+    responses:
+      200:
+        description: a single plataform
+        schema:
+          $ref: '#/definitions/Plataform'
+
+
+/plataforms/magento:
+  post:
+    tags:
+      - Plataforms
+    description: Allow users add magento plataform
+    produces:
+      - application/json
+    parameters:
+      -
+        in: body
+        name: body
+        description: Magento Settings
+        required: true
+        schema:
+          $ref: '#/definitions/MagentoSettings'
+    responses:
+      200:
+        description: Successfully created
+        schema:
+          $ref: '#/definitions/Plataform'
+
+
+/plataforms/mercadolivre:
+  post:
+    tags:
+      - Plataforms
+    description: Allow users add mercadolivre plataform
+    produces:
+      - application/json
+    parameters:
+      -
+        in: body
+        name: body
+        description: Mercado Livre Settings
+        required: true
+        schema:
+          $ref: '#/definitions/MagentoSettings'
+    responses:
+      200:
+        description: Successfully created
+        schema:
+          $ref: '#/definitions/Plataform'

@@ -6,7 +6,7 @@ var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
 const passport = require('passport');
-//const swaggerSpec = require('./service/swagger');
+const swaggerSpec = require('./service/swagger');
 const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
 var events = require('events');
 
@@ -75,10 +75,10 @@ app.use('/login/', auth);
 app.use('/auth/', auth);
 app.use('/users/',users.userOpenRouter);
 
-/*  app.get('/swagger.json', function(req, res) {
+app.get('/swagger.json', function(req, res) {
     res.setHeader('Content-Type', 'application/json');
     res.send(swaggerSpec);
-}); */
+});
 
 //check user is authenticated
 require('./middleware/authenticated')(app);
