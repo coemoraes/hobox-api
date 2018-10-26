@@ -17,7 +17,8 @@ var options = {
   // import swaggerDefinitions
   swaggerDefinition: swaggerDefinition,
   // path to the API docs
-  apis: ['./api/*/*.js'],
+  //apis: ['api/*/*.js'],
+  apis: ['./service/swagger/docs/*.yaml']
 };
 
 // initialize swagger-jsdoc
