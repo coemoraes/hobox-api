@@ -28,24 +28,26 @@ module.exports = function(config) {
       integrator: {
         test:{
           ping: function(cb){
-            if (magento.manual.integratorapi_hobox) {
-              magento.manual.integratorapi_hobox.ping(cb);
+            if (magento.manual.integratorapi_tester) {
+              magento.manual.integratorapi_tester.ping(cb);
             } else {
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
-                magento.manual.integratorapi_hobox.ping(cb);
+                try{ magento.manual.integratorapi_tester.ping(cb);}
+                catch(err){ return cb(err)}
               });
             }
           }
         },
         product: {
           items: function(storedCode, updatedFrom, attributeSet, cb) {
-            if (magento.manual.integrator_product)
+            if (magento.manual.integratorapi_product)
               magento.manual.integratorapi_product.listItems(storedCode, updatedFrom, attributeSet, cb);
             else
               magento.manual.init(function(err) {
                 if (err){ return cb(err); }
-                magento.manual.integratorapi_product.listItems(storedCode, updatedFrom, attributeSet, cb);
+                try{magento.manual.integratorapi_product.listItems(storedCode, updatedFrom, attributeSet, cb);}
+                catch(err){ return cb(err)}
               });
           },
           listAllAttributes: function(cb){
@@ -54,7 +56,11 @@ module.exports = function(config) {
             } else {
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
-                magento.manual.integratorapi_product.listAllAttributes(cb);
+                try{
+                  magento.manual.integratorapi_product.listAllAttributes(cb);
+                }catch(err){
+                  return cb(err);
+                }
               });
             }
           },
@@ -88,12 +94,13 @@ module.exports = function(config) {
               });
           },
           create: function(store, order, cb){
-            if (magento.manual.integrator_order)
+            if (magento.manual.integratorapi_order)
               magento.manual.integratorapi_order.create(store, order, cb);
             else
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
-                  magento.manual.integratorapi_order.create(store, order, cb);
+                 try{ magento.manual.integratorapi_order.create(store, order, cb);}
+                 catch(err){ return cb(err) }
               });
           },
           invoice: function(orderCode, cb){
@@ -102,7 +109,8 @@ module.exports = function(config) {
             else
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
-                  magento.manual.integratorapi_order.invoice(orderCode,true, cb);
+                  try{ magento.manual.integratorapi_order.invoice(orderCode,true, cb); }
+                  catch(err){return cb(err) }
               });
           }
         }
