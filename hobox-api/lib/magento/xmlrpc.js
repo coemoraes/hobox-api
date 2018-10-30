@@ -1,3 +1,7 @@
+//import method for check connection
+const emitConnectionStatus = require('./emitterConnetionStatus');
+
+
 module.exports = function(config) {
   var xmlrpc_config = {
     host: config.host,
@@ -7,6 +11,11 @@ module.exports = function(config) {
     pass:  config.pass,
     owner: config.owner
   };
+
+  const handleError = (cb) =>{
+    emitConnectionStatus(config.owner,false); // emit status false
+    return cb;
+  }
   //var isSecure = config.isSecure;
   var isSecure = true;
   var magento = {
@@ -22,7 +31,6 @@ module.exports = function(config) {
               magento.manual.customapi.productOperationList(cb);
             });
           }
-
         }
       },
       integrator: {
@@ -34,7 +42,7 @@ module.exports = function(config) {
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
                 try{ magento.manual.integratorapi_tester.ping(cb);}
-                catch(err){ return cb(err)}
+                catch(err){ handleError(cb(err))}
               });
             }
           }
@@ -47,7 +55,7 @@ module.exports = function(config) {
               magento.manual.init(function(err) {
                 if (err){ return cb(err); }
                 try{magento.manual.integratorapi_product.listItems(storedCode, updatedFrom, attributeSet, cb);}
-                catch(err){ return cb(err)}
+                catch(err){ handleError(cb(err))}
               });
           },
           listAllAttributes: function(cb){
@@ -58,9 +66,7 @@ module.exports = function(config) {
                 if (err) { return cb(err); }
                 try{
                   magento.manual.integratorapi_product.listAllAttributes(cb);
-                }catch(err){
-                  return cb(err);
-                }
+                }catch(err){ handleError(cb(err)) }
               });
             }
           },
@@ -100,7 +106,7 @@ module.exports = function(config) {
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
                  try{ magento.manual.integratorapi_order.create(store, order, cb);}
-                 catch(err){ return cb(err) }
+                 catch(err){ handleError(cb(err))}
               });
           },
           invoice: function(orderCode, cb){
@@ -110,7 +116,7 @@ module.exports = function(config) {
               magento.manual.init(function(err) {
                 if (err) { return cb(err); }
                   try{ magento.manual.integratorapi_order.invoice(orderCode,true, cb); }
-                  catch(err){return cb(err) }
+                  catch(err){ handleError(cb(err)) }
               });
           }
         }
