@@ -75,7 +75,7 @@ module.exports = async (platform,cb) => {
 
     if(errors.length > 0){
       currentMessage = errors[0];
-      currentMessage !== 'Pedido já importado' ? currentSync = 'error' : '';
+      currentMessage !== 'order already imported' ? currentSync = 'error' : '';
     }else{
       invoiceOrder(order, platform,function(err,res){console.log(err,res)});
     }
