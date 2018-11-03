@@ -2,9 +2,7 @@ const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
 const db = require('../../../service/db');
 const magento = require('../../../service/magento');
-const ObjectId = require('mongodb').ObjectId;
 const logger = require('../../../service/winston');
-const Promise = require("bluebird");
 
 
 module.exports = async (order, platform, callback )=> {
