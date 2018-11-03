@@ -9,7 +9,7 @@ module.exports = function(req, res){
              let result =  plataforms.map( function(plataform){
                   return ({
                       _id: plataform._id,
-                      url: plataform.settings.url,
+                      url: plataform.settings.url ? plataform.settings.url : plataform.settings.nickname,
                       plataform: plataform.plataform,
                       connected: plataform.connected
                   });
