@@ -36,6 +36,8 @@ module.exports = async function(platform,isFullSync=false,callback){
 
   async function updateProducts(result){
       const cat = await db.collection('category').findOneAsync({ owner: ownerId });
+      if(!cat)
+        return callback('there are not categories',null);
       const categories = cat.categories;
       result.map(async function(product){
           let categoriesCurrent = product.attributes.filter(obj=> helper.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
