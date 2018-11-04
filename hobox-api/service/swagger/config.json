@@ -1,0 +1,36 @@
+ {
+    "info": {
+      "title": "Hobox API",
+      "version": "1.0.0",
+      "description": "Api para integração de marketplaces"
+    },
+    "schemes": [
+      "protocol"
+    ],
+    "securityDefinitions": {
+      "token": {
+        "type": "apiKey",
+        "name": "token",
+        "in": "header"
+      }
+    },
+    "security": [
+      { "token": [] }
+    ],
+    "host": "host",
+    "basePath": "/",
+    "servers": [
+        {
+          "url": "https://development.gigantic-server.com/v1",
+          "description": "Development server"
+        },
+        {
+          "url": "localhost:3000/v1",
+          "description": "Staging server"
+        },
+        {
+          "url": "https://api.gigantic-server.com/v1",
+          "description": "Production server"
+        }
+    ]
+}

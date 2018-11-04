@@ -1,37 +1,45 @@
 var express = require('express');
 var path = require('path');
 var favicon = require('serve-favicon');
-var logger = require('morgan');
+const morgan = require('morgan');
 var fs = require('fs');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
-var jwt = require("jsonwebtoken");
-const mercadolivreConfig = require('./config/mercadolivre.json');
+const passport = require('passport');
+const swaggerSpec = require('./service/swagger');
+const mercadolivreCredentials =  require('./service/mercadolivre').credentials;
+var events = require('events');
 
 
-if(process.env && process.env && process.env.NODE_ENV=='production')
-    var mercadolivreCredentials = mercadolivreConfig.production;
-else
-    var mercadolivreCredentials = mercadolivreConfig.development;
-
-//controllers
-var cronJobs = require('./controllers/cronjobController');
+process.on('unhandledRejection', (reason, promise) => {
+  console.warn('Unhandled promise rejection:', promise, 'reason:', reason.stack || reason);
+});
 
 //routes
-var index = require('./routes/index');
-var users = require('./routes/users');
-var auth = require('./routes/auth');
-var products = require('./routes/products');
-var plataforms = require('./routes/plataforms');
+const auth = require('./api/auth');
+const product_mercadolivre = require('./api/product_mercadolivre');
+const products = require('./api/product');
+const platforms = require('./api/platform');
+const orders = require('./api/order');
+const categories = require('./api/category');
+const users = require('./api/user');
+const index = require('./api/');
+const attributes = require('./api/attribute');
+const sync = require('./api/sync');
+const order_mercadolivre = require('./api/order_mecadolivre');
+const platform_mercadolivre = require('./api/platform_mercadolivre');
+const attribute_mercadolivre = require('./api/attribute_mercadolivre');
+const category_mercadolivre = require('./api/category_mercadolivre');
 
 // Database
-var mongo = require('mongoskin');
-var db = mongo.db("mongodb://localhost:27017/api_hub", {native_parser:true});
+var db = require('./service/db');
+
+var helmet = require('helmet');
+
 
 var app = express();
 
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
+
 app.set('view engine', 'jade');
 app.set('superNode-auth','GROWINGup');
 
@@ -39,15 +47,17 @@ app.set('superNode-auth','GROWINGup');
 //app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 
 //create log for all requests
-app.use(logger('common', {
+app.use(morgan('combined', {
     stream: fs.createWriteStream('./logs/access.log', {flags: 'a'})
 }));
 
-app.use(logger('dev'));
+app.use(helmet());
+app.use(morgan('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(passport.initialize());
 
 // DB torna-se acessível
 app.use(function(req,res,next){
@@ -55,38 +65,41 @@ app.use(function(req,res,next){
   req.mercadolivreCredentials = mercadolivreCredentials;
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, PUT');
-  res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, authorization');
   next();
 });
 
-//cronjobs instances
-cronJobs.mercadolivreRefreshToken(db, mercadolivreCredentials);
 //define routes
+app.use('/', index);
 app.use('/login/', auth);
+app.use('/auth/', auth);
+app.use('/users/',users.userOpenRouter);
 
-//check token
-app.use(function(req, res, next) {
-    var token = req.body.token || req.query.token || req.headers['x-access-token'];
-        if(token) {
-            return jwt.verify(token, app.get('superNode-auth'), function(err, decoded) {      
-                if (err) {
-                   return res.status(401).json({ success: false, message: 'Falha ao tentar autenticar o token!' });    
-                } else {
-                //se tudo correr bem, salver a requisição para o uso em outras rotas
-                req.decoded = decoded;               
-                return next();                   
-                }
-            });           
-        }else {               
-            // se não tiver o token, retornar a mensagem            
-            return res.json({ success: false, message: 'Não há token!' });                 
-        }       
+app.get('/swagger.json', function(req, res) {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(swaggerSpec);
 });
 
-app.use('/', index);
+//check user is authenticated
+require('./middleware/authenticated')(app);
+
 app.use('/users/', users);
-app.use('/product/', products);
-app.use('/plataforms/', plataforms);
+
+//check user is deactivated
+require('./middleware/checkIsDeactivated')(app);
+
+app.use('/products/',product_mercadolivre);
+app.use('/products/', products);
+app.use('/plataforms/', platforms);
+app.use('/plataforms/', platform_mercadolivre);
+app.use('/orders/',order_mercadolivre);
+app.use('/orders/', orders);
+app.use('/categories/mercadolivre/',category_mercadolivre);
+app.use('/categories/', categories);
+app.use('/attributes/mercadolivre/',attribute_mercadolivre);
+app.use('/attributes/', attributes);
+app.use('/sync-logs/', sync);
+
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

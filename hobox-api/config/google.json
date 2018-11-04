@@ -1,0 +1,11 @@
+{
+  "development": {
+    "clientId": "650373631052-c5k1q2io9oqqn7g7a3imi817kc0qttdn.apps.googleusercontent.com",
+    "clientSecret": "Z4MWWSMVHpEo9P2H7QzL9uzO"
+  },
+
+  "production":{
+    "clientId": "650373631052-vgp862n3g5liqhhrc23s1i7hpm111ih5.apps.googleusercontent.com",
+    "clientSecret": "Ud9y8gP9vjYx-DBtHmgVK0Fh"
+  }
+}

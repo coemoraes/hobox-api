@@ -1,0 +1,88 @@
+definitions:
+  Category:
+    type: object
+    properties:
+        id:
+            type: string
+        name:
+            type: string
+
+/categories:
+  get:
+    tags:
+      - Categories
+    description: Returns all categories
+    produces:
+      - application/json
+    responses:
+      200:
+        description: An array of categories
+        schema:
+              type: array
+              items:
+                  $ref: '#/definitions/Category'
+
+
+
+/categories/{id}:
+  put:
+    tags:
+      - Categories
+    description: Update a category by id
+    parameters:
+      - name: id
+        description: category id
+        in: path
+        required: true
+        schema:
+          type: string
+      - in: body
+        name: category
+        description: category name
+        schema:
+          type: object
+          properties:
+            name:
+              type: string
+    produces:
+      - application/json
+    responses:
+      200:
+        description: Update a category by id
+        schema:
+          type: string
+  delete:
+    tags:
+      - Categories
+    description: sync categories
+    parameters:
+      - name: id
+        description: category id
+        in: path
+        required: true
+        schema:
+          type: string
+    produces:
+      - application/json
+    responses:
+      200:
+        description: Remove a category by id
+        schema:
+          type: string
+
+/categories/magento/sync:
+  post:
+    tags:
+      - Categories
+    description: sync categories
+    produces:
+      - application/json
+    responses:
+      200:
+        description: An array of categories synced
+        schema:
+              type: array
+              items:
+                  $ref: '#/definitions/Category'
+
+

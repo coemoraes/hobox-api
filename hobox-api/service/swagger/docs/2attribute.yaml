@@ -1,0 +1,40 @@
+definitions:
+   Attribute:
+    type: object
+    properties:
+       label:
+           type: string
+       name:
+           type: string
+
+
+/attributes/magento/sync:
+  post:
+    tags:
+      - Attributes
+    description: sync categories
+    produces:
+      - application/json
+    responses:
+      200:
+        description: An array of attributes synced
+        schema:
+              type: array
+              items:
+                  $ref: '#/definitions/Attribute'
+
+
+/attributes:
+  get:
+    tags:
+      - Attributes
+    description: List Attributes
+    produces:
+      - application/json
+    responses:
+      200:
+        description: An array of attributes
+        schema:
+              type: array
+              items:
+                  $ref: '#/definitions/Attribute'
