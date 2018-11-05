@@ -12,7 +12,7 @@ module.exports = async (platform,cb) => {
   if(!helpers.isAllowedSendOrderToMagento(platform))
     return;
   //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
-  const orders = await db.collection('orders').find({ owner: platform.owner, $or:[ {sync: {$exists: false} }, {sync:'error' } ] }).toArrayAsync();
+  const orders = await db.collection('orders').find({ owner: platform.owner, $or:[ {sync: {$exists: false} }, {sync:'error' }, {sync:'pending' } ] }).toArrayAsync();
 
   try{
     controlSync();
