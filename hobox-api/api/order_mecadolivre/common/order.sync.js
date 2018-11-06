@@ -1,7 +1,6 @@
 const mercadolivre = require('../../../service/mercadolivre');
 const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
-const db = require('../../../service/db');
 const logger = require('../../../service/winston');
 const Order = require('../../order/model');
 
