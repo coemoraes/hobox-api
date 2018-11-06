@@ -54,4 +54,15 @@ exports.updateInvoiceStatus = async (orderId, currentInvoice, currentMessage) =>
 exports.findForInvoice = async (ownerId)=>{
   const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'processing', sync:'ok', $or:[ { invoiced: false },{ invoiced: { $exists: false } }] }).toArrayAsync();
   return orders;
-}
+};
+
+exports.updateOrder = (ownerId, order, cb) =>{
+  db.collection('orders').update(
+    { id: order.id, owner: ownerId },
+    { $set: order,
+      $setOnInsert: { sync:'pending' }
+    },
+    { upsert: true },
+    cb
+  );
+};

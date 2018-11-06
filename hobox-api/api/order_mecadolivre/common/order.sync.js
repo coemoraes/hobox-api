@@ -3,6 +3,7 @@ const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
+const Order = require('../../order/model');
 
 /**
  * @param  {Object} marketplace object of marketplace
@@ -81,14 +82,7 @@ module.exports =  async (marketplace,cb) => {
 
     async function saveOrder(order){
         const ownerId = order.owner;
-        db.collection('orders').update(
-            { id: order.id, owner: ownerId },
-            { $set: order,
-              $setOnInsert: { sync:'pending' }
-            },
-            { upsert: true },
-            ( err, res ) => handleResponse(err, res)
-        );
+        Order.updateOrder(ownerId, order, handleResponse);
 
         function handleResponse(err, res){
             if(err)
