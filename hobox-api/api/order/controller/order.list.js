@@ -1,7 +1,7 @@
 //list orders
 
-module.exports = function(req, res){
-  let db = req.db;
+module.exports = async function(req, res){
+  const Order = require('../model');
   let ownerId = req.decoded._id;
   const sortBy = req.query.sortBy ? req.query.sortBy : 'id';
   const direction = req.query.direction ? parseInt(req.query.direction=='asc'? 1 : -1) : -1;
@@ -14,18 +14,8 @@ module.exports = function(req, res){
 
   handleQuery();
 
-  db.collection('orders').find({ owner: ownerId, $and: filter }).count(function(err, count){
-      db.collection('orders').find({ owner: ownerId, $and: filter }).sort(currentSort).limit(limit).skip(page).toArray(
-          function(err, orders){
-              if(err)
-                res.json(err);
-              else{
-                  let tpages = Math.ceil(count/limit);
-                  res.json({orders: orders, total: count, pages: tpages});
-              }
-          }
-      );
-  });
+  let result = await Order.findAll(ownerId,filter,currentSort,limit,page);
+  result.error? res.status(400).send(result) : res.json(result);
 
   function handleSort(sortBy){
     switch(sortBy){

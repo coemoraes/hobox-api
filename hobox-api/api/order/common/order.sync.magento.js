@@ -5,15 +5,15 @@ const magento = require('../../../service/magento');
 const logger = require('../../../service/winston');
 const invoiceOrder = require('./order.invoice.magento');
 const helpers = require('./helpers');
+const Order = require('../model');
 
 module.exports = async (platform,cb) => {
   let controller = -1;
 
   if(!helpers.isAllowedSendOrderToMagento(platform))
     return;
+  const orders = await Order.findNotSyncedMagento(platform.owner);
   //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
-  const orders = await db.collection('orders').find({ owner: platform.owner, $or:[ {sync: {$exists: false} }, {sync:'error' }, {sync:'pending' } ] }).toArrayAsync();
-
   try{
     controlSync();
     cb(null,'success');
@@ -79,15 +79,8 @@ module.exports = async (platform,cb) => {
     }else{
       invoiceOrder(order, platform,function(err,res){console.log(err,res)});
     }
-
     setLogs(errors);
-
-    db.collection('orders').updateAsync({ _id: order._id },
-      {
-          $set : { sync: currentSync, code: hoboxCode},
-          $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
-      }
-    );
+    Order.updateSyncStatus(order._id, currentSync, hoboxCode, currentMessage);
   }
 
 }
