@@ -1,13 +1,16 @@
 const magento = require('../../../service/magento');
 const db = require('../../../service/db');
-const logger = require('../../../service/winston');
-const syncLog = require('../../../service/syncLog');
+const Product = require('../model');
+
 
 module.exports = async function(platform, cb){
 
   if(isAllowedReceiveStockFromMagento(platform)){
       const ownerId =  platform.owner;
-      let products = await db.collection('product').find({ owner: ownerId }).toArrayAsync();
+      let products = await Product.findByOwner(ownerId);
+      if(products.error)
+        return  cb(products.message,null);
+
       let productsIds = products.map(product =>  { return product.id; });
       magento(platform).xmlrpc.auto.catalog.product.stock.list(
           productsIds,
@@ -38,21 +41,8 @@ module.exports = async function(platform, cb){
 
   async function updateStock(result, ownerId){
       result.map(async (product) => {
-        try{
-            let current = await db.collection('product').updateAsync(
-                { id: product.product_id, owner: ownerId },
-                { $set : { qty: parseInt(product.qty) } },
-                { upsert: false }
-            );
-
-            if(current.result.nModified > 0 || current.result.upserted){
-                logger.info({message: 'updated', meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'success', owner: ownerId, action:'update stock' } });
-                syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'stock', status:'success', owner: ownerId, message:'stock updated'});
-            }
-        }catch(err){
-            logger.error({message: err, meta:{resource:'stock', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'update stock' } })
-        }
+       await Product.updateStock(ownerId,product);
       });
   }
 
-}
+};

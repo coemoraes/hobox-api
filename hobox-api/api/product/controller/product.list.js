@@ -1,5 +1,7 @@
+const Product = require('../model');
+
 //get list of products
-module.exports = async function(req, res){
+module.exports = async (req, res) => {
   const db = req.db;
   const ownerId = req.decoded._id;
   const limit = req.query.limit ? req.query.limit : 100;
@@ -12,35 +14,36 @@ module.exports = async function(req, res){
 
   handleQuery();
 
-  db.collection('product').find({ owner: ownerId,  $and: filter }).count(function(err, count){
-    db.collection('product').find({owner: ownerId, $and: filter}).sort(currentSort).limit(limit).skip(page).toArray(function(err, items) {
-      if(err)
-        return res.json(err);
-      else
-        return res.json(
-          {
-            products: items.map(item =>
-              {
-                return {
-                  id: item.id,
-                  sku: item.sku,
-                  status: item.status,
-                  name: item.name,
-                  description: item.description,
-                  image: item.images[0],
-                  categories: item.categories,
-                  price: item.price,
-                  qty: item.qty,
-                  status: item.marketplaces && item.marketplaces.mercadolivre?'Conectado':'Desconectado',
-                  marketplaces: getAllProperties(item.marketplaces)
-                }
-              }),
-            total: count,
-            pages: Math.ceil(count/limit)
-          }
-        );
-    });
-  });
+  let result = await Product.findAll(ownerId, filter, currentSort, limit, page);
+  if(result.error)
+    return res.status(400).send(result);
+  else{
+    const products = result.products.map(item =>
+      {
+        return {
+          id: item.id,
+          sku: item.sku,
+          status: item.status,
+          name: item.name,
+          description: item.description,
+          image: item.images[0],
+          categories: item.categories,
+          price: item.price,
+          qty: item.qty,
+          status: item.marketplaces && item.marketplaces.mercadolivre?'Conectado':'Desconectado',
+          marketplaces: getAllProperties(item.marketplaces)
+        }
+      }
+    );
+
+    return res.json(
+      {
+        products: products,
+        total: result.total,
+        pages: result.pages
+      }
+    );
+  }
 
   function handleQuery(){
     req.query.priceTo ? filter.push({ price: { $lte: parseFloat(req.query.priceTo) }}) : null;
@@ -67,7 +70,6 @@ module.exports = async function(req, res){
 
         filterOr.push(marketplace);
       })
-      console.log('aa',filterOr);
 
       filter.push({ $or: filterOr })
     }
@@ -82,6 +84,7 @@ module.exports = async function(req, res){
     for (property in obj) {
       properties.push(property);
     }
+
     return(properties);
   }
 

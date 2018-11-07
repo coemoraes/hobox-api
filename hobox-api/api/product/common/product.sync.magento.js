@@ -1,8 +1,7 @@
 const magento = require('../../../service/magento');
 const helper = require('../helper');
 const db = require('../../../service/db');
-const logger = require('../../../service/winston');
-const syncLog = require('../../../service/syncLog');
+const Product = require('../model');
 
 //sync products
 module.exports = async function(platform,isFullSync=false,callback){
@@ -63,49 +62,8 @@ module.exports = async function(platform,isFullSync=false,callback){
             price: !isNaN(priceCurrent) ? priceCurrent : 0
           };
 
-
-          try{
-            //save product
-            let result = await db.collection('product').updateAsync(
-                { id: product.id, owner: ownerId },
-                { $set: product },
-                { upsert: true }
-            );
-
-            if(result.result.nModified > 0){
-              setLastTimeUpdated(product);
-              syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'product', status:'success', owner: product.owner, message:'product updated'})
-            }
-            else if(result.result.upserted){
-              syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'product', status:'success', owner: product.owner, message:'product inserted'})
-              logger.info({message:'created', meta:{resource:'product', origin:'magento', id: product.id, action:'create', destiny:'hobox', owner: ownerId} } );
-            }
-          }catch(err){
-            logger.error({message: err, meta:{resource:'product', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'update product' } })
-            syncLog.log({origin: 'magento', destiny:'hobox',id: product.id, resource:'product', status:'error', owner: product.owner, message: err.message})
-          }
-
+          Product.save(ownerId,product);
       });
-  }
-
-  function setLastTimeUpdated(product){
-    db.collection('product').update(
-      { id: product.id, owner: ownerId },
-      {
-        $currentDate: {
-          lastModified: true
-        },
-        $set: product
-      },
-      { upsert: false },
-      function(err, result){
-        err ?
-          logger.error({message: err, meta:{resource:'product', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'update product' } })
-        :
-          logger.info({message: 'updated', meta:{resource:'product', origin:'magento', destiny:'hobox', status: 'success', owner: ownerId, action:'update product' } });
-        }
-    );
-
   }
 
   async function setLastTimeSyncAction(){
@@ -115,6 +73,5 @@ module.exports = async function(platform,isFullSync=false,callback){
       { upsert: false }
     );
   }
-
 
 }
