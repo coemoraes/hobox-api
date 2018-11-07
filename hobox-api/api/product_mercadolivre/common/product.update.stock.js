@@ -3,6 +3,7 @@ const Meli = require('../../../service/mercadolivre');
 const parser = require('../parser');
 const common = require('./');
 const helpers = require('./helpers');
+const Product = require('../../product/model');
 
 module.exports = async function(platform, cb){
   let meliObject = undefined;
@@ -19,7 +20,7 @@ module.exports = async function(platform, cb){
 
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
-    let products = await helpers.getProductsForUpdate(platform);
+    let products = await Product.getProductsForUpdate(platform);
     let mappedProducts = parser.itemToMercadolivre(products,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
   }

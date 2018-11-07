@@ -96,3 +96,58 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
   }
 
 };
+
+exports.setMercadolivre = async (ownerId, item) => {
+    try{
+      await db.collection('product').updateAsync(
+        { owner: ownerId, sku: item.seller_custom_field },
+        { $set: {"marketplaces.mercadolivre": item} },
+        { upsert: false }
+      );
+    }catch(err){
+      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: item.seller_id, owner: ownerId, action:'save product' } });
+    }
+
+};
+
+exports.unsetMercadolivre = async (ownerId, item) =>{
+  try{
+    await db.collection('product').updateAsync(
+      { owner: ownerId, sku: item.seller_custom_field },
+      { $unset: {"marketplaces.mercadolivre": null } },
+      { upsert: false }
+    );
+  }catch(err){
+    logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: item.seller_id, owner: ownerId, action:'unset product' } });
+  }
+
+};
+
+exports.unsetManyMercadolivre = async (ownerId, skus) => {
+  try {
+    await db.collection('product').updateManyAsync(
+       { owner: ownerId, sku:  { $nin: skus } },
+       { $unset: {"marketplaces.mercadolivre": null} }
+     );
+   }catch (err) {
+     logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',  owner: ownerId, action:'clear product' } });
+   }
+
+};
+
+exports.getProductsForUpdate = async (platform) => {
+  let listProduct =  await db.collection('product').find(
+   {
+    owner: platform.owner,
+    'marketplaces.mercadolivre': { $exists: true },
+    "marketplaces.mercadolivre.seller_id": platform.settings.seller
+   }
+  ).toArrayAsync();
+  return listProduct.length > 0 ? listProduct.filter(obj => filterBydate(obj) ) : [];
+
+  async function filterBydate(obj){
+    if(!obj.lastModified || obj.marketplaces.mercadolivre.last_updated < obj.lastModified.toISOString()){
+      return obj;
+    }
+  }
+};

@@ -3,6 +3,7 @@ const Meli = require('../../../service/mercadolivre');
 const db = require('../../../service/db');
 const logger = require('../../../service/winston');
 const events =  require('../../../service/event');
+const Product = require('../../product/model');
 
 
 module.exports = async function(platform, cb){
@@ -31,7 +32,6 @@ module.exports = async function(platform, cb){
 
         const result = await Promise.all(items.results.map(async (itemId, index) => await getItemDetailsAndSave(itemId)));
       }
-
       manageResult();
   }else{
     return  cb('Verifique as configurações de sincronização',null);
@@ -45,7 +45,7 @@ module.exports = async function(platform, cb){
   async function manageResult(){
     analyseAnnouncesBySku();
     const resultHandle = await handleItems();
-    clear();
+    await Product.unsetManyMercadolivre(ownerId, skusMeli);
     return cb(null,'success');
   }
 
@@ -127,49 +127,11 @@ module.exports = async function(platform, cb){
     return self.indexOf(value) === index;
   }
 
-  async function unsetItem(item){
-    try{
-      let result = await db.collection('product').updateAsync(
-        { owner: ownerId, sku: item.seller_custom_field },
-        { $unset: {"marketplaces.mercadolivre": null } },
-        { upsert: false }
-      );
-    }catch(err){
-      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'unset product' } });
-    }
-
-  }
-
   async function saveItem(item){
     if(item.status=='closed')
-      await unsetItem(item);
+      await Product.unsetMercadolivre(ownerId,item);
     else
-      await setItem(item);
-  }
-
-  async function setItem(item){
-    try{
-      let result = await db.collection('product').updateAsync(
-        { owner: ownerId, sku: item.seller_custom_field },
-        { $set: {"marketplaces.mercadolivre": item} },
-        { upsert: false }
-      );
-    }catch(err){
-      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'save product' } });
-    }
-
-  }
-
-  async function clear(){
-    try {
-     let result =  await db.collection('product').updateManyAsync(
-        { owner: ownerId, sku:  { $nin: skusMeli } },
-        { $unset: {"marketplaces.mercadolivre": null} }
-      );
-    }catch (err) {
-      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: sellerId, owner: ownerId, action:'clear product' } });
-    }
-
+      await Product.setMercadolivre(ownerId,item);
   }
 
 }
