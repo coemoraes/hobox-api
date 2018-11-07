@@ -49,7 +49,6 @@ module.exports = async (platform,cb) => {
     if(err){
       console.log('entrou cathc');
     }else{
-      console.log('res',res);
       updateOrderHobox(res);
       controlSync();
     }
