@@ -2,6 +2,8 @@ const magento = require('../../../service/magento');
 const helper = require('../helper');
 const db = require('../../../service/db');
 const Product = require('../model');
+const Category = require('../../category/model');
+
 
 //sync products
 module.exports = async function(platform,isFullSync=false,callback){
@@ -34,11 +36,11 @@ module.exports = async function(platform,isFullSync=false,callback){
   }
 
   async function updateProducts(result){
-      const cat = await db.collection('category').findOneAsync({ owner: ownerId });
-      if(!cat)
+      const categories = await Category.get(ownerId);
+      if(!categories)
         return callback('there are not categories',null);
-      const categories = cat.categories;
-      result.map(async function(product){
+
+        result.map(async function(product){
           let categoriesCurrent = product.attributes.filter(obj=> helper.getValue('categories',obj)).map(obj => { return obj.value.replace(/\s/g,'').split(";"); } )[0]
           let filtered = [];
 

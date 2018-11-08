@@ -2,7 +2,6 @@ const Product = require('../model');
 
 //get list of products
 module.exports = async (req, res) => {
-  const db = req.db;
   const ownerId = req.decoded._id;
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
