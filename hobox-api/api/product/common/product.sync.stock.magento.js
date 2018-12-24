@@ -1,6 +1,8 @@
 const magento = require('../../../service/magento');
 const db = require('../../../service/db');
 const Product = require('../model');
+//const util = require('util');
+
 
 
 module.exports = async function(platform, cb){
@@ -12,13 +14,18 @@ module.exports = async function(platform, cb){
         return  cb(products.message,null);
 
       let productsIds = products.map(product =>  { return product.id; });
-      magento(platform).xmlrpc.auto.catalog.product.stock.list(
+      //magento(platform).xmlrpc.auto.catalog.product.stock.list(
+      magento(platform).xmlrpc.auto.integrator.stock.list(
           productsIds,
           async function(err, result){
-              if(err)
+              if(err){
+                console.log(err);
                 cb(err,null);
+
+              }
               else{
-                  await updateStock(result, ownerId);
+                //console.log(util.inspect(result, { maxArrayLength: null }));
+                await updateStock(result, ownerId);
                   setLastTimeSyncAction();
                   cb(null,'ok');
               }
