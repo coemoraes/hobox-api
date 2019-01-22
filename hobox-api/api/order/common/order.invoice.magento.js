@@ -1,9 +1,8 @@
 const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
-const db = require('../../../service/db');
 const magento = require('../../../service/magento');
 const logger = require('../../../service/winston');
-
+const Order = require('../model');
 
 module.exports = async (order, platform, callback )=> {
 
@@ -52,13 +51,8 @@ module.exports = async (order, platform, callback )=> {
     }
 
     setLogs(errors);
+    Order.updateInvoiceStatus(order._id, currentInvoice, currentMessage);
 
-    db.collection('orders').updateAsync({ _id: order._id },
-      {
-          $set : { invoiced: currentInvoice },
-          $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
-      }
-    );
   }
 
 }

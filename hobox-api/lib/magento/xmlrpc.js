@@ -80,6 +80,17 @@ module.exports = function(config) {
               });
           }
         },
+        stock: {
+          list: function(product_id_or_sku, cb) {
+            if (magento.manual.integratorapi_stock)
+              magento.manual.integratorapi_stock.listStock(product_id_or_sku, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) return cb(err);
+                magento.manual.integratorapi_stock.listStock(product_id_or_sku, cb);
+              });
+          }
+        },
         order: {
           info: function(orderIncrementId, cb){
             if (magento.manual.integrator_product)
