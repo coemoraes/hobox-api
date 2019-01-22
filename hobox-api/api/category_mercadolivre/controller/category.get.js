@@ -1,10 +1,6 @@
 const mercadolivre = require('../../../service/mercadolivre');
 
-module.exports = async function(req, res){
-  const db = req.db;
-  let categories = [];
-  var result = [];
-  const ownerId = req.decoded._id;
+module.exports = async (req, res) => {
   const categoryId = req.params.id;
   let meliObject = await mercadolivre.meli();
 
@@ -28,21 +24,4 @@ module.exports = async function(req, res){
             }
         }
     );
-
-
-  function getCategoriesChildren(category){
-    const id = category.id;
-    meliObject.get(`/categories/${id}`,
-      function(err, result){
-          if(err)
-              console.log(err);
-          else{
-              if(result.children_categories.length > 0){
-                result.children_categories.map(ch=>getCategoriesChildren(ch));
-                return category.children = result.children_categories;
-              }
-          }
-      }
-    );
-  }
 };

@@ -1,15 +1,10 @@
-module.exports =  function(req, res){
-  const db = req.db;
-  const ownerId = req.decoded._id;
+const Attribute = require('../model');
 
-  db.collection('attribute').findOne({ owner: ownerId },function(err, result) {
-    if(err){
-      return res.status(400).send({
-        message: err
-      });
-    }
-    else{
-       return result && result.attributes? res.json(result.attributes): res.json([]);
-    }
-  });
+module.exports =  async (req, res) => {
+  const ownerId = req.decoded._id;
+  let result = await Attribute.get(ownerId);
+  if(result.error)
+    return res.status(400).send({ message: result.message });
+  else
+    return res.json(result);
 };

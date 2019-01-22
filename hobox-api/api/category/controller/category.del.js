@@ -1,20 +1,13 @@
-module.exports =  function(req, res){
-  let db = req.db;
+const Category = require('../model');
+
+module.exports =  async (req, res) => {
   const ownerId = req.decoded._id;
   let id = req.params.id;
 
-  db.collection('category').update(
-    { owner: ownerId },
-    { $pull: { categories: { id: id } } },
-    { multi: false},
-     function(err, result) {
-      if(err){
-        return res.status(400).send({
-          message: err
-        });
-      }else{
-        return res.json('ok');
-      }
-    }
-  );
+  let result = await Category.del(ownerId,id);
+  return result.error ?
+      res.status(400).send(result)
+    :
+      res.json(result);
+
 };
