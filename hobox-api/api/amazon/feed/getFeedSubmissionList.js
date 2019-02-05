@@ -11,8 +11,7 @@ module.exports = (req, res) => {
 
     amazonMws.feeds.search({
         'Version': '2009-01-01',
-        'Action': 'GetFeedSubmissionResult',
-        'FeedSubmissionId':'51956017918',
+        'Action': 'GetFeedSubmissionList',
         'SellerId': 'A1OJQ1C2S6V5S4',
         'MWSAuthToken': 'amzn.mws.d8af40d1-e5f2-8de7-2e86-cd52482685f4'
     }, function (error, response) {

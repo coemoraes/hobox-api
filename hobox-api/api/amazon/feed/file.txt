@@ -4,14 +4,40 @@
 <DocumentVersion>1.01</DocumentVersion>
 <MerchantIdentifier>XXXXXXXXXXXXXXX</MerchantIdentifier>
 </Header>
-<MessageType>Inventory</MessageType>
+<MessageType>Product</MessageType>
+<PurgeAndReplace>false</PurgeAndReplace>
 <Message>
 <MessageID>1</MessageID>
 <OperationType>Update</OperationType>
-<Inventory>
-<SKU>TestProduct_Do_Not_Order_Pin</SKU>
-<Quantity>4</Quantity>
-<FulfillmentLatency>1</FulfillmentLatency>
-</Inventory>
+<Product>
+                    <SKU>TR-7898655474030</SKU>
+                    <StandardProductID>
+                        <Type>EAN</Type>
+                        <Value>7898655474030</Value>
+                    </StandardProductID>
+                    <ItemPackageQuantity>20</ItemPackageQuantity>
+                    <NumberOfItems>40</NumberOfItems>
+                    <DescriptionData>
+                        <Title>Tripé Profissional Video Urban-750 Cabeça Hidráulica +Nf</Title>
+                        <Brand>Somita</Brand>
+                                <Description>Teste de produto.</Description>
+                                <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin. The pack of small glass ampoules are perfect for travel and on-the-go application.</BulletPoint>
+                                <BulletPoint>Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.</BulletPoint>
+                                <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                                <BulletPoint>Contains seven 2 ml ampoules.</BulletPoint>
+                        <MSRP currency="BRL">215.00</MSRP>
+                        <MSRPWithTax>250.00</MSRPWithTax>
+                        <Manufacturer>Somita</Manufacturer>
+                        <MfrPartNumber>7898655474030</MfrPartNumber>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                       <ClothingAccessories><VariationData/></ClothingAccessories>
+                    </ProductData>
+                </Product>
 </Message>
 </AmazonEnvelope>

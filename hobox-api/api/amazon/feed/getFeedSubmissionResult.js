@@ -4,16 +4,18 @@ var accessKey = process.env.AWS_ACCESS_KEY_ID || 'AKIAI27AKUF6ATNZDRCA';
 var accessSecret = process.env.AWS_SECRET_ACCESS_KEY || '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';
 
 var amazonMws = require('amazon-mws')(accessKey, accessSecret);
+//var fse = require('fs-extra');
+
 
 module.exports = (req, res) => {
+    const id = req.params.id;
 
-    amazonMws.products.search({
-        'Version': '2011-10-01',
-        'Action': 'ListMatchingProducts',
+    amazonMws.feeds.search({
+        'Version': '2009-01-01',
+        'Action': 'GetFeedSubmissionResult',
+        'FeedSubmissionId': id,
         'SellerId': 'A1OJQ1C2S6V5S4',
-        'MWSAuthToken': 'amzn.mws.d8af40d1-e5f2-8de7-2e86-cd52482685f4',
-        'MarketplaceId': 'A2Q3Y263D00KWC',
-        'Query': '*'
+        'MWSAuthToken': 'amzn.mws.d8af40d1-e5f2-8de7-2e86-cd52482685f4'
     }, function (error, response) {
         if (error) {
             return res.json(error);
