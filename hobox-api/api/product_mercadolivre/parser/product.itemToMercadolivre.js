@@ -126,7 +126,7 @@ function clearItems(items){
     delete item.promotional_price;
     item['currency_id'] ='BRL';
     item['description'] = { "plain_text" : item.description }
-    item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
+    //item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
     return item;
   });
 
