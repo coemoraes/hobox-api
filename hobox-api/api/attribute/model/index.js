@@ -19,7 +19,12 @@ exports.saveAll = async (ownerId,currentAttributes) => {
 exports.get = async (ownerId) => {
   try{
     let result = await db.collection('attribute').findOneAsync({ owner: ownerId });
-    return result && result.attributes ? result.attributes : [];
+    const attributeQty = {
+      name:'qty',
+      label:'Quantidade',
+      options:null
+    }
+    return result && result.attributes.push(attributeQty) ? result.attributes : [];
   }catch(err){
     return {
       error: true,
