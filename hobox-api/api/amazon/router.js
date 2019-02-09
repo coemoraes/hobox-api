@@ -11,11 +11,14 @@ const getReportList = require('./reports/getReportList');
 
 const getProduct = require('./product/getMatchingProduct');
 const getCategories = require('./category/getCategories');
+const platformSave = require('./platform/save');
+const platformStatus = require('./platform/getServiceStatus');
 
 
 
 
-
+router.post('/platform',platformSave);
+router.get('/platform/status',platformStatus);
 router.post('/',orderHandlers);
 router.post('/feed',feedHandlers);
 router.get('/feed/:id',getFeedResult);
