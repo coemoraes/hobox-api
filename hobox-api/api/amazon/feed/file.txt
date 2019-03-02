@@ -18,7 +18,7 @@
                     <ItemPackageQuantity>20</ItemPackageQuantity>
                     <NumberOfItems>40</NumberOfItems>
                     <DescriptionData>
-                        <Title>Tripé Profissional Video Urban-750 Cabeça Hidráulica +Nf</Title>
+                        <Title>Tripé Profissional Video Urban-750 Cabeça Hidráulica + Ro</Title>
                         <Brand>Somita</Brand>
                                 <Description>Teste de produto.</Description>
                                 <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin. The pack of small glass ampoules are perfect for travel and on-the-go application.</BulletPoint>
@@ -36,7 +36,11 @@
                         <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
                     </DescriptionData>
                     <ProductData>
-                       <ClothingAccessories><VariationData/></ClothingAccessories>
+                       <AutoAccessory>
+                            <ProductType>
+                                <AutoAccessoryMisc/>
+                            </ProductType>
+                        </AutoAccessory>
                     </ProductData>
                 </Product>
 </Message>
