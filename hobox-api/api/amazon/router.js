@@ -13,6 +13,7 @@ const getProduct = require('./product/getMatchingProduct');
 const getCategories = require('./category/getCategories');
 const platformSave = require('./platform/save');
 const platformStatus = require('./platform/getServiceStatus');
+const getAttributes =  require('./attribute/getAttributes');
 
 
 
@@ -28,6 +29,8 @@ router.get('/reports/list',getReportList);
 router.get('/reports/:id',getReportsId);
 router.get('/product',getProduct);
 router.get('/categories',getCategories);
+router.get('/attributes',getAttributes);
+
 
 
 
