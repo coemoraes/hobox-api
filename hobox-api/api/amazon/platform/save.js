@@ -16,6 +16,11 @@ module.exports = async function(req, res){
       owner: ownerId,
       platform: req.body.platform.platform,
       settings: req.body.platform.settings,
+      mappedAttributes: [{
+        "marketplaceName" : "teste",
+        "hoboxName" : "teste",
+        "options" : null
+    }]
   };
 
   function validate(settings){
