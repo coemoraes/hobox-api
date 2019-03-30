@@ -1,7 +1,6 @@
 var fs = require('fs');
 const xml2js = require('xml2js');
 var parser = new xml2js.Parser();
-//var util = require('util');
 let Promise = require("bluebird");
 
 let amazonBaseFileContent = null;
@@ -12,11 +11,6 @@ Promise.promisifyAll(parser);
 const getListAttributes = (jsonContent) => {
   let baseNode = jsonContent["xsd:schema"][ "xsd:element"][0]["xsd:complexType"][0]["xsd:sequence"][0]["xsd:element"];
   return baseNode;
-}
-
-const getSimpleTypeEnumerationAttributes = (attributes) => {
-  let simpleTypeAttributes = attributes.filter(isSimpleTypeAttribute);
-  return simpleTypeAttributes;
 }
 
 const isSimpleTypeAttribute = (attribute) => {
@@ -31,31 +25,37 @@ const isComplexTypeAttribute = (attribute) => {
     return attribute;
 }
 
-const getNativeTypeAttributes = (attributes) => {
-  let nativeTypeAttributes = attributes.filter(isNativeTypeAttribute);
-  return nativeTypeAttributes;
-}
-
 const isNativeTypeAttribute = (attribute) =>{
   let basePathNativeType = attribute["$"]['type'];
-  if(basePathNativeType && basePathNativeType.includes('xsd:'))   
+  if(basePathNativeType && (basePathNativeType.includes('xsd:') || basePathNativeType.includes('String') ))   
     return attribute;
 }
 
-const parseComplexTypeToArray = (att) => {
-  let basePath = att["xsd:complexType"][0]["xsd:sequence"][0]["xsd:element"];
-  let complexAttribute = basePath;
-  return complexAttribute.map(handleAttributes);
-
-  
+const isBaseTypeAttributes = (attribute) => {
+  let basePathNativeType = attribute["$"]['type'];
+  if(basePathNativeType && !basePathNativeType.includes('xsd:'))   
+    return attribute;
 }
 
 const mapOptions = (enumeration) => {
   return {
     label: enumeration["$"]["value"],
     value: enumeration["$"]["value"]
-  }
-  
+  } 
+}
+
+const parseComplexTypeToArray = (att) => {
+  let basePath = att["xsd:complexType"][0]["xsd:sequence"][0]["xsd:element"];
+  let complexAttribute = basePath;
+  let parsedAttributes = complexAttribute.map(handleAttributes);
+  parsedAttributes = parsedAttributes.map(a=>{
+    return a && a.name ?{ name:att["$"]["name"]+"_"+a.name, label: a.name, options: a.options} : a
+  })
+
+  let result = [];
+  parsedAttributes.map(a=> Array.isArray(a)? result = result.concat(a): result.push(a));
+
+  return result;
 }
 
 const parseSimpleTypeEnumerationToCommon = (attribute) => {
@@ -73,24 +73,39 @@ const parseSimpleTypeEnumerationToCommon = (attribute) => {
 
 }
 
-const getComplexTypeAttributes = (attributes) => {
-  let complexTypeAttributes = attributes.filter(isComplexTypeAttribute);
-  //let internalAttributes = [];
-  let commonAttributes = complexTypeAttributes.map(parseComplexTypeToArray);
-
-  return commonAttributes;
-}
-
-const isBaseTypeAttributes = (attribute) => {
-  let basePathNativeType = attribute["$"]['type'];
-  if(basePathNativeType && !basePathNativeType.includes('xsd:'))   
-    return attribute;
-
-}
-
 const parseBaseTypeAttributeToCommon = (attribute)=> {
-  return amazonBaseFileContent;
+   let options=null;
+   let attributeType = amazonBaseFileContent["xsd:schema"]["xsd:simpleType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
+   let attributeTypeComplex = amazonBaseFileContent["xsd:schema"]["xsd:complexType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
+   if(attributeType){
+    if(attributeType['xsd:restriction'][0]['xsd:enumeration'])
+      options = attributeType['xsd:restriction'][0]["xsd:enumeration"].map(mapOptions);
 
+    return {
+        name: attribute['$']['name'],
+        label: attribute['$']['name'],
+        options: options
+    }
+  }
+  else if(attributeTypeComplex){
+    if(attributeTypeComplex["xsd:sequence"]){
+      let temp = attributeTypeComplex["xsd:sequence"][0]["xsd:element"];
+      return temp.map(t=> {
+       return { 
+         'name':t["$"]["name"]?attribute['$']['name']+'_'+t["$"]["name"]:t["$"]["ref"],
+         'label': t["$"]["name"]?attribute['$']['name']+'_'+t["$"]["name"]:t["$"]["ref"],
+          options:null
+      }
+      });
+    }
+    return{  
+      name: attribute['$']['name'],
+      label: attribute['$']['name'],
+      options: options
+    }
+  }
+  else
+    return attribute;
 };
 
 const parseNativeTypeAttributesToCommon = (attribute) => {
@@ -103,6 +118,7 @@ const parseNativeTypeAttributesToCommon = (attribute) => {
 
 }
 
+
 const handleAttributes = (attribute) => {
   if(isNativeTypeAttribute(attribute))
     return parseNativeTypeAttributesToCommon(attribute);
@@ -112,7 +128,7 @@ const handleAttributes = (attribute) => {
     return parseComplexTypeToArray(attribute);
   if(isBaseTypeAttributes(attribute)){
     let result = parseBaseTypeAttributeToCommon(attribute);
-    return ;
+    return result;
   }
 }
 
@@ -129,16 +145,9 @@ module.exports = async (req, res) => {
   const productFilePath = './api/amazon/data/Product/Product.xsd';
   let jsonContent = await readFileAsync(productFilePath);
   let attributes = getListAttributes(jsonContent);
-  let teste = await attributes.map(handleAttributes);
+  let parsedAttributes = await attributes.map(handleAttributes);
   let handledAttributes = [];
-  teste.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
-  //let nativeTypeAttributes = getNativeTypeAttributes(attributes);
-  //let simpleTypeEnumerationAttributes = getSimpleTypeEnumerationAttributes(attributes);
-  //let complexTypeAttributes = getComplexTypeAttributes(attributes);
-
-
-  //1-list attributes
-  //2-getTypes
+  parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
  
   return res.json(handledAttributes.filter(a=>a!=null).sort((a, b) => (a.name > b.name) ? 1 : -1));
 
