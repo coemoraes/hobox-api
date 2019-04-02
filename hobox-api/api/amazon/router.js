@@ -2,6 +2,8 @@ var express = require('express');
 var router = express.Router();
 const orderHandlers = require('./order/listOrders');
 const feedHandlers = require('./feed/submitFeed');
+const feedTest= require('./feed/product');
+
 const getFeedList = require('./feed/getFeedSubmissionList');
 const getFeedResult = require('./feed/getFeedSubmissionResult');
 const getReports = require('./reports/requestReport');
@@ -22,6 +24,7 @@ router.post('/platform',platformSave);
 router.get('/platform/status',platformStatus);
 router.post('/',orderHandlers);
 router.post('/feed',feedHandlers);
+router.post('/feed/test',feedTest);
 router.get('/feed/:id',getFeedResult);
 router.get('/feed',getFeedList);
 router.get('/reports',getReports);
