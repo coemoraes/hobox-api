@@ -75,6 +75,7 @@ const parseSimpleTypeEnumerationToCommon = (attribute) => {
 
 const parseBaseTypeAttributeToCommon = (attribute)=> {
    let options=null;
+   let elementBaseType = amazonBaseFileContent["xsd:schema"]["xsd:element"];
    let attributeType = amazonBaseFileContent["xsd:schema"]["xsd:simpleType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
    let attributeTypeComplex = amazonBaseFileContent["xsd:schema"]["xsd:complexType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
    if(attributeType){
@@ -91,11 +92,19 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
     if(attributeTypeComplex["xsd:sequence"]){
       let temp = attributeTypeComplex["xsd:sequence"][0]["xsd:element"];
       return temp.map(t=> {
-       return { 
-         'name':t["$"]["name"]?attribute['$']['name']+'_'+t["$"]["name"]:t["$"]["ref"],
-         'label': t["$"]["name"]?attribute['$']['name']+'_'+t["$"]["name"]:t["$"]["ref"],
-          options:null
-      }
+         return t["$"]["name"] ?
+            { 
+              'name':attribute['$']['name']+'_'+t["$"]["name"],
+              'label': attribute['$']['name']+'_'+t["$"]["name"],
+              options:null
+            }
+          :
+            { 
+              name: attribute['$']['name']+'_'+handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).name,
+              label: attribute['$']['name']+'_'+handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).label,
+              options: handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).options
+            }
+          
       });
     }
     return{  
@@ -117,7 +126,6 @@ const parseNativeTypeAttributesToCommon = (attribute) => {
   }  
 
 }
-
 
 const handleAttributes = (attribute) => {
   if(isNativeTypeAttribute(attribute))
