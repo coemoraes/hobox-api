@@ -84,6 +84,16 @@ exports.findByOwnerAndSku = async (ownerId, sku) => {
   }
 };
 
+exports.findByOwnerAndSkus = async (ownerId, skus) => {
+  try{
+    let result = await db.collection('product').find({ owner: ownerId, sku:{ $in: skus } }).toArrayAsync();
+    return result;
+  }
+  catch(err){
+    return { error: true, message: err.message }
+  }
+};
+
 exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
 
   try{
