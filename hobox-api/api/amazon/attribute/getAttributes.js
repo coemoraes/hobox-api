@@ -37,6 +37,13 @@ const isBaseTypeAttributes = (attribute) => {
     return attribute;
 }
 
+const isRefAttribute = (attribute) => {
+  let pathType = attribute["$"]['ref'];
+  console.log(pathType);
+  if(pathType)   
+    return attribute;
+}
+
 const mapOptions = (enumeration) => {
   return {
     label: enumeration["$"]["value"],
@@ -71,6 +78,12 @@ const parseSimpleTypeEnumerationToCommon = (attribute) => {
     options: options
   }  
 
+}
+
+const parseRefTypeAttributeToCommon = (attribute)=> {
+  let elementBaseType = amazonBaseFileContent["xsd:schema"]["xsd:element"];
+  if(!!elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]))
+    return handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]));
 }
 
 const parseBaseTypeAttributeToCommon = (attribute)=> {
@@ -134,10 +147,11 @@ const handleAttributes = (attribute) => {
     return parseSimpleTypeEnumerationToCommon(attribute);
   if(isComplexTypeAttribute(attribute))
     return parseComplexTypeToArray(attribute);
-  if(isBaseTypeAttributes(attribute)){
-    let result = parseBaseTypeAttributeToCommon(attribute);
-    return result;
-  }
+  if(isBaseTypeAttributes(attribute))
+    return parseBaseTypeAttributeToCommon(attribute);  
+  if(isRefAttribute(attribute))
+    return parseRefTypeAttributeToCommon(attribute);
+ 
 }
 
 const readFileAsync = async (pathFile) => {
@@ -145,7 +159,19 @@ const readFileAsync = async (pathFile) => {
   let jsonContent = await parser.parseStringAsync(fileContent);
   return jsonContent;
 }
+
+const adjustAttributes = (attribute) => {
+  const nameAttributesRemoved = ['RelatedProductID_Type','StandardProductID_Type','RelatedProductID_Value'];
+  if(attribute && attribute.name == 'StandardProductID_Value')
+    return {
+      name: attribute.name,
+      label: 'EAN',
+      options: null
+    }
+  else if(attribute && !nameAttributesRemoved.includes(attribute.name))
+    return attribute;
   
+}
 
 module.exports = async (req, res) => {
   const amazonBaseFilePath = './api/amazon/data/Core/amzn-base.xsd';
@@ -156,7 +182,9 @@ module.exports = async (req, res) => {
   let parsedAttributes = await attributes.map(handleAttributes);
   let handledAttributes = [];
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
- 
+  handledAttributes = handledAttributes.map(adjustAttributes);
+  console.log('teste',handledAttributes);
+
   return res.json(handledAttributes.filter(a=>a!=null).sort((a, b) => (a.name > b.name) ? 1 : -1));
 
 };
