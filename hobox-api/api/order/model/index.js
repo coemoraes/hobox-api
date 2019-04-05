@@ -31,6 +31,32 @@ exports.findNotSyncedMagento = async (ownerId) =>{
 
 };
 
+
+exports.findHasNotExternalId = async (ownerId) =>{
+  const orders = await db.collection('orders').find(
+    {
+      owner: ownerId,
+      $or:[
+        { externalId: {$exists: false} },
+        { externalId: 'error' },
+        { externalId: 'pending' }
+      ]
+    }
+  ).toArrayAsync();
+
+  return orders;
+
+};
+
+exports.updateExternalId = async(orderId, currentExternalId, currentMessage) => {
+  db.collection('orders').updateAsync({ _id: orderId },
+    {
+        $set : { externalId: currentExternalId },
+        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+    }
+  );
+};
+
 exports.updateSyncStatus = async(orderId, currentSync, hoboxCode, currentMessage) => {
   db.collection('orders').updateAsync({ _id: orderId },
     {

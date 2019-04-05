@@ -129,6 +129,16 @@ module.exports = function(config) {
                   try{ magento.manual.integratorapi_order.invoice(orderCode,true, cb); }
                   catch(err){ handleError(cb(err)) }
               });
+          },
+          getIncrementId: function(orderId, cb){
+            if (magento.manual.integratorapi_order)
+              magento.manual.integratorapi_order.getIncrementId(orderId, cb);
+            else
+              magento.manual.init(function(err) {
+                if (err) { return cb(err); }
+                 try{ magento.manual.integratorapi_order.getIncrementId(orderId, cb);}
+                 catch(err){ handleError(cb(err))}
+              });
           }
         }
       },
