@@ -34,6 +34,6 @@ agenda.on('ready', function() {
 });
 
 agenda.on('ready', function() {
-  agenda.every('15 minute', 'getIdOrdersMagento',{});
+  agenda.every('2 hours', 'getIdOrdersMagento',{});
   agenda.start();
 });
