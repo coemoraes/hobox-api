@@ -50,6 +50,9 @@ module.exports = async function(platform, cb){
     delete item['description'];
     delete item['category_id'];
     delete item['pictures'];
+    delete item['shipping'];
+    delete item['condition'];
+    delete item['status'];
     delete item.available_quantity;
     let resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
     console.log('resultUpdateItemMl',resultUpdateItem);
