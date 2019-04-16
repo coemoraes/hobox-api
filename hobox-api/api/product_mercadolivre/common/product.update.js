@@ -26,8 +26,12 @@ module.exports = async function(platform, cb){
 
   }
 
+  const AsyncUpdate = async (item) => {
+    return await updateInfoItem(item);
+  }
+
   async function sendApi(items){
-    await Promise.all(items.map(async (item) => await updateInfoItem(item)));
+    await Promise.all(items.map( item => AsyncUpdate(item) ));
     common.sync(platform, async (err,res)=>   cb(null,items));
 
   }
@@ -40,11 +44,14 @@ module.exports = async function(platform, cb){
 
   async function updateInfoItem(item){
     const id = item.id;
-    updateDescriptionItem(item); //update description
+    console.log(item);
+    await updateDescriptionItem(item); //update description
     delete item['id'];
     delete item['description'];
+    delete item['category_id'];
     delete item.available_quantity;
     let resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
+    console.log('resultUpdateItemMl',resultUpdateItem);
   }
 
 }
