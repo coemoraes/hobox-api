@@ -49,7 +49,7 @@ module.exports = async function(platform, cb){
     delete item['id'];
     delete item['description'];
     delete item['category_id'];
-    delete item['pictures'];
+    //delete item['pictures'];
     delete item['shipping'];
     delete item['condition'];
     delete item['status'];
