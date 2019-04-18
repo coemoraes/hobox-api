@@ -18,6 +18,11 @@ module.exports = async function(platform, cb){
     cb('Verifique as configurações de sincronização',null);
   }
 
+  const asyncUpdateStockAndStatus = async (item) => {     
+    await updateStockItem(item);
+    return await updateStatusItem(item);
+  }
+
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let products = await Product.getProductsForUpdate(platform);
@@ -26,14 +31,20 @@ module.exports = async function(platform, cb){
   }
 
   async function sendApi(items){
-    await Promise.all(items.map(async (item) => await updateStockItem(item)));
-    common.sync(platform, async (err,res)=>   cb(null,items));
+    await Promise.all(items.map(item => asyncUpdateStockAndStatus(item)));
+    common.sync(platform, async (err,res)=>cb(null,items));
   }
 
   async function updateStockItem(item){
     const stock = item.available_quantity;
     const id = item.id;
     let resultUpdateStockItem = await meliObject.putAsync(`/items/${id}`,{"available_quantity": stock});
+    return;
+  }
+
+  async function updateStatusItem(item){
+    const status = item.available_quantity > 1 ? "active" : "paused";
+    let resultUpdateStatusItem = await meliObject.putAsync(`/items/${item.id}`,{"status": status});
     return;
   }
 
