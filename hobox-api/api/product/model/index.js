@@ -46,6 +46,18 @@ exports.save = async (ownerId, product) => {
 
 };
 
+exports.deleteAll = async (ownerId) => {
+  try{
+    let result = await Product.remove( { owner: ownerId });
+    if(result)
+      syncLog.log({origin: 'magento', destiny:'hobox', resource:'product', status:'success', owner: ownerId, message: 'products removed'})
+  }catch(err){
+    logger.error({message: err, meta:{resource:'product', origin:'magento', destiny:'hobox', status: 'error', owner: ownerId, action:'remove products' } })
+    syncLog.log({origin: 'magento', destiny:'hobox', resource:'product', status:'error', owner: ownerId, message: err.message})
+  }
+
+}
+
 exports.updateStock = async (ownerId,product) => {
   try{
     let current = await Product.updateAsync(
