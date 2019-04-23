@@ -55,6 +55,7 @@ module.exports = async function(platform, cb){
     delete item['status'];
     delete item.available_quantity;
     let idVariation = await getVariationItem(id);
+    item.price = item.price.toFixed(2);
     let resultUpdateItem = null;
     if(idVariation!=null){
       resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,{"price": item.price});
