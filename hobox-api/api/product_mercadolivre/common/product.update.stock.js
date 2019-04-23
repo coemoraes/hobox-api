@@ -65,7 +65,7 @@ module.exports = async function(platform, cb){
 
   async function updateStatusItem(item){
     const status = item.available_quantity > 1 ? "active" : "paused";
-    let idVariation = await getVariationItem(id);
+    let idVariation = await getVariationItem(item.id);
     let resultUpdateStatusItem = null;
     if(idVariation!=null)
       resultUpdateStatusItem = await meliObject.putAsync(`/items/${item.id}/variations/${idVariation}`,{"status": status});
