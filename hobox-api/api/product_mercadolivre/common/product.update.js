@@ -54,8 +54,20 @@ module.exports = async function(platform, cb){
     delete item['condition'];
     delete item['status'];
     delete item.available_quantity;
-    let resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
+    let idVariation = await getVariationItem(id);
+    let resultUpdateItem = null;
+    if(idVariation!=null)
+      resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,item);
+    else
+      resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
     console.log('resultUpdateItemMl',resultUpdateItem);
+  }
+
+  async function getVariationItem(itemId){
+    let itemCurrent = await meliObject.getAsync(`/items/${itemId}`,{});
+    if(itemCurrent.variations.length == 1)
+      return itemCurrent.variations[0].id;
+    return null;
   }
 
 }
