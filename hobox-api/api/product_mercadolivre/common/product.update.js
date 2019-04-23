@@ -56,16 +56,11 @@ module.exports = async function(platform, cb){
     delete item.available_quantity;
     let idVariation = await getVariationItem(id);
     let resultUpdateItem = null;
-    if(idVariation!=null)
-      resultUpdateItem = await meliObject.putAsync(`/items/${id}`,{ "variations": [
-        {
-          id: idVariation,
-          price: item.price
-        }
-      ]});
-    else
+    if(idVariation!=null){
+      resultUpdateItem = await meliObject.putAsync(`/items/${item.id}/variations/${idVariation}`,{"price": item.price});
+      console.log('resultUpdateItemMl',resultUpdateItem);
+    }else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
-    console.log('resultUpdateItemMl',resultUpdateItem);
   }
 
   async function getVariationItem(itemId){
