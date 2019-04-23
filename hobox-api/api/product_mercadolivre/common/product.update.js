@@ -57,7 +57,7 @@ module.exports = async function(platform, cb){
     let idVariation = await getVariationItem(id);
     let resultUpdateItem = null;
     if(idVariation!=null)
-      resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,item);
+      resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,{price: item.price});
     else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
     console.log('resultUpdateItemMl',resultUpdateItem);
