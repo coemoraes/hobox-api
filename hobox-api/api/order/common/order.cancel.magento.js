@@ -30,24 +30,18 @@ module.exports = async (order, platform, callback )=> {
 
   function setLogs(err){
     if(err!='canceled'){
-      logger.error({message: err, meta:{resource:'order', origin:'hobox', destiny:'magento', owner: order.owner, action: 'cancel order' } });
-      syncLog.log({origin: 'hobox',destiny:'magento', resource:'order', status:'fail', owner: order.owner, message: err});
+      logger.error({message: err, meta:{resource:'order', origin:'hobox', id: order.id, destiny:'magento', owner: order.owner, action: 'cancel order' } });
+      syncLog.log({origin: 'hobox',destiny:'magento', resource:'order', id: order.id, status:'fail', owner: order.owner, message: err});
     }else{
       logger.info({message:'canceled', meta:{resource:'order', origin:'hobox', id: order.id, action:'cancel order', destiny:'magento', owner: order.owner} } );
       syncLog.log({origin: 'hobox', destiny:'magento',id: order.id, resource:'order', status:'success', owner: order.owner, message:'cancel order'})
     }
   }
 
-  function updateOrderHobox(res = []){
-    let errors = res;
-    let currentMessage = 'canceled';
-
-    if(errors.length > 0){
-      currentMessage = errors[0];
-      isCanceled = false;
-    }
-
-    setLogs(errors);
+  function updateOrderHobox(res){
+    let currentMessage = res;
+    let isCanceled = res!='canceled'? false : true;
+    setLogs(res);
     Order.updateCanceledStatus(order._id, isCanceled, currentMessage);
 
   }
