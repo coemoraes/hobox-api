@@ -77,8 +77,24 @@ exports.updateInvoiceStatus = async (orderId, currentInvoice, currentMessage) =>
 
 };
 
+exports.updateCanceledStatus = async (orderId, currentStatus, currentMessage) => {
+  db.collection('orders').updateAsync(
+    { _id: orderId },
+    {
+        $set : { canceled: currentStatus },
+        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+    }
+  );
+
+};
+
 exports.findForInvoice = async (ownerId)=>{
   const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'processing', sync:'ok', $or:[ { invoiced: false },{ invoiced: { $exists: false } }] }).toArrayAsync();
+  return orders;
+};
+
+exports.findForCanceled = async (ownerId)=>{
+  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'canceled', sync:'ok', $or:[ { canceled: false },{ canceled: { $exists: false } }] }).toArrayAsync();
   return orders;
 };
 

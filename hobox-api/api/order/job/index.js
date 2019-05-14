@@ -1,4 +1,5 @@
 const invoiceOrders = require('./order.invoice.magento');
+const cancelOrders = require('./order.cancel.magento');
 const createOrders = require('./order.create.magento');
 const getIdOrdersMagento = require('./order.get.id.magento');
 
@@ -9,6 +10,11 @@ const agenda = require('../../../service/agenda');
 agenda.define('invoiceOrdersMagento', function(job, done) {
   invoiceOrders(db);
   done(console.log('invoice orders magento'));
+});
+
+agenda.define('cancelOrdersMagento', function(job, done) {
+  cancelOrders(db);
+  done(console.log('cancel orders magento'));
 });
 
 agenda.define('createOrdersMagento', function(job, done) {
@@ -23,6 +29,10 @@ agenda.define('getIdOrdersMagento', function(job, done) {
 
 
 ///start jobs
+agenda.on('ready', function() {
+  agenda.every('20 minute', 'cancelOrdersMagento',{});
+  agenda.start();
+});
 agenda.on('ready', function() {
   agenda.every('20 minute', 'invoiceOrdersMagento',{});
   agenda.start();
