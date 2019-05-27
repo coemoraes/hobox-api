@@ -51,6 +51,7 @@ exports.formatOrder = function(order){
               secondary_phone: '',
               fax: '',
           },
+          total: order.total,
           items: itemsCurrent
       }
 

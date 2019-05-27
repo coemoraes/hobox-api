@@ -118,7 +118,9 @@ function mapCategories(item,mappedCategories){
 function clearItems(items){
   return items.map(item=>{
     if( item['dimensions.height'] && item['dimensions.width'] && item['dimensions.length'] && item.weight)
-      item.shipping.dimensions=`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`;
+      item.shipping = {
+        dimensions:`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`
+      };
     delete item['dimensions.height'];
     delete item['dimensions.width'];
     delete item['dimensions.length'];
@@ -126,7 +128,7 @@ function clearItems(items){
     delete item.promotional_price;
     item['currency_id'] ='BRL';
     item['description'] = { "plain_text" : item.description }
-    item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
+    //item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
     return item;
   });
 

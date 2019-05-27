@@ -14,7 +14,7 @@ module.exports = async function(req, res){
     let platform = await db.collection('plataform').findOneAsync(
         {
           _id: idClient,
-          $or: [{owner: ownerId},{owner:''}]
+          $or: [{owner: ownerId},{owner: {$exists: false} }]
         }
     );
     platform.owner = ownerId;
@@ -29,7 +29,11 @@ module.exports = async function(req, res){
     try{
         let result  = await db.collection('plataform').updateAsync(
             { _id: idClient },
-            { $set: platform }
+            { $set: {
+                owner: platform.owner,
+                "settings.syncOrdersFrom": platform.settings.syncOrdersFrom 
+                } 
+            }
         );
         if(result.result.upserted || !platform.syncConfig)
             setDefaultConfig(idClient);

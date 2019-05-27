@@ -29,7 +29,7 @@ module.exports = async (platform,cb) => {
 
 
   async function handleOrdersToMagento(order){
-      if(order.sync!='ok' && order.status.value!='complete' && order.status.value!='canceled'){
+      if(order.sync!='ok' && order.status.value!='canceled'){
           let  formatedOrder = parser.magento.formatOrder(order);
           sendOrderToMagento(formatedOrder);
       }else{

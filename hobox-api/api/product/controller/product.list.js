@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
           categories: item.categories,
           price: item.price,
           qty: item.qty,
-          status: item.marketplaces && item.marketplaces.mercadolivre?'Conectado':'Desconectado',
+          status: item.marketplaces && item.marketplaces.mercadolivre? item.marketplaces.mercadolivre.status : 'desconectado',
           marketplaces: getAllProperties(item.marketplaces)
         }
       }

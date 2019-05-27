@@ -8,13 +8,14 @@ const Category = require('../../category/model');
 //sync products
 module.exports = async function(platform,isFullSync=false,callback){
   const ownerId =  platform.owner;
-
   if(isAllowedReceiveProductsFromMagento(platform)){
       magento(platform).xmlrpc.auto.integrator.product.items('default', getDatetimeLastSync(), null,
           async function(err, result){
               if(err)
                 callback(err.message,null);
               else{
+                console.log('result',result);
+                await deleteAllProducts();
                 await updateProducts(result);
                 await setLastTimeSyncAction();
                 callback(null,'ok');
@@ -35,7 +36,15 @@ module.exports = async function(platform,isFullSync=false,callback){
     : null;
   }
 
+  async function deleteAllProducts(){
+    if(isFullSync==true)
+      await Product.deleteAll(ownerId);
+    console.log('detele items');
+  }
+
   async function updateProducts(result){
+    console.log('atualiza items');
+
       const categories = await Category.get(ownerId);
       if(!categories)
         return callback('there are not categories',null);

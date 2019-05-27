@@ -9,7 +9,7 @@ module.exports = async function(req, res){
   let platform =  await db.collection('plataform').findOneAsync( { plataform: 'magento', owner: ownerId });
   !platform ? res.status(400).send({message:'There is not magento platform registered'}) : syncMagento(platform);
 
-  function syncMagento(platform){
+  async function syncMagento(platform){
     common.syncProductsMagento(platform,isFullSync,cb);
   }
 

@@ -101,18 +101,21 @@ exports.authotizarionMercadoLivre = function(req, res){
                    if(err)
                         res.send(err);
                    else{
-                        db.collection('plataform').save({
-                            _id: user.id,
-                            plataform:'mercadolivre',
-                            settings: {
-                                seller: user.id,
-                                email: user.email,
-                                nickname: user.nickname,
-                                accessToken: result.access_token,
-                                refreshToken: result.refresh_token
+                        db.collection('plataform').update(
+                            { _id: user.id },
+                            { $set: 
+                                {
+                                    plataform:'mercadolivre',
+                                    "settings.seller": user.id,
+                                    "settings.email": user.email,
+                                    "settings.nickname": user.nickname,
+                                    "settings.accessToken": result.access_token,
+                                    "settings.refreshToken": result.refresh_token
+                                                                    
+                                }
                             },
-                            owner: ''
-                        }, function(err, ml) {
+                            {upsert: true}
+                            ,function(err, ml) {
                                 if (err) {
                                     return res.status(400).send({
                                         message: err
