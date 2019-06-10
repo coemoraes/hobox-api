@@ -2,7 +2,7 @@
 <AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amznenvelope.xsd">
 <Header>
 <DocumentVersion>1.01</DocumentVersion>
-<MerchantIdentifier>XXXXXXXXXXXXXXX</MerchantIdentifier>
+<MerchantIdentifier>A2Q3Y263D00KWC</MerchantIdentifier>
 </Header>
 <MessageType>Product</MessageType>
 <PurgeAndReplace>false</PurgeAndReplace>
@@ -10,38 +10,29 @@
 <MessageID>1</MessageID>
 <OperationType>Update</OperationType>
 <Product>
-                    <SKU>TR-7898655474030</SKU>
-                    <StandardProductID>
-                        <Type>EAN</Type>
-                        <Value>7898655474030</Value>
-                    </StandardProductID>
-                    <ItemPackageQuantity>20</ItemPackageQuantity>
-                    <NumberOfItems>40</NumberOfItems>
-                    <DescriptionData>
-                        <Title>Tripé Profissional Video Urban-750 Cabeça Hidráulica + Ro</Title>
-                        <Brand>Somita</Brand>
-                                <Description>Teste de produto.</Description>
-                                <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin. The pack of small glass ampoules are perfect for travel and on-the-go application.</BulletPoint>
-                                <BulletPoint>Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.</BulletPoint>
-                                <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
-                                <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
-                                <BulletPoint>Contains seven 2 ml ampoules.</BulletPoint>
-                        <MSRP currency="BRL">215.00</MSRP>
-                        <MSRPWithTax>250.00</MSRPWithTax>
-                        <Manufacturer>Somita</Manufacturer>
-                        <MfrPartNumber>7898655474030</MfrPartNumber>
-                        <ItemType>Makeup</ItemType>
-                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
-                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
-                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
-                    </DescriptionData>
-                    <ProductData>
-                       <AutoAccessory>
-                            <ProductType>
-                                <AutoAccessoryMisc/>
-                            </ProductType>
-                        </AutoAccessory>
-                    </ProductData>
+ <SKU>119</SKU>
+          <StandardProductID>
+	<Type>EAN</Type>
+	<Value>7898655472890</Value>
+</StandardProductID>         
+<Condition>
+	<ConditionType>New</ConditionType>
+</Condition>
+<DescriptionData>
+	<Title>Cabeça Ballhead Até 8Kg Tripé Slider Benro Manfrotto Dolly</Title>
+	<Description>Cabeça ball head para tripés de cameras filmadoras e fotograficas mod. BK-03</Description>
+	<CPSIAWarning>choking_hazard_balloon</CPSIAWarning>
+    <Manufacturer>K2everest</Manufacturer>
+	<UsedFor>Uso com cameras fotograficas</UsedFor>
+   </DescriptionData>
+<ProductData>
+<CameraPhoto>
+<ProductType>
+<TripodStand>
+</TripodStand>
+</ProductType>
+</CameraPhoto>
+</ProductData>
                 </Product>
 </Message>
 </AmazonEnvelope>

@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">
+    <Header>
+        <DocumentVersion>1.01</DocumentVersion>
+        <MerchantIdentifier>A2Q3Y263D00KWC</MerchantIdentifier>
+    </Header>
+    <MessageType>Product</MessageType>
+    <PurgeAndReplace>false</PurgeAndReplace>
+                <Message>
+                    <MessageID>1</MessageID>
+                    <OperationType>Update</OperationType>
+                    <Product>
+                        <SKU>KOS-LS-ROSEWATER-parent</SKU>
+                        <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                        <LaunchDate>2016-12-19T16:00:00-08:00</LaunchDate>
+                        <DescriptionData>
+                            <Title>Weightless Lip Color</Title>
+                            <Brand>Kosas</Brand>
+                                    <Description>A richly hydrating all-natural lipstick in shades that complement every skin tone.</Description>
+                                    <BulletPoint>This all-natural lipstick is handmade with nourishing botanicals and precisely blended pigments to glide on smoothly and deliver full color payoff. Each shade creates a universally flattering effect to match any mood.   Rosewater, a sheer blushing rose. Stardust, a sheer neutral with pink and brown undertones. Undone, a semi-matte, full-coverage pink-brown neutral. Darkroom, a semi-matte, full-coverage plum.</BulletPoint>
+                                    <BulletPoint>Green tea, rosehip, and grapeseed oils are powerful antioxidants that heal cells and fight free radicals to reverse environmental damage.</BulletPoint>
+                                    <BulletPoint>Mango and shea butters heal, moisturize, and protect lips while preventing formation of fine lines.</BulletPoint>
+                                    <BulletPoint>Sweet orange oil is a collagen-booster with a luxurious, uplifting scent.</BulletPoint>
+                                    <BulletPoint>Free of parabens, phthalates, and sulfates.</BulletPoint>
+                            <Manufacturer>Kosas</Manufacturer>
+                            <ItemType>Makeup</ItemType>
+                            <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                            <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                            <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                        </DescriptionData>
+                        <ProductData>
+                            <Beauty>
+                                <ProductType>
+                                    <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>parent</Parentage>
+                                            <VariationTheme>Color</VariationTheme>
+                                        </VariationData>
+                                    </BeautyMisc>
+                                </ProductType>
+                            </Beauty>
+                        </ProductData>
+                    </Product>
+                </Message>
+            <Message>
+                <MessageID>2</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>KOS-LS-DARKROOM</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>854697007039</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-12-19T16:00:00-08:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Weightless Lip Color</Title>
+                        <Brand>Kosas</Brand>
+                                <Description>A richly hydrating all-natural lipstick in shades that complement every skin tone.</Description>
+                                <BulletPoint>This all-natural lipstick is handmade with nourishing botanicals and precisely blended pigments to glide on smoothly and deliver full color payoff. Each shade creates a universally flattering effect to match any mood.   Rosewater, a sheer blushing rose. Stardust, a sheer neutral with pink and brown undertones. Undone, a semi-matte, full-coverage pink-brown neutral. Darkroom, a semi-matte, full-coverage plum.</BulletPoint>
+                                <BulletPoint>Green tea, rosehip, and grapeseed oils are powerful antioxidants that heal cells and fight free radicals to reverse environmental damage.</BulletPoint>
+                                <BulletPoint>Mango and shea butters heal, moisturize, and protect lips while preventing formation of fine lines.</BulletPoint>
+                                <BulletPoint>Sweet orange oil is a collagen-booster with a luxurious, uplifting scent.</BulletPoint>
+                                <BulletPoint>Free of parabens, phthalates, and sulfates.</BulletPoint>
+                        <MSRP currency="USD">24.00</MSRP>
+                        <Manufacturer>Kosas</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Color</VariationTheme>
+                                                <Color>Darkroom</Color>
+                                                <ColorMap>Blue</ColorMap>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">0.14</UnitCount>
+                                        <Directions>  Apply to clean lips straight from the tube for a full effect.  
+ Blot on with your fingertip for a sheer stain of color. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+            <Message>
+                <MessageID>3</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>KOS-LS-ROSEWATER</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>854697007008</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-12-19T16:00:00-08:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Weightless Lip Color</Title>
+                        <Brand>Kosas</Brand>
+                                <Description>A richly hydrating all-natural lipstick in shades that complement every skin tone.</Description>
+                                <BulletPoint>This all-natural lipstick is handmade with nourishing botanicals and precisely blended pigments to glide on smoothly and deliver full color payoff. Each shade creates a universally flattering effect to match any mood.   Rosewater, a sheer blushing rose. Stardust, a sheer neutral with pink and brown undertones. Undone, a semi-matte, full-coverage pink-brown neutral. Darkroom, a semi-matte, full-coverage plum.</BulletPoint>
+                                <BulletPoint>Green tea, rosehip, and grapeseed oils are powerful antioxidants that heal cells and fight free radicals to reverse environmental damage.</BulletPoint>
+                                <BulletPoint>Mango and shea butters heal, moisturize, and protect lips while preventing formation of fine lines.</BulletPoint>
+                                <BulletPoint>Sweet orange oil is a collagen-booster with a luxurious, uplifting scent.</BulletPoint>
+                                <BulletPoint>Free of parabens, phthalates, and sulfates.</BulletPoint>
+                        <MSRP currency="USD">24.00</MSRP>
+                        <Manufacturer>Kosas</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Color</VariationTheme>
+                                                <Color>Rosewater</Color>
+                                                <ColorMap>Brown</ColorMap>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">0.14</UnitCount>
+                                        <Directions>  Apply to clean lips straight from the tube for a full effect.  
+ Blot on with your fingertip for a sheer stain of color. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+            <Message>
+                <MessageID>4</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>KOS-LS-STARDUST</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>854697007046</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-12-19T16:00:00-08:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Kosas Weightless Lipstick- Stardust</Title>
+                        <Brand>Kosas</Brand>
+                                <Description>A richly hydrating all-natural lipstick in shades that complement every skin tone.</Description>
+                                <BulletPoint>This all-natural lipstick is handmade with nourishing botanicals and precisely blended pigments to glide on smoothly and deliver full color payoff. Each shade creates a universally flattering effect to match any mood.   Rosewater, a sheer blushing rose. Stardust, a sheer neutral with pink and brown undertones. Undone, a semi-matte, full-coverage pink-brown neutral. Darkroom, a semi-matte, full-coverage plum.</BulletPoint>
+                                <BulletPoint>Green tea, rosehip, and grapeseed oils are powerful antioxidants that heal cells and fight free radicals to reverse environmental damage.</BulletPoint>
+                                <BulletPoint>Mango and shea butters heal, moisturize, and protect lips while preventing formation of fine lines.</BulletPoint>
+                                <BulletPoint>Sweet orange oil is a collagen-booster with a luxurious, uplifting scent.</BulletPoint>
+                                <BulletPoint>Free of parabens, phthalates, and sulfates.</BulletPoint>
+                        <MSRP currency="USD">24.00</MSRP>
+                        <Manufacturer>Kosas</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Color</VariationTheme>
+                                                <Color>Stardust</Color>
+                                                <ColorMap>Clear</ColorMap>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">0.14</UnitCount>
+                                        <Directions>  Apply to clean lips straight from the tube for a full effect.  
+ Blot on with your fingertip for a sheer stain of color. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+            <Message>
+                <MessageID>5</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>KOS-LS-UNDONE</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>854697007015</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-12-19T16:00:00-08:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Kosas Weightless Lipstick- Undone</Title>
+                        <Brand>Kosas</Brand>
+                                <Description>A richly hydrating all-natural lipstick in shades that complement every skin tone.</Description>
+                                <BulletPoint>This all-natural lipstick is handmade with nourishing botanicals and precisely blended pigments to glide on smoothly and deliver full color payoff. Each shade creates a universally flattering effect to match any mood.   Rosewater, a sheer blushing rose. Stardust, a sheer neutral with pink and brown undertones. Undone, a semi-matte, full-coverage pink-brown neutral. Darkroom, a semi-matte, full-coverage plum.</BulletPoint>
+                                <BulletPoint>Green tea, rosehip, and grapeseed oils are powerful antioxidants that heal cells and fight free radicals to reverse environmental damage.</BulletPoint>
+                                <BulletPoint>Mango and shea butters heal, moisturize, and protect lips while preventing formation of fine lines.</BulletPoint>
+                                <BulletPoint>Sweet orange oil is a collagen-booster with a luxurious, uplifting scent.</BulletPoint>
+                                <BulletPoint>Free of parabens, phthalates, and sulfates.</BulletPoint>
+                        <MSRP currency="USD">24.00</MSRP>
+                        <Manufacturer>Kosas</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Color</VariationTheme>
+                                                <Color>Undone</Color>
+                                                <ColorMap>Gold</ColorMap>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">0.14</UnitCount>
+                                        <Directions>  Apply to clean lips straight from the tube for a full effect.  
+ Blot on with your fingertip for a sheer stain of color. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+                <Message>
+                    <MessageID>6</MessageID>
+                    <OperationType>Update</OperationType>
+                    <Product>
+                        <SKU>DBS-E-07-200-01-parent</SKU>
+                        <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                        <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                        <DescriptionData>
+                            <Title>Cleanser</Title>
+                            <Brand>Dr. Barbara Sturm</Brand>
+                                    <Description>A silky foam for gentle, deep cleansing, skin regeneration, and soothing.    This airy foam cleanser thoroughly cleanses skin without upsetting its natural balance. Packed with soothing botanicals, it also refines the texture and increases absorption of your subsequent skin care products.  Purslane has healing, anti-inflammatory, and anti-aging properties.   Urea boosts epidermal regeneration.  Aloe vera and panthenol soothe irritations.  Made without fragrance, mineral oil, sulfates or parabens.</Description>
+                            <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                            <ItemType>Makeup</ItemType>
+                            <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                            <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                            <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                        </DescriptionData>
+                        <ProductData>
+                            <Beauty>
+                                <ProductType>
+                                    <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>parent</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                        </VariationData>
+                                    </BeautyMisc>
+                                </ProductType>
+                            </Beauty>
+                        </ProductData>
+                    </Product>
+                </Message>
+            <Message>
+                <MessageID>7</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-07-200-01</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165401681</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Cleanser</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>A silky foam for gentle, deep cleansing, skin regeneration, and soothing.    This airy foam cleanser thoroughly cleanses skin without upsetting its natural balance. Packed with soothing botanicals, it also refines the texture and increases absorption of your subsequent skin care products.  Purslane has healing, anti-inflammatory, and anti-aging properties.   Urea boosts epidermal regeneration.  Aloe vera and panthenol soothe irritations.  Made without fragrance, mineral oil, sulfates or parabens.</Description>
+                        <MSRP currency="USD">70.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                                <Size>150 ml</Size>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">5.1</UnitCount>
+                                        <Directions>  Shake before use, and pump the cleanser into palm.  Apply in circular movements and rinse with lukewarm water.   Removes makeup and is safe on the eye area. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+                <Message>
+                    <MessageID>8</MessageID>
+                    <OperationType>Update</OperationType>
+                    <Product>
+                        <SKU>DBS-E-07-300-01-parent</SKU>
+                        <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                        <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                        <DescriptionData>
+                            <Title>Hyaluronic Ampoules</Title>
+                            <Brand>Dr. Barbara Sturm</Brand>
+                                    <Description>An intensive hyaluronic acid treatment for an instant skin refresh and hydration boost.</Description>
+                                    <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin. The pack of small glass ampoules are perfect for travel and on-the-go application.</BulletPoint>
+                                    <BulletPoint>Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.</BulletPoint>
+                                    <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                    <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                                    <BulletPoint>Contains seven 2 ml ampoules.</BulletPoint>
+                            <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                            <ItemType>Makeup</ItemType>
+                            <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                            <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                            <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                        </DescriptionData>
+                        <ProductData>
+                            <Beauty>
+                                <ProductType>
+                                    <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>parent</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                        </VariationData>
+                                    </BeautyMisc>
+                                </ProductType>
+                            </Beauty>
+                        </ProductData>
+                    </Product>
+                </Message>
+            <Message>
+                <MessageID>9</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-07-300-01</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165409847</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Hyaluronic Ampoules</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>An intensive hyaluronic acid treatment for an instant skin refresh and hydration boost.</Description>
+                                <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin. The pack of small glass ampoules are perfect for travel and on-the-go application.</BulletPoint>
+                                <BulletPoint>Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.</BulletPoint>
+                                <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                                <BulletPoint>Contains seven 2 ml ampoules.</BulletPoint>
+                        <MSRP currency="USD">215.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                                <Size>14 ml</Size>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">0.43</UnitCount>
+                                        <Directions>Tap the top of the ampoule so all of the drops fall to the bottom.  
+Hold ampoule firmly in one hand, with your other hand snap it open at the marked ring, using a tissue.  
+ Place a few drops in the palm and spread over the face, eye area, and neck, gently patting in.  
+ Allow one minute to absorb before applying moisturizer.  </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+                <Message>
+                    <MessageID>10</MessageID>
+                    <OperationType>Update</OperationType>
+                    <Product>
+                        <SKU>DBS-E-07-300-02-parent</SKU>
+                        <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                        <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                        <DescriptionData>
+                            <Title>Hyaluronic Serum</Title>
+                            <Brand>Dr. Barbara Sturm</Brand>
+                                    <Description>An intensive hyaluronic acid treatment for an instant skin refresh and hydration boost.</Description>
+                                    <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin.</BulletPoint>
+                                    <BulletPoint>Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.</BulletPoint>
+                                    <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                    <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                            <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                            <ItemType>Makeup</ItemType>
+                            <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                            <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                            <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                        </DescriptionData>
+                        <ProductData>
+                            <Beauty>
+                                <ProductType>
+                                    <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>parent</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                        </VariationData>
+                                    </BeautyMisc>
+                                </ProductType>
+                            </Beauty>
+                        </ProductData>
+                    </Product>
+                </Message>
+            <Message>
+                <MessageID>11</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-07-300-02</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165402138</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Hyaluronic Serum</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>An intensive hyaluronic acid treatment for an instant skin refresh and hydration boost.</Description>
+                                <BulletPoint>Pure hyaluronic acid and antioxidant-rich purslane combine to promote an incomparably smooth and firm complexion. This dewy serum instantly plumps fine lines while providing long term deep hydration for refreshed, radiant skin.</BulletPoint>
+                                <BulletPoint>Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.</BulletPoint>
+                                <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                        <MSRP currency="USD">300.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                                <Size>30 ml</Size>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">1.0</UnitCount>
+                                        <Directions>  Place a pipette’s length in the palm and spread over the face, eye area, and neck, gently patting in.  
+ Allow one minute to absorb before applying moisturizer.  </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+                <Message>
+                    <MessageID>12</MessageID>
+                    <OperationType>Update</OperationType>
+                    <Product>
+                        <SKU>DBS-E-07-300-03-parent</SKU>
+                        <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                        <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                        <DescriptionData>
+                            <Title>Deep Hydrating Face Mask</Title>
+                            <Brand>Dr. Barbara Sturm</Brand>
+                                    <Description>An intensive mask for moisture and smoothness.</Description>
+                                    <BulletPoint>This potent clay mask is formulated to soothe stressed skin, hydrate and soften, and gently detoxify. Skin is left calm, smooth, and refreshed.</BulletPoint>
+                                    <BulletPoint>Aloe vera and chamomile supply moisture to stressed skin.</BulletPoint>
+                                    <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                    <BulletPoint>Kaolin clay makes skin silky-soft and increases circulation without stripping natural oils.</BulletPoint>
+                                    <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                            <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                            <ItemType>Makeup</ItemType>
+                            <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                            <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                            <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                        </DescriptionData>
+                        <ProductData>
+                            <Beauty>
+                                <ProductType>
+                                    <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>parent</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                        </VariationData>
+                                    </BeautyMisc>
+                                </ProductType>
+                            </Beauty>
+                        </ProductData>
+                    </Product>
+                </Message>
+            <Message>
+                <MessageID>13</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-07-300-03</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165318873</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Deep Hydrating Face Mask</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>An intensive mask for moisture and smoothness.</Description>
+                                <BulletPoint>This potent clay mask is formulated to soothe stressed skin, hydrate and soften, and gently detoxify. Skin is left calm, smooth, and refreshed.</BulletPoint>
+                                <BulletPoint>Aloe vera and chamomile supply moisture to stressed skin.</BulletPoint>
+                                <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                <BulletPoint>Kaolin clay makes skin silky-soft and increases circulation without stripping natural oils.</BulletPoint>
+                                <BulletPoint>Made without fragrance, mineral oil, silicones, or parabens.</BulletPoint>
+                        <MSRP currency="USD">155.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                                <Size>50 ml</Size>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">1.7</UnitCount>
+                                        <Directions>  Massage a small amount onto clean, dry skin.  
+ Allow to dry fully, then rinse with lukewarm water.  </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+            <Message>
+                <MessageID>14</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-07-300-05</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165319214</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2017-03-12T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Calming Serum</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>A concentrated calming serum to protect and soothe stressed, red skin.   This plant-based complex features nature’s most powerful anti-inflammatory ingredients. It is ideal for rebalancing sensitive, reactionary skin, or a complexion that is stressed as a result of sun exposure, sleep loss, jet lag, air-conditioning, and exposure to smoke or environmental pollution. Cardiospermum extract, from a heart-shaped vine native to India, is a wonder plant for soothing inflamed skin. Echium oil contains the perfect balance of omegas 3, 6 and 9, and Gamma Linolenic Acid (GLA) and Stearidonic Acid (SA) hydrate, calm, and prevent eczema flare-ups.   Sunflower extract protects the skin from external environmental influences.  Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals. Sweet almond oil and vitamin E nourish and protect. Made without fragrance, mineral oil, silicones, or parabens.</Description>
+                        <MSRP currency="USD">250.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                    <UnitCount unitOfMeasure="oz">1.0</UnitCount>
+                                        <Directions> Place a pipette’s length in the palm and spread over the face, eye area, and neck, gently patting in.   Allow one minute to absorb before applying moisturizer.  </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+            <Message>
+                <MessageID>15</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-07-500-01</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165319207</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2017-03-12T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Sun Drops</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>A lightweight SPF 50 serum that you can wear alone or mix with your favorite moisturizer for broad-spectrum UV protection.   This innovative sunscreen is the perfect solution for lending sun protection to your favorite products. The unique SPF 50 serum contains an active complex of cassia extract, vitamin E, and beta-glucan that slows the development of wrinkled, prematurely aged skin while preventing facial brown spots and skin discoloration caused by UV rays.  SPF 50 in a combination of UVA and UVB filters protects the skin.  Cassia alata leaf extract from the candle tree has been proven to protect against the deep effects of UV radiation on the skin.   Arginine heals skin, while beta glucan boosts its immunity and health.  Made without fragrance, mineral oil, silicones, or parabens.</Description>
+                        <MSRP currency="USD">145.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                    <UnitCount unitOfMeasure="oz">1.0</UnitCount>
+                                        <Directions>  Apply sunscreen liberally before sun exposure. You can use the SUN DROPS alone by applying it five minutes after your moisturizer, or add a few drops to your cream.   Applying a diluted mixture of sunscreen and cream will reduce the level of sun protection (i.e., the SPF) indicated.   Avoid intensive midday sun. Reapply frequently in order to maintain protection, especially after perspiring, swimming, or toweling off.   Do not overexpose yourself to the sun, even if you are using sunscreen. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+                <Message>
+                    <MessageID>16</MessageID>
+                    <OperationType>Update</OperationType>
+                    <Product>
+                        <SKU>DBS-E-08-100-01-parent</SKU>
+                        <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                        <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                        <DescriptionData>
+                            <Title>Face Cream</Title>
+                            <Brand>Dr. Barbara Sturm</Brand>
+                                    <Description>A protective, firming face cream for healthy, radiant skin.</Description>
+                                    <BulletPoint>This lightweight cream offers protection against aging, deep hydration, and encourages skin regeneration for a healthy, youthful glow. Formulated with powerful natural extracts of purslane and skullcap, the skin’s own antioxidant system is activated, as well as the “fountain of youth” enzyme, telomerase, for a smoother, firmer appearance, and a more refined complexion.</BulletPoint>
+                                    <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                    <BulletPoint>Skullcap extract supports the cells’ renewal function by increasing telomerase activity.</BulletPoint>
+                                    <BulletPoint>Vegetable lipids preserve the skin’s moisture and encourage skin regeneration.</BulletPoint>
+                                    <BulletPoint>Made without fragrance, mineral oil, or parabens.</BulletPoint>
+                            <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                            <ItemType>Makeup</ItemType>
+                            <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                            <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                            <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                        </DescriptionData>
+                        <ProductData>
+                            <Beauty>
+                                <ProductType>
+                                    <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>parent</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                        </VariationData>
+                                    </BeautyMisc>
+                                </ProductType>
+                            </Beauty>
+                        </ProductData>
+                    </Product>
+                </Message>
+            <Message>
+                <MessageID>17</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-08-100-01</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165401919</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2016-08-14T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Face Cream</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>A protective, firming face cream for healthy, radiant skin.</Description>
+                                <BulletPoint>This lightweight cream offers protection against aging, deep hydration, and encourages skin regeneration for a healthy, youthful glow. Formulated with powerful natural extracts of purslane and skullcap, the skin’s own antioxidant system is activated, as well as the “fountain of youth” enzyme, telomerase, for a smoother, firmer appearance, and a more refined complexion.</BulletPoint>
+                                <BulletPoint>Purslane extract is rich in antioxidants and protects sensitive cell membranes against attacks by free radicals.</BulletPoint>
+                                <BulletPoint>Skullcap extract supports the cells’ renewal function by increasing telomerase activity.</BulletPoint>
+                                <BulletPoint>Vegetable lipids preserve the skin’s moisture and encourage skin regeneration.</BulletPoint>
+                                <BulletPoint>Made without fragrance, mineral oil, or parabens.</BulletPoint>
+                        <MSRP currency="USD">215.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                        <VariationData>
+                                            <Parentage>child</Parentage>
+                                            <VariationTheme>Size</VariationTheme>
+                                                <Size>50 ml</Size>
+                                        </VariationData>
+                                    <UnitCount unitOfMeasure="oz">1.7</UnitCount>
+                                        <Directions>  Apply a small amount to cleansed skin.   
+ Massage into face, neck, decollété and around the eyes. </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+            <Message>
+                <MessageID>18</MessageID>
+                <OperationType>Update</OperationType>
+                <Product>
+                    <SKU>DBS-E-10-100-01</SKU>
+                    <StandardProductID>
+                        <Type>UPC</Type>
+                        <Value>4015165407300</Value>
+                    </StandardProductID>
+                    <ProductTaxCode>A_GEN_TAX</ProductTaxCode>
+                    <LaunchDate>2017-03-12T17:00:00-07:00</LaunchDate>
+                    <DescriptionData>
+                        <Title>Super Anti-Aging Serum</Title>
+                        <Brand>Dr. Barbara Sturm</Brand>
+                                <Description>An anti-aging cocktail to nourish skin and smooth lines and wrinkles.    This potent concentrate is packed with active antioxidant and anti-inflammatory ingredients to provide a smoother and more youthful appearance while preventing new wrinkles from emerging. Short- and long-chain hyaluronic acids replenish moisture, special extracts of purslane and skullcap pump up the regenerative power of cells, and peptides boost collagen to support the structure of healthy, radiant skin.   Purslane and skullcap extracts are rich in antioxidants and promote cell regeneration.   Red algae, a natural source of polysaccharides and antioxidants, nourishes skin.     Long-chain hyaluronic acid moisturizes intensively and plumps fine lines, while short-chain hyaluronic acid rehydrates the skin’s deeper layers.   Rubixyl (Hexapeptide-47) strengthens the skin’s barrier to create a smoother surface.  Pullulan immediately tightens and softens the appearance of fine lines.  Made without fragrance, mineral oil, silicones, or parabens.</Description>
+                        <MSRP currency="USD">350.00</MSRP>
+                        <Manufacturer>Dr. Barbara Sturm</Manufacturer>
+                        <ItemType>Makeup</ItemType>
+                        <IsGiftWrapAvailable>true</IsGiftWrapAvailable>
+                        <IsGiftMessageAvailable>true</IsGiftMessageAvailable>
+                        <IsDiscontinuedByManufacturer>false</IsDiscontinuedByManufacturer>
+                    </DescriptionData>
+                    <ProductData>
+                        <Beauty>
+                            <ProductType>
+                                <BeautyMisc>
+                                    <UnitCount unitOfMeasure="oz">1.0</UnitCount>
+                                        <Directions> Place a pipette’s length in the palm and spread over the face, eye area, and neck, gently patting in.   Allow one minute to absorb before applying moisturizer.  </Directions>
+                                </BeautyMisc>
+                            </ProductType>
+                        </Beauty>
+                    </ProductData>
+                </Product>
+            </Message>
+</AmazonEnvelope>

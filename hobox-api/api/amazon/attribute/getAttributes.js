@@ -184,6 +184,8 @@ module.exports = async (req, res) => {
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
   handledAttributes = handledAttributes.map(adjustAttributes);
   console.log('teste',handledAttributes);
+  return res.json(handledAttributes.filter(a=>a!=null));
+
 
   return res.json(handledAttributes.filter(a=>a!=null).sort((a, b) => (a.name > b.name) ? 1 : -1));
 

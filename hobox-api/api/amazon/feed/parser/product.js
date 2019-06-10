@@ -33,9 +33,10 @@ const mapCategories = (item,mappedCategories) => {
 
 const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) =>{
     let categoryMapped = mapCategories(item,mappedCategories);
+
     //let itemId = getItemId(item);  
   
-    let itemMapped =  mappedAttributes.map((mappedAt) => {
+     let itemMapped =  mappedAttributes.map((mappedAt) => {
      if(defaultFields.includes(mappedAt.hoboxName)){
         return {
           name:mappedAt.marketplaceName,
@@ -48,19 +49,117 @@ const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) =>{
           value: mappingAttributes(mappedAt, item.attributes)
         }
     });
-  
+
+  /*   for (let elem in itemsMapped){
+      if(itemsMapped[elem]['value'].length > 0)
+        return
+    } */
+    itemMapped = itemMapped.filter(e=>e.value.length > 0);
+    itemMapped.unshift({ name: 'StandardProductID_Type', value: 'EAN' });//define type)
     itemMapped.push(categoryMapped);//add category mapped
     //itemId ? itemMapped.push(itemId) : null; //add id of product if exist on mercado livre
-  
+    console.log('mapped',itemMapped);
     return itemMapped;
 };
-  
 
+const writeComplexElement = (complexElement,value) => {
+  let content = '\n';
+  for(let j = 1;j < complexElement.length;j++){
+    content = content + `\t<${complexElement[j]}>`;
+  }
+  content= content + value;
+  for(let j = complexElement.length-1;j > 0;j--){
+    content= content + `</${complexElement[j]}>`;
+  }
+  //console.log('content',content);
+  return content;
+}
+
+const Header = () => {
+  return `<?xml version="1.0" encoding="utf-8"?>
+<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">
+    <Header>
+        <DocumentVersion>1.01</DocumentVersion>
+        <MerchantIdentifier>A2Q3Y263D00KWC</MerchantIdentifier>
+    </Header>
+    <MessageType>Product</MessageType>
+    <PurgeAndReplace>false</PurgeAndReplace>\n`;
+};
+
+const Footer = () => {
+  return `</AmazonEnvelope>`;
+}
+
+const headerMessage = (id) =>{
+  return  `<Message> <MessageID>${id}</MessageID>
+      <OperationType>Update</OperationType>
+      <Product>\n`;
+}
+
+const footerMessage = () =>{
+  return  ` </Product>\n </Message>`;
+}
+
+const convertCategoryToXml = (value) => {
+  let categoryContent = "\n";
+  let categories = value.split("/");
+  categories.push(categories[categories.length-1]);
+  categories[categories.length-2] = 'ProductType';
+  for(let i=0; i < categories.length; i++){
+    categoryContent = categoryContent + `<${categories[i]}>\n`;
+  }
+  for(let i=categories.length-1; i >= 0 ; i--){
+    categoryContent = categoryContent + `</${categories[i]}>\n`;
+  }
+  return categoryContent;
+
+}
+  
+const jsonToXml = (itemsJson) => {
+  let contentXml = "";
+  for(let i = 0; i < itemsJson.length; i++ ){
+    let parents = [];
+    let complexElements=[];
+    let complexElementsValues = [];
+
+    contentXml = contentXml + headerMessage(i+1);
+
+    for (let elem in itemsJson[i]) {
+      let childElement = itemsJson[i][elem]['name'].split("_");     
+      if(childElement.length > 1){
+        complexElements.push(childElement);
+        complexElementsValues.push(itemsJson[i][elem]['value']);
+        if(!parents.includes(childElement[0]))
+          parents.push(childElement[0]);
+      }else{
+        if(itemsJson[i][elem]['name']=="ProductData")
+          contentXml = contentXml + `<${itemsJson[i][elem]['name']}>${convertCategoryToXml(itemsJson[i][elem]['value'])}</${itemsJson[i][elem]['name']}>\n`;
+        else
+          contentXml = contentXml + `<${itemsJson[i][elem]['name']}> ${itemsJson[i][elem]['value']} </${itemsJson[i][elem]['name']}>\n`;
+      }
+    }
+
+    for(let p = 0;p < parents.length; p++){
+      contentXml = contentXml + `<${parents[p]}>`;
+      for(let c = 0;c < complexElements.length; c++){
+        if(parents[p]==complexElements[c][0])
+          contentXml = contentXml + writeComplexElement(complexElements[c],complexElementsValues[c]);     
+      }
+      contentXml= contentXml+`\n</${parents[p]}>\n`;
+    }
+
+    contentXml = contentXml + footerMessage();
+  }
+  return Header() + contentXml + Footer();
+
+
+}
 
 
 exports.itemToAmazon = (products, mappedAttributesMarketplace, mappedCategories, configuration=null) =>{
     let itemsMapped = products.map(item=>mapItemforMarketplace(item, mappedAttributesMarketplace,mappedCategories));
-     return itemsMapped;
+    console.log(itemsMapped);
+    return jsonToXml(itemsMapped);
 
     
     
@@ -71,3 +170,4 @@ exports.itemToAmazon = (products, mappedAttributesMarketplace, mappedCategories,
 
 
 }
+
