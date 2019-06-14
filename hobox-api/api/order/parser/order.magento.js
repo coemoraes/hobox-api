@@ -19,7 +19,7 @@ exports.formatOrder = function(order){
           shipping_amount: order.shippingCost,
           billing_address: {
               firstname: order.buyer.firstName,
-              lastname: order.buyer.lastName,
+              lastname: order.buyer.lastName.trim() ? order.buyer.lastName :'Não informado',
               company: '',
               vat_number: order.buyer.vatNumber,
               street: order.billingAddress.street,
@@ -36,7 +36,7 @@ exports.formatOrder = function(order){
           },
           shipping_address: {
               firstname: order.buyer.firstName,
-              lastname: order.buyer.lastName,
+              lastname: order.buyer.lastName.trim() ? order.buyer.lastName :'Não informado',
               company: '',
               vat_number: order.buyer.vatNumber,
               street: order.shippingAddress.street,
