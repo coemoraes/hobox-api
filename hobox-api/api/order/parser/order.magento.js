@@ -47,7 +47,7 @@ exports.formatOrder = function(order){
               region: order.shippingAddress.region.id.replace('BR-',''),
               postcode: order.shippingAddress.postcode,
               country_id: order.shippingAddress.country.id,
-              telephone: order.shippingAddress.phone.length > 8 ? order.shippingAddress.phone : order.billingAddress.phone.length > 8 ? order.billingAddress.phone :'99 99999999',
+              telephone: order.shippingAddress.phone.trim() && order.shippingAddress.phone.trim().length > 8 ? order.shippingAddress.phone : order.billingAddress.phone.trim() && order.billingAddress.phone.trim().length > 8 ? order.billingAddress.phone :'99 99999999',
               secondary_phone: '',
               fax: '',
           },
