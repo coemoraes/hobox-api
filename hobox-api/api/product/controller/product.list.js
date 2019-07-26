@@ -22,7 +22,6 @@ module.exports = async (req, res) => {
         return {
           id: item.id,
           sku: item.sku,
-          status: item.status,
           name: item.name,
           description: item.description,
           image: item.images[0],
@@ -52,6 +51,7 @@ module.exports = async (req, res) => {
     req.query.sku ? filter.push({ sku: {$regex: `.*${req.query.sku}.*`, $options: 'i'} }) : null;
     req.query.name ? filter.push({ name: {$regex: `.*${req.query.name}.*`, $options: 'i'}}) : null;
     req.query.categories && req.query.categories[0] !=''? filter.push({ 'categories.id': { $all:  req.query.categories } }) : null;
+    req.query.status && req.query.status[0]!=''? filter.push({ 'marketplaces.mercadolivre.status': { $in:  req.query.status } }) : null;
 
     let marketplaces =  req.query.marketplaces;
 
