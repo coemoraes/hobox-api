@@ -65,11 +65,11 @@ module.exports = async function(platform, cb){
 
   async function updateStatusItem(item){
     const status = item.available_quantity > 1 ? "active" : "paused";
-    let idVariation = await getVariationItem(item.id);
     let resultUpdateStatusItem = null;
+    /*let idVariation = await getVariationItem(item.id);
     if(idVariation!=null)
       resultUpdateStatusItem = await meliObject.putAsync(`/items/${item.id}/variations/${idVariation}`,{"status": status});
-    else
+    else */
       resultUpdateStatusItem = await meliObject.putAsync(`/items/${item.id}`,{"status": status});
     if(resultUpdateStatusItem.error){
       logger.error({message: resultUpdateStatusItem.cause[0].message, meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update status' } })
