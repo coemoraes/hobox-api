@@ -61,8 +61,8 @@ module.exports = async (req, res) => {
       marketplaces.map(m=>{
         marketplace = {};
         if(m=='none'){
-          marketplace['marketplaces'] =  { $eq: {} };
-          marketplace['marketplaces'] =  { $exists: false };
+          filterOr = [{ marketplaces: { $eq: {} } },{ marketplaces: { $exists: false  } }];
+          return;
         }
         else
           marketplace['marketplaces.'+m] =  { $exists: true };
