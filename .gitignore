@@ -1,4 +1,8 @@
-hobox-api/node_modules
-hobox-api/config.json
-hobox-api/sslcert
-hobox-api/logs/
+.env
+.env.production
+node_modules
+config.json
+sslcert
+logs
+categoriesMLB.gz
+trash_config/
