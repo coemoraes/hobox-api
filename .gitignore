@@ -3,6 +3,6 @@
 node_modules
 ./config.json
 sslcert
-logs
+logs/*.log
 categoriesMLB.gz
 trash_config/
