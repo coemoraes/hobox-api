@@ -11,8 +11,9 @@ var https = require('https');
 var fs = require('fs');
 const indexer = require('../service/db/indexes');
 
+const port = normalizePort(process.env.PORT || '3000');
 // all environments
-app.set('port', normalizePort(process.env.PORT || '3000'));
+app.set('port', port);
 app.set('clientUrl', process.env.CLIENT_URL || 'http://localhost:0808');
 
 /**
