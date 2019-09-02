@@ -6,7 +6,6 @@ const smtpTransport = require('../../service/smtpTransport');
 let email = process.env.MAILER_EMAIL_ID || 'rogeres@k2everest.com.br';
 const passport = require('passport');
 const GoogleTokenStrategy = require('passport-google-token').Strategy;
-console.log(process.env.GOOGLE_CLIENT_SECRET)
 
 passport.use(
     new GoogleTokenStrategy(
@@ -17,7 +16,6 @@ passport.use(
         async function (accessToken, refreshToken, profile, done) {
             console.log('google-profile',profile);
             let user = await User.upsertGoogleUser(accessToken, profile);
-            console.log('google login',user);
             if(user.type && user.type == false)
                 return done(user,null);
             else
