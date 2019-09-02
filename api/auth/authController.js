@@ -6,6 +6,7 @@ const smtpTransport = require('../../service/smtpTransport');
 let email = process.env.MAILER_EMAIL_ID || 'rogeres@k2everest.com.br';
 const passport = require('passport');
 const GoogleTokenStrategy = require('passport-google-token').Strategy;
+console.log(process.env.GOOGLE_CLIENT_SECRET)
 
 passport.use(
     new GoogleTokenStrategy(
@@ -45,11 +46,12 @@ exports.sign_in = function(req, res) {
 exports.authGoogle = passport.authenticate('google-token',{session: false});
 
 exports.handleAuthGoogle = async (req,res) =>{
+    console.log('auth google');
     let user = req.user;
     if (!req.user) {
         return res.send(401, 'User Not Authenticated');
     }
-    const key = req.app.get('superNode-auth');
+    const key = process.env.JWT_SECRET;
     if(user.isNew)
         sendConfirmationEmail(user);
     return res.json({ username: user.name, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
