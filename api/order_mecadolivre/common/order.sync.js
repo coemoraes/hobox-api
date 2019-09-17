@@ -56,7 +56,7 @@ module.exports =  async (marketplace,cb) => {
     }
 
     async function requestOrders(_offset, total){
-        let result = await meliObject.getAsync(`orders/search/recent`,{
+        let result = await meliObject.getAsync(`orders/search/`,{
             seller: sellerId,
             offset: _offset,
             limit: 50,
