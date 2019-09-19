@@ -6,3 +6,5 @@ sslcert
 logs/*.log
 categoriesMLB.gz
 trash_config/
+datadb/*
+!datadb/.gitkeep 

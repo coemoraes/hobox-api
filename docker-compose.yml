@@ -1,0 +1,47 @@
+version: "3"
+
+services:
+  app:
+    build: .
+    command: npm start
+    restart: always
+    links:
+      - mongo
+    ports: 
+      - "3000:3000"
+    volumes: 
+      - ".:/usr/app"
+    depends_on: 
+     - mongo
+    networks:
+     - mongo-compose-network 
+
+  mongo-express:
+    image: 'mongo-express'
+    ports:
+      - '8081:8081'
+    depends_on: 
+     - mongo
+    environment:
+      ME_CONFIG_BASICAUTH_USERNAME: rogeres
+      ME_CONFIG_BASICAUTH_PASSWORD: rogeres
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_MONGODB_ADMINUSERNAME: 
+      ME_CONFIG_MONGODB_ADMINPASSWORD: 
+    networks:
+      - mongo-compose-network
+
+  mongo:
+    image: 'mongo:3.0.4'
+    ports:
+      - '27017:27017'
+    volumes:  
+      - './datadb:/data/db'
+    networks:
+      - mongo-compose-network   
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+
+networks: 
+    mongo-compose-network:
+      driver: bridge
