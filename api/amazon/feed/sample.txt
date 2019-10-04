@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">
+    <Header>
+        <DocumentVersion>1.01</DocumentVersion>
+        <MerchantIdentifier>A1OJQ1C2S6V5S4</MerchantIdentifier>
+    </Header>
+    <MessageType>Product</MessageType>
+    <PurgeAndReplace>false</PurgeAndReplace>
+<Message> <MessageID>1</MessageID>
+      <OperationType>Update</OperationType>
+      <Product>
+<SKU>251</SKU>
+<StandardProductID>
+	<Type>EAN</Type>
+	<Value>7898655471589</Value>
+</StandardProductID>
+<DescriptionData>
+	<Title>Adaptador M42 com Chip p/ Canon EOS + Brinde + Garantia + NF</Title>
+	<MfrPartNumber>7898655471589</MfrPartNumber>
+</DescriptionData>
+<ProductData>
+<CameraPhoto>
+<ProductType>
+<LensAccessory>
+</LensAccessory>
+</ProductType>
+</CameraPhoto>
+</ProductData>
+ </Product>
+ </Message></AmazonEnvelope>
