@@ -1,7 +1,7 @@
 function mapPictures(item){
     let imagesArray = [];
     let isMain = true;
-    imagesArray = item.images.map(img=>{
+    imagesArray = item.images.map((img,i)=>{
         if(isMain==true){
             isMain = false;
             return {
@@ -13,7 +13,7 @@ function mapPictures(item){
         }else
             return  {
                 "SKU": item.sku,
-                "ImageType": 'Swatch',
+                "ImageType": 'PT'+ i,
                 "ImageLocation": img
             
             }

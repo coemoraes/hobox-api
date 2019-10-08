@@ -8,7 +8,7 @@ var fse = require('fs-extra');
 
 module.exports = async (req,res) => {
   const ownerId = req.decoded._id;
-  const selectedProductsSkus = ["252","125"];
+  const selectedProductsSkus = ["125"];
   let platform = await Platform.get(ownerId,'amazon');
   if(!platform)
     return res.send('platform is not exist');
