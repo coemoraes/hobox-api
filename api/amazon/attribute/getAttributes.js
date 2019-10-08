@@ -60,7 +60,7 @@ const parseComplexTypeToArray = (att) => {
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
 
   parsedAttributes = handledAttributes.map(a=>{
-    return a && a.name ?{ name:att["$"]["name"]+"_"+a.name, label: a.name, options: a.options} : a
+    return a && a.name ?{ name:att["$"]["name"]+"_"+a.name, label: a.name, options: a.options, 'teste':a.roger} : a
   });
 
   //console.log('parserd',parsedAttributes);
@@ -81,7 +81,8 @@ const parseSimpleTypeEnumerationToCommon = (attribute) => {
   return {
     name: attributeName,
     label: attributeName,
-    options: options
+    options: options,
+    'roger': 'parseSimple'
   }  
 
 }
@@ -92,8 +93,13 @@ const parseRefTypeAttributeToCommon = (attribute)=> {
     return handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]));
 }
 
+const handleBaseType = (type) =>{
+
+}
+
 const parseBaseTypeAttributeToCommon = (attribute)=> {
    let options=null;
+
    let elementBaseType = amazonBaseFileContent["xsd:schema"]["xsd:element"];
    let attributeType = amazonBaseFileContent["xsd:schema"]["xsd:simpleType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
    let attributeTypeComplex = amazonBaseFileContent["xsd:schema"]["xsd:complexType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
@@ -104,24 +110,31 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
     return {
         name: attribute['$']['name'],
         label: attribute['$']['name'],
-        options: options
+        options: options,
+        'roger':'noComplex'
     }
   }
   else if(attributeTypeComplex){
+
     if(attributeTypeComplex["xsd:sequence"]){
       let temp = attributeTypeComplex["xsd:sequence"][0]["xsd:element"];
       return temp.map(t=> {
+        console.log('att',attribute['$']['name']);
+        console.log('rogeres',t["$"]["name"]+'+'+t["$"]["type"]);
          return t["$"]["name"] ?
             { 
               'name':attribute['$']['name']+'_'+t["$"]["name"],
               'label': attribute['$']['name']+'_'+t["$"]["name"],
-              options:null
+              options:null,
+              roger: t["$"]["type"]
             }
           :
             { 
+             
               name: attribute['$']['name']+'_'+handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).name,
               label: attribute['$']['name']+'_'+handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).label,
-              options: handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).options
+              options: handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).options,
+              roger: t["$"]["type"]
             }
           
       });
@@ -129,7 +142,8 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
     return{  
       name: attribute['$']['name'],
       label: attribute['$']['name'],
-      options: options
+      options: options,
+      roger: attribute['$']['type']
     }
   }
   else
@@ -141,7 +155,9 @@ const parseNativeTypeAttributesToCommon = (attribute) => {
   return {
     name: attributeName,
     label: attributeName,
-    options: null
+    options: null,
+    'roger': 'parseNative'
+
   }  
 
 }
@@ -190,7 +206,7 @@ module.exports = async (req, res) => {
   let handledAttributes = [];
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
   handledAttributes = handledAttributes.map(adjustAttributes);
-  console.log('teste',handledAttributes);
+  //console.log('teste',handledAttributes);
   return res.json(handledAttributes.filter(a=>a!=null));
 
 
