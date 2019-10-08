@@ -7,9 +7,7 @@
       <MessageType>ProductImage</MessageType>
       
 <Message><MessageID>1</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>Main</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-1_7.jpg</ImageLocation></ProductImage></Message>
-<Message><MessageID>2</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>Swatch</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-2_7.jpg</ImageLocation></ProductImage></Message>
-<Message><MessageID>3</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>Swatch</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-3_7.jpg</ImageLocation></ProductImage></Message>
-<Message><MessageID>4</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>Swatch</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-4_7.jpg</ImageLocation></ProductImage></Message>
-<Message><MessageID>5</MessageID><OperationType>Update</OperationType><ProductImage><SKU>252</SKU><ImageType>Main</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/m/a/macro-extensor-tube-1_7.jpg</ImageLocation></ProductImage></Message>
-<Message><MessageID>6</MessageID><OperationType>Update</OperationType><ProductImage><SKU>252</SKU><ImageType>Swatch</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/m/a/macro-extensor-tube-2_7.jpg</ImageLocation></ProductImage></Message>
+<Message><MessageID>2</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>PT1</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-2_7.jpg</ImageLocation></ProductImage></Message>
+<Message><MessageID>3</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>PT2</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-3_7.jpg</ImageLocation></ProductImage></Message>
+<Message><MessageID>4</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>PT3</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-4_7.jpg</ImageLocation></ProductImage></Message>
 </AmazonEnvelope>

@@ -6,6 +6,6 @@
       </Header>
       <MessageType>Inventory</MessageType>
       
-<Message><MessageID>1</MessageID><OperationType>Update</OperationType><Inventory><SKU>125</SKU><Quantity>-98</Quantity></Inventory></Message>
+<Message><MessageID>1</MessageID><OperationType>Update</OperationType><Inventory><SKU>125</SKU><Quantity>1000</Quantity></Inventory></Message>
 <Message><MessageID>2</MessageID><OperationType>Update</OperationType><Inventory><SKU>252</SKU><Quantity>99</Quantity></Inventory></Message>
 </AmazonEnvelope>

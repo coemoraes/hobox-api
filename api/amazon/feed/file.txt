@@ -21,6 +21,12 @@
 <DescriptionData>
 	<Title>Cabeça Ballhead Até 8Kg Tripé Slider Benro Manfrotto Dolly</Title>
 	<Description>Cabeça ball head para tripés de cameras filmadoras e fotograficas mod. BK-03</Description>
+	<ItemDimensions>
+		<Length unitOfMeasure='CM'>7</Length>
+		<Width unitOfMeasure='CM'>8</Width>
+		<Height unitOfMeasure='CM'>9</Height>
+		<Weight unitOfMeasure='GR'>12</Weight>
+	</ItemDimensions>
 	<CPSIAWarning>choking_hazard_balloon</CPSIAWarning>
     <Manufacturer>K2everest</Manufacturer>
 	<MfrPartNumber>7898655472890</MfrPartNumber>
