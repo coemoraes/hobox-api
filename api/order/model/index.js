@@ -115,7 +115,17 @@ exports.updateCanceledStatus = async (orderId, currentStatus, currentMessage) =>
 };
 
 exports.findForInfo = async (ownerId)=>{
-  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'processing', sync:'ok', invoiced: true }).toArrayAsync();
+  let date = new Date(new Date().setDate(new Date().getDate()-60));
+  const orders = await db.collection('orders').find(
+    { 
+      owner: ownerId,
+      dateCreated: {
+        $gte: date
+      },
+      sync:'ok',
+      invoiced: true 
+    }
+  ).toArrayAsync();
   return orders;
 };
 
