@@ -1,6 +1,7 @@
 const mercadolivre = require('../../../service/mercadolivre');
 const logger = require('../../../service/winston');
 const Order = require('../../order/model');
+const http = require('https');
 
 /**
  * @param  {Object} marketplace object of marketplace
