@@ -2,6 +2,7 @@ const mercadolivre = require('../../../service/mercadolivre');
 const logger = require('../../../service/winston');
 const Order = require('../../order/model');
 const http = require('https');
+const fs = require('fs');
 
 /**
  * @param  {Object} marketplace object of marketplace
@@ -37,6 +38,7 @@ module.exports =  async (marketplace,cb) => {
                 data += stream;
             });
             res.on('end', async function(){
+                fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(data);
                 let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,data,{
                     siteId: 'MLB'
                 });       
