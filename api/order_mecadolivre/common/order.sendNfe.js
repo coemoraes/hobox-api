@@ -12,34 +12,45 @@ const http = require('https');
 //get orders from mercado livre
 module.exports =  async (marketplace,cb) => {
     let meliObject;
+    let controller = -1;
+    let orders = [];
 
     if(isAllowedReceiveOrderFromML(marketplace)){
         meliObject = await mercadolivre.meli(marketplace.settings.accessToken, marketplace.settings.refreshToken);
-        let orders = await Order.findNotSyncedNfe(marketplace.owner);
-        orders.every(async(order)=>{
-            let key = order.info.nfe.key;
-            let req1 = http.get(`https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,async function(res) {
-                let data = '';
-                res.on('data', function(stream) {
-                    data += stream;
-                });
-                res.on('end', async function(){
-                    let result = await meliObject.postAsync(`/shipments/${order.shippingId}/invoice_data/`,data);       
-                    console.log('nfe',result);
-                    logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner} } );
-                });
-            });        
-
-        })
-
+        orders = await Order.findNotSyncedNfe(marketplace.owner);    
+        controlSync();
         cb(null,'success on send nfe');
 
     }
 
+    async function controlSync(){
+        controller = controller + 1;
+        if(controller < orders.length)
+        handleOrdersToMercadoLivre(orders[controller]);
+    }
+
+    async function handleOrdersToMercadoLivre(order){
+        let key = order.info.nfe.key;
+        let req1 = http.get(`https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,async function(res) {
+            let data = '';
+            res.on('data', function(stream) {
+                data += stream;
+            });
+            res.on('end', async function(){
+                let result = await meliObject.postAsync(`/shipments/${order.shippingId}/invoice_data/`,data);       
+                console.log('nfe',result);
+                logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner} } );
+                controlSync();
+            });
+        });        
+    }
+    
+
     function isAllowedReceiveOrderFromML(platform){
         return platform.syncConfig && platform.syncConfig.order.receive.value;
-    };
-}
+    }
+
+};
 
     /* else
         return;
