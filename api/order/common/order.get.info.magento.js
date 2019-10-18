@@ -1,0 +1,36 @@
+const magento = require('../../../service/magento');
+const Order = require('../model');
+
+module.exports = async (platform, callback )=> {
+  let controller = -1;
+  const orders = await Order.findForInfo(platform.owner);
+
+  controlAction();
+
+  function controlAction(){
+    controller = controller + 1;
+    if(controller < orders.length)
+      getInfoFromMagento(orders[controller].code);
+  }
+
+  function getInfoFromMagento(orderIncrementId){
+      magento(platform).xmlrpc.auto.integrator.order.getOrderInfo(
+        orderIncrementId,
+        handleResponse
+      );
+  }
+
+  function handleResponse(err,res){
+    if(err){
+      console.log('entrou cathc');
+    }else{
+      if(res!=null)
+        Order.updateInfo(orders[controller]._id,res,'order info updated');
+      controlAction();
+    }
+    callback(err,res);
+  }
+
+
+
+}

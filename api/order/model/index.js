@@ -32,6 +32,22 @@ exports.findNotSyncedMagento = async (ownerId) =>{
 };
 
 
+exports.findNotSyncedNfe = async (ownerId) =>{
+  const orders = await db.collection('orders').find(
+    {
+      owner: ownerId,
+      'info.nfe': { $exists: true },      
+      $or:[
+        { nfeSynced: {$exists: false} },
+        { nfeSynced: false }
+      ]
+    }
+  ).toArrayAsync();
+
+  return orders;
+};
+
+
 exports.findHasNotExternalId = async (ownerId) =>{
   const orders = await db.collection('orders').find(
     {
@@ -52,6 +68,16 @@ exports.updateExternalId = async(orderId, currentExternalId, currentMessage) => 
   db.collection('orders').updateAsync({ _id: orderId },
     {
         $set : { externalId: currentExternalId },
+        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+    }
+  );
+};
+
+
+exports.updateInfo = async(orderId, infoData, currentMessage) => {
+  db.collection('orders').updateAsync({ _id: orderId },
+    {
+        $set : { info: infoData },
         $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
     }
   );
@@ -86,6 +112,11 @@ exports.updateCanceledStatus = async (orderId, currentStatus, currentMessage) =>
     }
   );
 
+};
+
+exports.findForInfo = async (ownerId)=>{
+  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'processing', sync:'ok', invoiced: true }).toArrayAsync();
+  return orders;
 };
 
 exports.findForInvoice = async (ownerId)=>{
