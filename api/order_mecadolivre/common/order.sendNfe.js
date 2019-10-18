@@ -37,7 +37,7 @@ module.exports =  async (marketplace,cb) => {
                 data += stream;
             });
             res.on('end', async function(){
-                let result = await meliObject.postAsync(`/shipments/${order.shippingId}/invoice_data/`,data);       
+                let result = await meliObject.uploadAsync(`/shipments/${order.shippingId}/invoice_data/`,data);       
                 console.log('nfe',result);
                 logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner} } );
                 controlSync();
