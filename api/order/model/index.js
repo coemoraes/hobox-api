@@ -115,7 +115,7 @@ exports.updateCanceledStatus = async (orderId, currentStatus, currentMessage) =>
 };
 
 exports.findForInfo = async (ownerId)=>{
-  let date = new Date(new Date().setDate(new Date().getDate()-60));
+  let date = new Date(new Date().setDate(new Date().getDate()-45));
   const orders = await db.collection('orders').find(
     { 
       owner: ownerId,

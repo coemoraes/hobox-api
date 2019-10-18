@@ -10,7 +10,7 @@ module.exports = async (platform, callback )=> {
   function controlAction(){
     controller = controller + 1;
     if(controller < orders.length)
-      getInfoFromMagento(orders[controller].code);
+      getInfoFromMagento(orders[controller].externalId);
   }
 
   function getInfoFromMagento(orderIncrementId){
