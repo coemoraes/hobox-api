@@ -1,7 +1,7 @@
 const mercadolivre = require('../../../service/mercadolivre');
 const logger = require('../../../service/winston');
 const Order = require('../../order/model');
-//const http = require('https');
+const http = require('https');
 
 /**
  * @param  {Object} marketplace object of marketplace
@@ -31,7 +31,7 @@ module.exports =  async (marketplace,cb) => {
 
     async function handleOrdersToMercadoLivre(order){
         let key = order.info.nfe.key;
-       /*  let req1 = http.get(`https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,async function(res) {
+        let req1 = http.get(`https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,async function(res) {
             let data = '';
             res.on('data', function(stream) {
                 data += stream;
@@ -42,7 +42,7 @@ module.exports =  async (marketplace,cb) => {
                 logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner} } );
                 controlSync();
             });
-        });         */
+        });        
     }
     
 
