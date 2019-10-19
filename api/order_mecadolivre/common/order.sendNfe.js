@@ -38,7 +38,7 @@ module.exports =  async (marketplace,cb) => {
                 data += stream;
             });
             res.on('end', async function(){
-                data = data.replace('<?xml version="1.0" encoding="UTF-8"?>','');
+                data = data.replace('<?xml version="1.0" encoding="UTF-8"?>','').replace('\n','');
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${data} \n\n`);
                 let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,data,{
                     siteId: 'MLB'
