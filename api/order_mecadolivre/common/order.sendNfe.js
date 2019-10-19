@@ -3,6 +3,8 @@ const logger = require('../../../service/winston');
 const Order = require('../../order/model');
 const http = require('https');
 const fs = require('fs');
+const xmldoc = require('xmldoc');
+
 
 /**
  * @param  {Object} marketplace object of marketplace
@@ -39,10 +41,12 @@ module.exports =  async (marketplace,cb) => {
             });
             res.on('end', async function(){
                 data = data.replace('<?xml version="1.0" encoding="UTF-8"?>','').replace('\n','');
-                fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${data} \n\n`);
-                let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,data,{
+                let docXml = new xmldoc.XmlDocument(data);
+                let xmlData = docXml.toString();
+                fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${xmlData} \n\n`);
+                let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
                     siteId: 'MLB'
-                });       
+                });
                 logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner, response: result} } );
                 controlSync();
             });
