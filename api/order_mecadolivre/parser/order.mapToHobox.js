@@ -14,6 +14,7 @@ module.exports = function(order, mappedOrderStatus,shipping){
     dateClosed: new Date(order.date_closed),
     shippingMethod: 'A combinar',
     shippingCost: 0,
+    sellerShippingCost: 0,
     tracking_number: '',
     shippingId: order.shipping.id,
     buyer: customer,
@@ -37,6 +38,7 @@ module.exports = function(order, mappedOrderStatus,shipping){
     current.shippingId = shipping.id;
     current.shippingMethod= `${shipping.mode ? shipping.mode : ''} - ${shipping.shipping_option? shipping.shipping_option.name:''}`,
     current.shippingCost = shipping.shipping_option? shipping.shipping_option.cost:'';
+    current.sellerShippingCost = shipping.shipping_option? shipping.shipping_option.list_cost:'';
     current.tracking_number = shipping.tracking_number;
   }
 
