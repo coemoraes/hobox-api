@@ -36,7 +36,8 @@ exports.findNotSyncedNfe = async (ownerId) =>{
   const orders = await db.collection('orders').find(
     {
       owner: ownerId,
-      'info.nfe': { $exists: true },      
+      'info.nfe': { $exists: true },
+      'info.nfe.key': { $ne: null },
       $or:[
         { nfeStatus: {$exists: false} },
         { nfeStatus: 'error' }
