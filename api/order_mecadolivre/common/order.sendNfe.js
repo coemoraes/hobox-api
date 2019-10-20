@@ -45,13 +45,18 @@ module.exports =  async (marketplace,cb) => {
                 let docXml = new xmldoc.XmlDocument(data);
                 let xmlData = headerXml + docXml.toString();
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${xmlData} \n\n`);
-                let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
-                    siteId: 'MLB'
-                });
-                let shippingStatus = await meliObject.getAsync(`/shipments/${order.shippingId}`,{});
-                logger.info({message:'get nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'get nfe', destiny:'meli', owner: order.owner, shippingResponse: shippingStatus} } );
-                //consult status shipping
-                logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner, response: result} } );
+                let shipping = await meliObject.getAsync(`/shipments/${order.shippingId}`,{});
+                if(shipping.status=='ready_to_ship' && shipping.substatus=='invoice_pending'){
+                    let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
+                        siteId: 'MLB'
+                    });
+                    if(result.status=='200'){
+                       Order.updateNfeStatus(order._id,'sent',result.message);
+                    }else{
+                       Order.updateNfeStatus(order._id,'error',result.message);
+                    }
+                    logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'mercadolivre', owner: order.owner, response: result} } );
+                }
                 controlSync();
             });
         });        

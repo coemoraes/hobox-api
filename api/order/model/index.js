@@ -38,8 +38,8 @@ exports.findNotSyncedNfe = async (ownerId) =>{
       owner: ownerId,
       'info.nfe': { $exists: true },      
       $or:[
-        { nfeSynced: {$exists: false} },
-        { nfeSynced: false }
+        { nfeStatus: {$exists: false} },
+        { nfeStatus: 'error' }
       ]
     }
   ).toArrayAsync();
@@ -78,7 +78,7 @@ exports.updateInfo = async(orderId, infoData, currentMessage) => {
   db.collection('orders').updateAsync({ _id: orderId },
     {
         $set : { info: infoData },
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+        $push: { logs: { dateCreated: new Date(), from:'magento', to:'hobox', message: currentMessage } }
     }
   );
 };
@@ -103,6 +103,17 @@ exports.updateInvoiceStatus = async (orderId, currentInvoice, currentMessage) =>
 
 };
 
+exports.updateNfeStatus = async (orderId, currentStatus, currentMessage) => {
+  db.collection('orders').updateAsync(
+    { _id: orderId },
+    {
+        $set : { nfeStatus: currentStatus },
+        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'mercadolivre', message: currentMessage } }
+    }
+  );
+
+};
+
 exports.updateCanceledStatus = async (orderId, currentStatus, currentMessage) => {
   db.collection('orders').updateAsync(
     { _id: orderId },
@@ -115,15 +126,16 @@ exports.updateCanceledStatus = async (orderId, currentStatus, currentMessage) =>
 };
 
 exports.findForInfo = async (ownerId)=>{
-  let date = new Date(new Date().setDate(new Date().getDate()-45));
+  let date = new Date(new Date().setDate(new Date().getDate()-30));
   const orders = await db.collection('orders').find(
     { 
       owner: ownerId,
       dateCreated: {
         $gte: date
       },
+      'info.nfe': { $exists: false },
       sync:'ok',
-      invoiced: true 
+      invoiced: true
     }
   ).toArrayAsync();
   return orders;
