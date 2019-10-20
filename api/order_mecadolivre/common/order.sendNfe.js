@@ -40,9 +40,10 @@ module.exports =  async (marketplace,cb) => {
                 data += stream;
             });
             res.on('end', async function(){
-                data = data.replace('<?xml version="1.0" encoding="UTF-8"?>','').replace('\n','');
+                const headerXml = '<?xml version="1.0" encoding="UTF-8"?>';
+                data = data.replace(headerXml,'').replace('\n','');
                 let docXml = new xmldoc.XmlDocument(data);
-                let xmlData = docXml.toString();
+                let xmlData = headerXml + docXml.toString();
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${xmlData} \n\n`);
                 let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
                     siteId: 'MLB'
