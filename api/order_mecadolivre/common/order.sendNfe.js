@@ -48,6 +48,9 @@ module.exports =  async (marketplace,cb) => {
                 let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
                     siteId: 'MLB'
                 });
+                let shippingStatus = await meliObject.getAsync(`/shipments/${order.shippingId}`,{});
+                logger.info({message:'get nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'get nfe', destiny:'meli', owner: order.owner, shippingResponse: shippingStatus} } );
+                //consult status shipping
                 logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'meli', owner: order.owner, response: result} } );
                 controlSync();
             });
