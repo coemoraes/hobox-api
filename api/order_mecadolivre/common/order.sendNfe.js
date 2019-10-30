@@ -46,7 +46,7 @@ module.exports =  async (marketplace,cb) => {
                 let xmlData = headerXml + docXml.toString();
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${xmlData} \n\n`);
                 let shipping = await meliObject.getAsync(`/shipments/${order.shippingId}`,{});
-                fs.createWriteStream('./logs/ml_shipping.log', {flags: 'a'}).write(` ${shipping.status} \n\n`);
+                fs.createWriteStream('./logs/ml_shipping.log', {flags: 'a'}).write(` ${shipping.status} - ${shipping.substatus} \n\n`);
                 if(shipping.status=='ready_to_ship' && shipping.substatus=='invoice_pending'){
                     let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
                         siteId: 'MLB'
