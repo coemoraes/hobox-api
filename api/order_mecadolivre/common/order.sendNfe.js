@@ -14,14 +14,14 @@ const xmldoc = require('xmldoc');
 
 //get orders from mercado livre
 module.exports =  async (marketplace,cb) => {
-    let meliObject;
+    let meliObject; 
     let controller = -1;
     let orders = [];
 
     if(isAllowedReceiveOrderFromML(marketplace)){
         meliObject = await mercadolivre.meli(marketplace.settings.accessToken, marketplace.settings.refreshToken);
         orders = await Order.findNotSyncedNfe(marketplace.owner);    
-        controlSync();
+        await controlSync();
         cb(null,'success on send nfe');
 
     }
