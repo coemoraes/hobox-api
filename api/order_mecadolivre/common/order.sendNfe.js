@@ -43,7 +43,7 @@ module.exports =  async (marketplace,cb) => {
                 const headerXml = '<?xml version="1.0" encoding="UTF-8"?>';
                 data = data.replace(headerXml,'').replace('\n','');
                 let docXml = new xmldoc.XmlDocument(data);
-                let xmlData = headerXml + docXml.toString();
+                let xmlData = headerXml + '\n' + docXml.toString();
                 fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${xmlData} \n\n`);
                 let shipping = await meliObject.getAsync(`/shipments/${order.shippingId}`,{});
                 fs.createWriteStream('./logs/ml_shipping.log', {flags: 'a'}).write(` ${shipping.status} - ${shipping.substatus} \n\n`);
