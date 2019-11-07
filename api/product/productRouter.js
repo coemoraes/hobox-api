@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const productHandlers = require('./controller/product.js');
 const productList = require('./controller/product.list');
+const productBulk = require('./controller/product.patch.bulk');
 
 const syncProductMagento = require('./controller/product.sync.magento');
 const syncStocktMagento = require('./controller/product.sync.stock.magento');
@@ -157,6 +158,9 @@ router.get('/',productList);
 //get a specific product
 router.get('/:sku',productHandlers.getProduct);
 
+//update field produts /produts
+router.patch('/',productBulk.patchBulk);
+
 /**
  *@swagger
  * /products/magento/sync:
@@ -192,6 +196,10 @@ router.post('/magento/sync',syncProductMagento);
 
 //sync stock of products
 router.post('/magento/sync/stock',syncStocktMagento);
+
+
+//router.post('/shippingPreferences',sync);
+
 
 
 //sync products

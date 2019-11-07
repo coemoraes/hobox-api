@@ -63,7 +63,7 @@ app.use(function(req,res,next){
   req.db = db;
   req.mercadolivreCredentials = mercadolivreCredentials;
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, PUT');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, PUT, PATCH');
   res.setHeader('Access-Control-Allow-Headers', 'x-access-token, X-Requested-With,content-type, authorization');
   next();
 });
