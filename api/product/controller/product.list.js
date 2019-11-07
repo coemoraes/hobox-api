@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
     req.query.name ? filter.push({ name: {$regex: `.*${req.query.name}.*`, $options: 'i'}}) : null;
     req.query.categories && req.query.categories[0] !=''? filter.push({ 'categories.id': { $all:  req.query.categories } }) : null;
     req.query.status && req.query.status[0]!=''? filter.push({ 'marketplaces.mercadolivre.status': { $in:  req.query.status } }) : null;
-    req.query.freeShipping && req.query.freeShipping =='mercadolivre'? filter.push({ "marketplaces.mercadolivre.shipping.free_shippping": true}) : null;
+    req.query.freeShipping && req.query.freeShipping =='mercadolivre'? filter.push({ "marketplaces.mercadolivre.shipping.free_shipping": true}) : null;
     req.query.offsetFreight? filter.push({offsetFreight: req.query.offsetFreight  }) : null;
 
     let marketplaces =  req.query.marketplaces;
