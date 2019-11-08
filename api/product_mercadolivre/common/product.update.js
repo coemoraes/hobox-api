@@ -22,9 +22,9 @@ module.exports = async function(platform, cb){
 
   async function run(){
     let products = await Product.getProductsForUpdate(platform);
-    products = await products.map( async (item)=> item.price = await apllyOffsetFreight(item) );
-    console.log(products);
-    let mappedProducts = parser.itemToMercadolivre(products,platform.mappedAttributes, platform.mappedCategories);
+    let items = await Promise.all(products.map( async (item)=> item.price = apllyOffsetFreight(item)) );
+    console.log(items);
+    let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
   }
