@@ -75,12 +75,12 @@ module.exports = async function(platform, cb){
   async function apllyOffsetFreight(item){
     meliObjectFreight = await Meli.meli();
     const id = item.marketplaces.mercadolivre.id;
-    const newPrice = item.price;
+    const newPrice = parseFloat(item.price);
     if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
       let shippingInfo = await meliObjectFreight.getAsync(`/items/${id}/shipping_options/free`,{});
       if(shippingInfo.coverage.all_country.list_cost){
         let shippingCost = shippingInfo.coverage.all_country.list_cost;
-        newPrice = item.price + shippingCost;
+        newPrice = newPrice + parseFloat(shippingCost);
       }
       console.log(newPrice);
       console.log(shippingInfo);
