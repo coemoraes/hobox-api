@@ -6,8 +6,7 @@ const helpers = require('./helpers');
 const Product = require('../../product/model');
 
 module.exports = async function(platform, cb){
-  let meliObject = undefined;
-  meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+  let meliObject = null;
 
 
   if(helpers.isAllowedUpdateProductMercadolivre(platform)){
@@ -21,6 +20,7 @@ module.exports = async function(platform, cb){
   }
 
   async function run(){
+    meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let products = await Product.getProductsForUpdate(platform);
     let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
     let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
@@ -73,10 +73,11 @@ module.exports = async function(platform, cb){
   }
   
   async function apllyOffsetFreight(item){
+    meliObjectFreight = await Meli.meli();
     const id = item.marketplaces.mercadolivre.id;
     const newPrice = item.price;
     if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
-      let shippingInfo = await meliObject.getAsync(`/items/${id}/shipping_options/free`,{});
+      let shippingInfo = await meliObjectFreight.getAsync(`/items/${id}/shipping_options/free`,{});
       if(shippingInfo.list_cost){
         let shippingCost = shippingInfo.list_cost;
         newPrice = item.price + shippingCost;
