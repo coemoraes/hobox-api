@@ -23,7 +23,6 @@ module.exports = async function(platform, cb){
   async function run(){
     let products = await Product.getProductsForUpdate(platform);
     let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
-    console.log(items);
     let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
@@ -47,7 +46,6 @@ module.exports = async function(platform, cb){
 
   async function updateInfoItem(item){
     const id = item.id;
-    console.log(item);
     await updateDescriptionItem(item); //update description
     delete item['id'];
     delete item['description'];
@@ -62,7 +60,7 @@ module.exports = async function(platform, cb){
     let resultUpdateItem = null;
     if(idVariation!=null){
       resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,{"price": item.price});
-      console.log('resultUpdateItemMl',resultUpdateItem);
+      //console.log('resultUpdateItemMl',resultUpdateItem);
     }else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
   }
@@ -83,8 +81,8 @@ module.exports = async function(platform, cb){
         let shippingCost = shippingInfo.list_cost;
         newPrice = item.price + shippingCost;
       }
+      console.log(newPrice);
       console.log(shippingInfo);
-      console.log(item);
     }
 
     return newPrice;
