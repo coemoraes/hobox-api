@@ -182,7 +182,10 @@ exports.setManyOffsetFreight = async (ownerId, skus, marketplace) => {
   try {
     await db.collection('product').updateManyAsync(
        { owner: ownerId, sku:  { $in: skus } },
-       { $push: { offsetFreight: marketplace } }
+       { 
+         $push: { offsetFreight: marketplace },
+         $currentDate: { lastModified: true }
+       }
     );
    }catch (err) {
      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',  owner: ownerId, action:'clear product' } });
@@ -194,7 +197,10 @@ exports.unsetManyOffsetFreight = async (ownerId, skus, marketplace) => {
   try {
     await db.collection('product').updateManyAsync(
        { owner: ownerId, sku:  { $in: skus } },
-       { $pull: { offsetFreight: marketplace } }
+       { 
+         $pull: { offsetFreight: marketplace },
+         $currentDate: { lastModified: true }
+       }
     );
    }catch (err) {
      logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',  owner: ownerId, action:'clear product' } });
