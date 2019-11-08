@@ -21,6 +21,7 @@ module.exports = async function(platform, cb){
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let products = await Product.getProductsForUpdate(platform);
+    products = await products.map( async (item)=> await apllyOffsetFreight(item) );
     let mappedProducts = parser.itemToMercadolivre(products,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
@@ -69,6 +70,24 @@ module.exports = async function(platform, cb){
     if(itemCurrent.variations.length == 1)
       return itemCurrent.variations[0].id;
     return null;
+  }
+  
+  async function apllyOffsetFreight(item){
+    const id = item.marketplaces.mercadolivre.id;
+    if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
+      let shippingInfo = await meliObject.getAsync(`/items/${id}/shipping_options/free`,{});
+      if(shippingInfo.list_cost){
+        let shippingCost = shippingInfo.list_cost;
+        const price = item.price + shippingCost;
+        item.price = price;
+      }
+      console.log(shippingInfo);
+      console.log(item);
+      return item;
+    }
+
+    return item;
+
   }
 
 }
