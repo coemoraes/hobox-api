@@ -78,8 +78,8 @@ module.exports = async function(platform, cb){
     const newPrice = item.price;
     if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
       let shippingInfo = await meliObjectFreight.getAsync(`/items/${id}/shipping_options/free`,{});
-      if(shippingInfo.list_cost){
-        let shippingCost = shippingInfo.list_cost;
+      if(shippingInfo.coverage.all_country.list_cost){
+        let shippingCost = shippingInfo.coverage.all_country.list_cost;
         newPrice = item.price + shippingCost;
       }
       console.log(newPrice);
