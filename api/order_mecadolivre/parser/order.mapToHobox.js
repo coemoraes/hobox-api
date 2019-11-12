@@ -21,7 +21,8 @@ module.exports = function(order, mappedOrderStatus,shipping){
     orderItems: order.order_items,
     total: order.total_amount,
     shippingAddress : currentAddress,
-    billingAddress : currentAddress
+    billingAddress : currentAddress,
+    packId : order.pack_id
   };
 
   statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus,order.status);
