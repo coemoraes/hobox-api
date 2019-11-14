@@ -1,6 +1,7 @@
 version: "3"
 
 services:
+
   app:
     build: .
     command: npm start
@@ -36,11 +37,14 @@ services:
     ports:
       - '27017:27017'
     volumes:  
-      - './datadb:/data/db'
+      - 'db-data:/data/db'
     networks:
       - mongo-compose-network   
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
+      
+volumes:
+  db-data:
 
 networks: 
     mongo-compose-network:
