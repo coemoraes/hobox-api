@@ -1,6 +1,7 @@
 version: "3"
 
 services:
+
   app:
     build: .
     command: npm start
@@ -45,6 +46,9 @@ services:
       - mongo-compose-network   
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
+      
+volumes:
+  db-data:
 
 volumes:
   db-data:

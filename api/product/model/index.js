@@ -173,3 +173,47 @@ exports.getProductsForUpdate = async (platform) => {
     }
   }
 };
+
+exports.getProductsFreeShippingMercadolivre = async (platform) => {
+  let listProduct =  await db.collection('product').find(
+   {
+    owner: platform.owner,
+    'marketplaces.mercadolivre': { $exists: true },
+    "marketplaces.mercadolivre.seller_id": platform.settings.seller,
+    "marketplaces.mercadolivre.shipping.free_shippping": true
+   }
+  ).toArrayAsync();
+  return listProduct.length > 0 ? listProduct : [];
+
+};
+
+exports.setManyOffsetFreight = async (ownerId, skus, marketplace) => {
+  console.log('skus',skus);
+  try {
+    await db.collection('product').updateManyAsync(
+       { owner: ownerId, sku:  { $in: skus } },
+       { 
+         $push: { offsetFreight: marketplace },
+         $currentDate: { lastModified: true }
+       }
+    );
+   }catch (err) {
+     logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',  owner: ownerId, action:'clear product' } });
+   }
+
+};
+
+exports.unsetManyOffsetFreight = async (ownerId, skus, marketplace) => {
+  try {
+    await db.collection('product').updateManyAsync(
+       { owner: ownerId, sku:  { $in: skus } },
+       { 
+         $pull: { offsetFreight: marketplace },
+         $currentDate: { lastModified: true }
+       }
+    );
+   }catch (err) {
+     logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox',  owner: ownerId, action:'clear product' } });
+   }
+
+};

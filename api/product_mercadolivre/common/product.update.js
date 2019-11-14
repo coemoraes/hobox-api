@@ -6,7 +6,8 @@ const helpers = require('./helpers');
 const Product = require('../../product/model');
 
 module.exports = async function(platform, cb){
-  let meliObject = undefined;
+  let meliObject = null;
+
 
   if(helpers.isAllowedUpdateProductMercadolivre(platform)){
     try{
@@ -21,7 +22,8 @@ module.exports = async function(platform, cb){
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     let products = await Product.getProductsForUpdate(platform);
-    let mappedProducts = parser.itemToMercadolivre(products,platform.mappedAttributes, platform.mappedCategories);
+    let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
+    let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
   }
@@ -44,7 +46,6 @@ module.exports = async function(platform, cb){
 
   async function updateInfoItem(item){
     const id = item.id;
-    console.log(item);
     await updateDescriptionItem(item); //update description
     delete item['id'];
     delete item['description'];
@@ -59,7 +60,7 @@ module.exports = async function(platform, cb){
     let resultUpdateItem = null;
     if(idVariation!=null){
       resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,{"price": item.price});
-      console.log('resultUpdateItemMl',resultUpdateItem);
+      //console.log('resultUpdateItemMl',resultUpdateItem);
     }else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
   }
@@ -69,6 +70,24 @@ module.exports = async function(platform, cb){
     if(itemCurrent.variations.length == 1)
       return itemCurrent.variations[0].id;
     return null;
+  }
+  
+  async function apllyOffsetFreight(item){
+    meliObjectFreight = await Meli.meli();
+    const id = item.marketplaces.mercadolivre.id;
+    let newPrice = parseFloat(item.price);
+    if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
+      let shippingInfo = await meliObjectFreight.getAsync(`/items/${id}/shipping_options/free`,{});
+      if(shippingInfo.coverage.all_country.list_cost){
+        let shippingCost = shippingInfo.coverage.all_country.list_cost;
+        newPrice = newPrice + parseFloat(shippingCost);
+      }
+      console.log(newPrice);
+      console.log(shippingInfo);
+    }
+
+    return newPrice;
+
   }
 
 }

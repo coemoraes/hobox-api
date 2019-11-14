@@ -29,7 +29,8 @@ module.exports = async (req, res) => {
           price: item.price,
           qty: item.qty,
           status: item.marketplaces && item.marketplaces.mercadolivre? item.marketplaces.mercadolivre.status : 'desconectado',
-          marketplaces: getAllProperties(item.marketplaces)
+          marketplaces: getAllProperties(item.marketplaces),
+          offsetFreight: item.offsetFreight ? item.offsetFreight : []
         }
       }
     );
@@ -52,6 +53,8 @@ module.exports = async (req, res) => {
     req.query.name ? filter.push({ name: {$regex: `.*${req.query.name}.*`, $options: 'i'}}) : null;
     req.query.categories && req.query.categories[0] !=''? filter.push({ 'categories.id': { $all:  req.query.categories } }) : null;
     req.query.status && req.query.status[0]!=''? filter.push({ 'marketplaces.mercadolivre.status': { $in:  req.query.status } }) : null;
+    req.query.freeShipping && req.query.freeShipping =='mercadolivre'? filter.push({ "marketplaces.mercadolivre.shipping.free_shipping": true}) : null;
+    req.query.offsetFreight? filter.push({offsetFreight: req.query.offsetFreight  }) : null;
 
     let marketplaces =  req.query.marketplaces;
 

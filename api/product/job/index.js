@@ -11,7 +11,7 @@ agenda.define('syncProductsMagento', function(job, done) {
 });
 
 ///start jobs
-/* agenda.on('ready', function() {
+ agenda.on('ready', function() {
   agenda.every('15 minutes', 'syncProductsMagento',{});
   agenda.start();
 });
@@ -26,4 +26,4 @@ agenda.define('syncStockMagento', function(job, done) {
 agenda.on('ready', function() {
   agenda.every('15 minutes', 'syncStockMagento',{});
   agenda.start();
-}); */
+}); 
