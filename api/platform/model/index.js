@@ -1,12 +1,19 @@
-const Joi = require('joi');
 const ObjectId = require('mongodb').ObjectId;
 const db = require('../../../service/db');
 const Platform = db.collection('plataform');
+const types = require('./types');
+const schemas = require('./schemas');
 
 
-exports.get = async (ownerId, platforName) => {
+function validate(mappedAttributesTypes, schema){
+  const result = schema.validate(mappedAttributesTypes);
+  return result.error;
+}
+
+
+exports.get = async (ownerId, platformName) => {
     try{
-      let result = await Platform.findOneAsync({ owner: ownerId,'plataform': platforName });
+      let result = await Platform.findOneAsync({ owner: ownerId,'plataform': platformName });
       return  result;
     }catch(err) {
       return {
@@ -17,67 +24,84 @@ exports.get = async (ownerId, platforName) => {
   
 };
 
-exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
-
-  try{
-    const count =  await db.collection('orders').find({ owner: ownerId, $and: filter }).countAsync();
-    const tpages = Math.ceil(count/limit);
-    const orders = await db.collection('orders').find({ owner: ownerId, $and: filter }).sort(sortBy).limit(limit).skip(page).toArrayAsync();
-    return { orders: orders, total: count, pages: tpages }
-  }catch(err){
-    return { error: true, message: err.message }
+exports.setMappedAttributesTypes = async (ownerId, platformId, mappedAttributesTypes = types.MappedAttributesType) => {
+  let validElements = mappedAttributesTypes.map(obj=>validate(obj, schemas.attributesTypes));
+  if(validElements.some(v=>v!=null)){
+    return {
+      error: true,
+      message: validElements
+    };
   }
-
-};
-
-exports.findNotSyncedMagento = async (ownerId) =>{
-  const orders = await db.collection('orders').find(
-    {
-      owner: ownerId,
-      $or:[
-        { sync: {$exists: false} },
-        { sync:'error' },
-        { sync:'pending' }
-      ]
+  try{
+    let result = await Platform.updateAsync(
+      { owner: ownerId,'_id': platformId },
+      {
+        $set:{
+          mappedAttributesTypes: mappedAttributesTypes
+        }
+      },
+      { upsert: false }
+    );
+    return  result;
+  }catch(err) {
+    return {
+      error: true,
+      message: err.message
     }
-  ).toArrayAsync();
-
-  return orders;
-
+  }
 };
 
-exports.updateSyncStatus = async(orderId, currentSync, hoboxCode, currentMessage) => {
-  db.collection('orders').updateAsync({ _id: orderId },
-    {
-        $set : { sync: currentSync, code: hoboxCode},
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+exports.setMappedOrderStatus = async (ownerId, platformId, mappedOrderStatus = types.MappedOrderStatusType) => {
+  let validElements = mappedOrderStatus.map(obj=>validate(obj, schemas.orderStatus));
+  if(validElements.some(v=>v!=null)){
+    return {
+      error: true,
+      message: validElements
+    };
+  }
+  try{
+    let result = await Platform.updateAsync(
+      { owner: ownerId,'_id': platformId },
+      {
+        $set:{
+          mappedOrderStatus: mappedOrderStatus
+        }
+      },
+      { upsert: false }
+    );
+    return  result;
+  }catch(err) {
+    return {
+      error: true,
+      message: err.message
     }
-  );
+  }
 };
 
-exports.updateInvoiceStatus = async (orderId, currentInvoice, currentMessage) => {
-  db.collection('orders').updateAsync(
-    { _id: orderId },
-    {
-        $set : { invoiced: currentInvoice },
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+
+exports.setAmazonPlatform = async(ownerId, settings)=>{
+  const invalidElements = validate(settings, schemas.amazonPlatform);
+  if(invalidElements == null){
+    try{
+      let result = await db.collection('plataform').updateOneAsync(
+        { owner: ownerId, plataform:'amazon' },
+        { $set: {settings: settings} },
+        { upsert: true }
+      );
+      if(result.result.upserted){
+        return {message: 'created', upserted: result.result.upserted }
+      }
+      return {message:'updated' };
+    }catch(err){
+      return {
+        error: true,
+        message: err.message
+      };
     }
-  );
-
-};
-
-exports.findForInvoice = async (ownerId)=>{
-  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'processing', sync:'ok', $or:[ { invoiced: false },{ invoiced: { $exists: false } }] }).toArrayAsync();
-  return orders;
-};
-
-exports.updateOrder = (ownerId, order, cb) =>{
-  db.collection('orders').update(
-    { id: order.id, owner: ownerId },
-    { $set: order,
-      $setOnInsert: { sync:'pending' }
-    },
-    { upsert: true },
-    cb
-  );
-};
+  }else{
+    return {
+      error: true,
+      message: invalidElements
+    };
+  }
+}

@@ -26,8 +26,8 @@ const getCategories = require('./category/getCategories');
 const platformSave = require('./platform/save');
 const platformStatus = require('./platform/getServiceStatus');
 const getAttributes =  require('./attribute/getAttributes');
-
-
+const getTypes =  require('./type/getTypes');
+const getMappedTypes =  require('./platform/getMappedAttributesTypes');
 
 
 router.post('/platform',platformSave);
@@ -49,6 +49,10 @@ router.get('/reports/:id',getReportsId);
 router.get('/product',getProduct);
 router.get('/categories',getCategories);
 router.get('/attributes',getAttributes);
+router.get('/types',getTypes.request);
+router.get('/mappedTypes',getMappedTypes);
+
+
 
 
 

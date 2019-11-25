@@ -55,16 +55,12 @@ const parseComplexTypeToArray = (att) => {
   let basePath = att["xsd:complexType"][0]["xsd:sequence"][0]["xsd:element"];
   let complexAttribute = basePath;
   let parsedAttributes = complexAttribute.map(handleAttributes);
-  //console.log('complex case',parsedAttributes);
   let handledAttributes = [];
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
 
   parsedAttributes = handledAttributes.map(a=>{
-    return a && a.name ?{ name:att["$"]["name"]+"_"+a.name, label: a.name, options: a.options, 'teste':a.roger} : a
+    return a && a.name ?{ name:att["$"]["name"]+"_"+a.name, label: a.name, options: a.options, 'type':a.type} : a
   });
-
-  //console.log('parserd',parsedAttributes);
-
   let result = [];
   parsedAttributes.map(a=> Array.isArray(a)? result = result.concat(a): result.push(a));
 
@@ -82,7 +78,7 @@ const parseSimpleTypeEnumerationToCommon = (attribute) => {
     name: attributeName,
     label: attributeName,
     options: options,
-    'roger': 'parseSimple'
+    'type': 'Simple'
   }  
 
 }
@@ -91,10 +87,6 @@ const parseRefTypeAttributeToCommon = (attribute)=> {
   let elementBaseType = amazonBaseFileContent["xsd:schema"]["xsd:element"];
   if(!!elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]))
     return handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]));
-}
-
-const handleBaseType = (type) =>{
-
 }
 
 const parseBaseTypeAttributeToCommon = (attribute)=> {
@@ -111,7 +103,7 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
         name: attribute['$']['name'],
         label: attribute['$']['name'],
         options: options,
-        'roger':'noComplex'
+        'type':'noComplex'
     }
   }
   else if(attributeTypeComplex){
@@ -119,14 +111,12 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
     if(attributeTypeComplex["xsd:sequence"]){
       let temp = attributeTypeComplex["xsd:sequence"][0]["xsd:element"];
       return temp.map(t=> {
-        console.log('att',attribute['$']['name']);
-        console.log('rogeres',t["$"]["name"]+'+'+t["$"]["type"]);
-         return t["$"]["name"] ?
+               return t["$"]["name"] ?
             { 
               'name':attribute['$']['name']+'_'+t["$"]["name"],
               'label': attribute['$']['name']+'_'+t["$"]["name"],
               options:null,
-              roger: t["$"]["type"]
+              type: t["$"]["type"]
             }
           :
             { 
@@ -134,7 +124,7 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
               name: attribute['$']['name']+'_'+handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).name,
               label: attribute['$']['name']+'_'+handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).label,
               options: handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == t['$']["ref"])).options,
-              roger: t["$"]["type"]
+              type: t["$"]["type"]
             }
           
       });
@@ -143,7 +133,7 @@ const parseBaseTypeAttributeToCommon = (attribute)=> {
       name: attribute['$']['name'],
       label: attribute['$']['name'],
       options: options,
-      roger: attribute['$']['type']
+      type: attribute['$']['type']
     }
   }
   else
@@ -156,8 +146,7 @@ const parseNativeTypeAttributesToCommon = (attribute) => {
     name: attributeName,
     label: attributeName,
     options: null,
-    'roger': 'parseNative'
-
+    'type': 'Native'
   }  
 
 }
@@ -201,17 +190,13 @@ module.exports = async (req, res) => {
   const productFilePath = './api/amazon/data/Product/Product.xsd';
   let jsonContent = await readFileAsync(productFilePath);
   let attributes = getListAttributes(jsonContent);
- // console.log('before attr',attributes);
   let parsedAttributes = await attributes.map(handleAttributes);
   let handledAttributes = [];
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
   handledAttributes = handledAttributes.map(adjustAttributes);
-  //console.log('teste',handledAttributes);
   return res.json(handledAttributes.filter(a=>a!=null));
 
-
-  return res.json(handledAttributes.filter(a=>a!=null).sort((a, b) => (a.name > b.name) ? 1 : -1));
-
+  //return res.json(handledAttributes.filter(a=>a!=null).sort((a, b) => (a.name > b.name) ? 1 : -1));
 };
 
 

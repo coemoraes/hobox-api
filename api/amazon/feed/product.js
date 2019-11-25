@@ -13,8 +13,18 @@ module.exports = async (req,res) => {
     return res.send('platform is not exist');
   const mappedCategories = platform.mappedCategories;
   const mappedAttributes = platform.mappedAttributes;
+  const mappedAttributesTypes = platform.mappedAttributesTypes;
+
   let productsForSend = await Product.findByOwnerAndSkus(ownerId,selectedProductsSkus);
-  const productsParsed = parser.itemToAmazon(productsForSend,mappedAttributes,mappedCategories);
+  const productsParsed = parser.itemToAmazon(
+    {
+      products: productsForSend,
+      mappedAttributesMarketplace: mappedAttributes,
+      mappedCategories: mappedCategories,
+      mappedAttributesTypes: mappedAttributesTypes
+     }
+  );
+  
   fse.writeFileSync('api/amazon/feed/sample.txt',productsParsed,'UTF-8');
 
   console.log(productsParsed);

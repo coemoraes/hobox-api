@@ -5,8 +5,7 @@ const mapOptions = (options, value)=>{
     return options.reduce((option, current)=> current.value==value? option = current.ml: option,'');
 }
 
-//return value of attribute
-const mappingAttributes = (mappedAt, attributes) =>{
+const getAttributeValue = (mappedAt, attributes) =>{
     let value = attributes.reduce((acum, current)=>current.key==mappedAt.hoboxName? acum=current.value: acum,'');
     if(mappedAt.options){
      value = mapOptions(mappedAt.options,value);
@@ -14,8 +13,18 @@ const mappingAttributes = (mappedAt, attributes) =>{
     return value;
 }
 
+const getBaseAttribute = (mappedAt,attributesTypes) =>{
+  let base = attributesTypes.filter(type=>type.attributeType==mappedAt.type);
+  return  base.length > 0 ? 
+    {
+      name: base[0].baseName,
+      value: base[0].value
+    }
+    : null;
+}
 
-const mapCategories = (item,mappedCategories) => {
+
+const mapCategoriesToAmazon = (item,mappedCategories) => {
     let reducer  = function(cat,current){
       for(let i = 0; i < item.categories.length;i++){
         if(item.categories[i].id == current.hobox)
@@ -31,11 +40,10 @@ const mapCategories = (item,mappedCategories) => {
   
 };
 
-const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) =>{
-    let categoryMapped = mapCategories(item,mappedCategories);
-
-    //let itemId = getItemId(item);  
-  
+const mapItemforMarketplace = ({item, mappedAttributes, mappedCategories, mappedAttributesTypes}) =>{
+    //console.log(mappedAttributes); //verificar estrutura de atributos
+    //console.log(mappedAttributesTypes);
+    let itemCategory = mapCategoriesToAmazon(item,mappedCategories);  
      let itemMapped =  mappedAttributes.map((mappedAt) => {
      if(defaultFields.includes(mappedAt.hoboxName)){
         return {
@@ -46,7 +54,8 @@ const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) =>{
       else
         return {
           name:mappedAt.marketplaceName,
-          value: mappingAttributes(mappedAt, item.attributes)
+          value: getAttributeValue(mappedAt, item.attributes),
+          base: getBaseAttribute(mappedAt,mappedAttributesTypes)
         }
     });
 
@@ -56,22 +65,21 @@ const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) =>{
     } */
     itemMapped = itemMapped.filter(e=>e.value.length > 0);
     itemMapped.splice(1,0,{ name: 'StandardProductID_Type', value: 'EAN' });//define type)
-    itemMapped.push(categoryMapped);//add category mapped
+    itemMapped.push(itemCategory);//add category mapped
     //itemId ? itemMapped.push(itemId) : null; //add id of product if exist on mercado livre
     //console.log('mapped',itemMapped);
     return itemMapped;
 };
 
-const writeComplexElement = (complexElement,value) => {
+const writeComplexElement = (complexElement,value,base) => {
   let content = '\n';
   for(let j = 1;j < complexElement.length;j++){
-    content = content + `\t<${complexElement[j]}>`;
+    content = content + `\t<${complexElement[j]} ${j==complexElement.length-1 ? getBaseValueForXml(base) : ''}>`;
   }
   content= content + value;
   for(let j = complexElement.length-1;j > 0;j--){
     content= content + `</${complexElement[j]}>`;
   }
-  //console.log('content',content);
   return content;
 }
 
@@ -100,7 +108,9 @@ const footerMessage = () =>{
   return  ` </Product>\n </Message>`;
 }
 
-const convertCategoryToXml = (value) => {
+const convertCategoryToXml = (value=[]) => {
+  if(value==null)
+    return;
   let categoryContent = "\n";
   let categories = value.split("/");
   categories.push(categories[categories.length-1]);
@@ -114,14 +124,18 @@ const convertCategoryToXml = (value) => {
   return categoryContent;
 
 }
+
+const getBaseValueForXml = (base) =>{
+  return base!=null? `${base.name}="${base.value}"`: "";
+};
   
 const jsonToXml = (itemsJson) => {
-  //console.log('ante',itemsJson);
   let contentXml = [];
   for(let i = 0; i < itemsJson.length; i++ ){
     let parents = [];
     let complexElements=[];
     let complexElementsValues = [];
+    let complexElementsBase = [];
 
     contentXml = contentXml + headerMessage(i+1);
 
@@ -130,6 +144,7 @@ const jsonToXml = (itemsJson) => {
       if(childElement.length > 1){
         complexElements.push(childElement);
         complexElementsValues.push(itemsJson[i][elem]['value']);
+        complexElementsBase.push(itemsJson[i][elem]['base']);
         if(!parents.includes(childElement[0]))
           parents.push(childElement[0]);
       }
@@ -149,7 +164,7 @@ const jsonToXml = (itemsJson) => {
           contentXml = contentXml + `<${parents[p]}>`;
           for(let c = 0;c < complexElements.length; c++){
             if(parents[p]==complexElements[c][0])
-              contentXml = contentXml + writeComplexElement(complexElements[c],complexElementsValues[c]);     
+              contentXml = contentXml + writeComplexElement(complexElements[c],complexElementsValues[c],complexElementsBase[c]);     
           }
           contentXml= contentXml+`\n</${parents[p]}>\n`;
           isShouldSkip = true;
@@ -163,8 +178,10 @@ const jsonToXml = (itemsJson) => {
 
       if(childElement[0]=="ProductData")
           contentXml = contentXml + `<${itemsJson[i][elem]['name']}>${convertCategoryToXml(itemsJson[i][elem]['value'])}</${itemsJson[i][elem]['name']}>\n`;
-        else
-          contentXml = contentXml + `<${itemsJson[i][elem]['name']}>${itemsJson[i][elem]['value']}</${itemsJson[i][elem]['name']}>\n`;
+      else
+          contentXml = contentXml + `<${itemsJson[i][elem]['name']} ${getBaseValueForXml(itemsJson[i][elem]['base'])}>${itemsJson[i][elem]['value']}</${itemsJson[i][elem]['name']}>\n`;
+      
+       console.log('xml',itemsJson[i][elem]);
     }
 
     contentXml = contentXml + footerMessage();
@@ -175,17 +192,19 @@ const jsonToXml = (itemsJson) => {
 }
 
 
-exports.itemToAmazon = (products, mappedAttributesMarketplace, mappedCategories, configuration=null) =>{
-    let itemsMapped = products.map(item=>mapItemforMarketplace(item, mappedAttributesMarketplace,mappedCategories));
-    //console.log('mapedd',itemsMapped);
-    return jsonToXml(itemsMapped);
-
-    
-    
-   /*  mapItemToAmazonFormat
-    mapAttributes
-    mapCategories */
-
+exports.itemToAmazon = ({products=[], mappedAttributesMarketplace=[], mappedCategories=[], mappedAttributesTypes=[], configuration=null}) =>{
+  const parameters = (product) => {
+    return { 
+      item: product,
+      mappedAttributes:mappedAttributesMarketplace,
+      mappedCategories: mappedCategories,
+      mappedAttributesTypes: mappedAttributesTypes
+    }
+  }  
+  let itemsMapped = products.map(item=>mapItemforMarketplace(parameters(item)));
+  //console.dir(itemsMapped,{ depth: null});
+  return jsonToXml(itemsMapped);
+  
 
 
 }

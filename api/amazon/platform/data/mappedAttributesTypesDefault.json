@@ -1,0 +1,418 @@
+[ 
+    {
+        "baseName" : "currency",
+        "value" : "USD",
+        "attributeType" : "CurrencyAmount"
+    }, 
+    {
+        "baseName" : "currency",
+        "value" : "USD",
+        "attributeType" : "PositiveCurrencyAmount"
+    }, 
+    {
+        "baseName" : "unitOfMeasure",
+        "value" : "BTU",
+        "attributeType" : "EnergyRatingType"
+    }, 
+    {
+        "baseName" : "unitOfMeasure",
+        "value" : "square-m",
+        "attributeType" : "AreaDimension"
+    }, 
+    {
+        "baseName" : "unitOfMeasure",
+        "value" : "square-m",
+        "attributeType" : "AreaDimensionOptionalUnit"
+    }, 
+    {
+        "baseName" : "unitOfMeasure",
+        "value" : "cubic_feet_per_minute",
+        "attributeType" : "AirFlowDisplacementDimension"
+    },
+    {
+        "attributeType": "BurnTimeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"minutes"
+    },
+    {
+        "attributeType": "CurencyDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"BRL"
+    },
+    {
+        "attributeType": "LengthDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "LengthDimensionOptionalUnit",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "LengthIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "OptionalLengthIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "LuminancePositiveIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"lumens"
+    },
+    {
+        "attributeType": "LuminanceIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"lumens"
+    },
+    {
+        "attributeType": "LuminanceDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"lumens"
+    },
+    {
+        "attributeType": "VolumeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"cubic-cm"
+    },
+    {
+        "attributeType": "VolumeIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"cubic-cm"
+    },
+    {
+        "attributeType": "VolumeRateDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"milliliters per second"
+    },
+    {
+        "attributeType": "WeightDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"GR"
+    },
+    {
+        "attributeType": "WeightIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"GR"
+    },
+    {
+        "attributeType": "JewelryLengthDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"MM"
+    },
+    {
+        "attributeType": "JewelryWeightDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"GR"
+    },
+    {
+        "attributeType": "PositiveWeightDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"GR"
+    },
+    {
+        "attributeType": "PositiveNonZeroWeightDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"GR"
+    },
+    {
+        "attributeType": "DegreeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"degrees"
+    },
+    {
+        "attributeType": "MemorySizeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"MB"
+    },
+    {
+        "attributeType": "MemorySizeIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"MB"
+    },
+    {
+        "attributeType": "FrequencyDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"KHz"
+    },
+    {
+        "attributeType": "FrequencyIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"KHz"
+    },
+    {
+        "attributeType": "AmperageDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"amps"
+    },
+    {
+        "attributeType": "ResistanceDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"ohms"
+    },
+    {
+        "attributeType": "TimeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"sec"
+    },
+    {
+        "attributeType": "StringTimeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"sec"
+    },
+    {
+        "attributeType": "BatteryLifeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"hours"
+    },
+    {
+        "attributeType": "TimeIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"sec"
+    },
+    {
+        "attributeType": "DateIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"days"
+    },
+    {
+        "attributeType": "SubscriptionTermDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"days"
+    },
+    {
+        "attributeType": "SunProtectionDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"sun_protection_factor"
+    },
+    {
+        "attributeType": "AssemblyTimeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"minutes"
+    },
+    {
+        "attributeType": "AgeRecommendedDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"years"
+    },
+    {
+        "attributeType": "MinimumAgeRecommendedDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"years"
+    },
+    {
+        "attributeType": "BatteryPowerIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"milliamp_hours"
+    },
+    {
+        "attributeType": "BatteryPowerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"milliamp_hours"
+    },
+    {
+        "attributeType": "LuminiousIntensityDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"candela"
+    },
+    {
+        "attributeType": "VoltageDecimalDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"volts"
+    },
+    {
+        "attributeType": "VoltageIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"volts"
+    },
+    {
+        "attributeType": "VoltageIntegerDimensionOptionalUnit",
+        "baseName" : "unitOfMeasure",
+        "value":"volts"
+    },
+    {
+        "attributeType": "WattageIntegerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"watts"
+    },
+    {
+        "attributeType": "WattageDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"watts"
+    },
+    {
+        "attributeType": "WattageDimensionOptionalUnit",
+        "baseName" : "unitOfMeasure",
+        "value":"watts"
+    },
+    {
+        "attributeType": "MillimeterDecimalDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"millimeters"
+    },
+    {
+        "attributeType": "NoiseLevelDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"dBA"
+    },
+    {
+        "attributeType": "TemperatureDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"C"
+    },
+    {
+        "attributeType": "StringTemperatureDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"C"
+    },
+    {
+        "attributeType": "TemperatureRatingDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"degrees-celsius"
+    },
+    {
+        "attributeType": "ClothingSizeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "StringLengthOptionalDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "StringLengthDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "CurrentDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"mA"
+    },
+    {
+        "attributeType": "ForceDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"newtons"
+    },
+    {
+        "attributeType": "HardnessDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"brinnell"
+    },
+    {
+        "attributeType": "SweetnessAtHarvestDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"brix"
+    },
+    {
+        "attributeType": "VineyardYieldDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"tons"
+    },
+    {
+        "attributeType": "AlcoholContentDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"percent_by_volume"
+    },
+    {
+        "attributeType": "TorqueType",
+        "baseName" : "unitOfMeasure",
+        "value":"foot-lbs"
+    },
+    {
+        "attributeType": "ZoomDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"x"
+    },
+    {
+        "attributeType": "PixelDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"pixels"
+    },
+    {
+        "attributeType": "PressureDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"bars"
+    },
+    {
+        "attributeType": "OpticalPowerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"diopters"
+    },
+    {
+        "attributeType": "PowerDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"watts"
+    },
+    {
+        "attributeType": "ResolutionDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"megapixels"
+    },
+    {
+        "attributeType": "OptionalResolutionDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"megapixels"
+    },
+    {
+        "attributeType": "ApertureDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"f"
+    },
+    {
+        "attributeType": "ContinuousShootingDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"frames"
+    },
+    {
+        "attributeType": "EnergyConsumptionDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"kilowatt_hours"
+    },
+    {
+        "attributeType": "SpeedDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"feet_per_minute"
+    },
+    {
+        "attributeType": "MagnificationDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"multiplier_x"
+    },
+    {
+        "attributeType": "OptionalMagnificationDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"multiplier_x"
+    },
+    {
+        "attributeType": "NeckSizeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "CycleLengthDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"CM"
+    },
+    {
+        "attributeType": "BootSizeDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"adult_us"
+    },
+    {
+        "attributeType": "DensityDimension",
+        "baseName" : "unitOfMeasure",
+        "value":"grams_per_square_meter"
+    },
+    {
+        "attributeType": "CapacityUnit",
+        "baseName" : "unitOfMeasure",
+        "value":"cubic_centimeters"
+    } 
+       
+]

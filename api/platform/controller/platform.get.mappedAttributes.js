@@ -18,7 +18,7 @@ module.exports = function(req, res){
                   res.status(200).json(plataform.mappedAttributes);
               }
               else
-                  res.status(400).send('error');
+                  res.status(200).json([]);
           }
       }
   );

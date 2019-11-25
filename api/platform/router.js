@@ -162,6 +162,8 @@ router.put('/:id/syncConfig',settingHandlers.updateSyncConfig);
 
 
 router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
+router.put('/:id/attributesTypes',settingHandlers.updateMappedAttributesTypes);
+
 router.get('/:id/mapped-attributes',settingHandlers.getMappedAttributes);
 
 
