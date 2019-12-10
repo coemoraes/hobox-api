@@ -7,7 +7,7 @@ const Product = require('../../product/model');
 
 module.exports = async function(platform, cb){
   let meliObject = null;
-
+  let meliObjectFreight = null;
 
   if(helpers.isAllowedUpdateProductMercadolivre(platform)){
     try{
@@ -19,10 +19,15 @@ module.exports = async function(platform, cb){
     cb('Verifique as configurações de sincronização',null);
   }
 
+  const AsyncGetNewPrice = async (item) => {
+    return await apllyOffsetFreight(item);
+  }
+
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+    meliObjectFreight = await Meli.meli();
     let products = await Product.getProductsForUpdate(platform);
-    let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
+    let items = await Promise.all(products.map( async (item)=> {item.price = await AsyncGetNewPrice(item); return item;}) );
     let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
@@ -33,7 +38,7 @@ module.exports = async function(platform, cb){
   }
 
   async function sendApi(items){
-    await Promise.all(items.map( item => AsyncUpdate(item) ));
+    await Promise.all(items.map( async item => await AsyncUpdate(item) ));
     common.sync(platform, async (err,res)=>   cb(null,items));
 
   }
@@ -52,6 +57,7 @@ module.exports = async function(platform, cb){
     delete item['category_id'];
     //delete item['pictures'];
     delete item['shipping'];
+    delete item['shipping.local_pick_up'];
     delete item['condition'];
     delete item['status'];
     delete item.available_quantity;
@@ -73,7 +79,6 @@ module.exports = async function(platform, cb){
   }
   
   async function apllyOffsetFreight(item){
-    meliObjectFreight = await Meli.meli();
     const id = item.marketplaces.mercadolivre.id;
     let newPrice = parseFloat(item.price);
     if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
