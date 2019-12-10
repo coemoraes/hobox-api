@@ -11,7 +11,7 @@ module.exports = function(req, res){
   db.collection('plataform').update(
       { _id: id, owner: ownerId },
       {
-          $set:{ mappedAttributes: attributesUpdated }
+          $addToSet:{ mappedAttributes: { $each: attributesUpdated } }
       },
       function(err, result) {
           if (err) {
