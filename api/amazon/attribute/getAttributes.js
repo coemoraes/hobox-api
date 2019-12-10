@@ -4,12 +4,18 @@ var parser = new xml2js.Parser();
 let Promise = require("bluebird");
 
 let amazonBaseFileContent = null;
+let jsonContentAttributes = null;
 
 Promise.promisifyAll(fs);
 Promise.promisifyAll(parser);
 
-const getListAttributes = (jsonContent) => {
-  let baseNode = jsonContent["xsd:schema"][ "xsd:element"][0]["xsd:complexType"][0]["xsd:sequence"][0]["xsd:element"];
+const getListAttributes = (jsonContent, category) => {
+  const base = jsonContent["xsd:schema"][ "xsd:element"];
+  let queryByCatetory = base.filter(a=>a['$']['name']==category);
+  console.log('nivel 1',category)
+  if(queryByCatetory.length < 1)
+    return base;
+  let baseNode = queryByCatetory[0]["xsd:complexType"][0]["xsd:sequence"][0]["xsd:element"];
   return baseNode;
 }
 
@@ -85,15 +91,27 @@ const parseSimpleTypeEnumerationToCommon = (attribute) => {
 
 const parseRefTypeAttributeToCommon = (attribute)=> {
   let elementBaseType = amazonBaseFileContent["xsd:schema"]["xsd:element"];
+  let elementFromCurrentFile = jsonContentAttributes["xsd:schema"]["xsd:element"];
   if(!!elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]))
     return handleAttributes(elementBaseType.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]));
+  else if(!!elementFromCurrentFile.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]))
+    return handleAttributes(elementFromCurrentFile.find((elem)=> elem["$"]["name"] == attribute['$']["ref"]));
+}
+
+const getAttributeTypeByFileContent = (fileContent,attribute) => {
+  console.log(fileContent);
+  if(fileContent["xsd:schema"]["xsd:simpleType"])
+    return fileContent["xsd:schema"]["xsd:simpleType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
+ /*  else if(fileContent["xsd:schema"]["xsd:complexType"])
+    return fileContent["xsd:schema"]["xsd:complexType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]); */
 }
 
 const parseBaseTypeAttributeToCommon = (attribute)=> {
    let options=null;
-
    let elementBaseType = amazonBaseFileContent["xsd:schema"]["xsd:element"];
-   let attributeType = amazonBaseFileContent["xsd:schema"]["xsd:simpleType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
+   let attributeType = getAttributeTypeByFileContent(jsonContentAttributes,attribute);
+   if(!attributeType)
+    attributeType = getAttributeTypeByFileContent(amazonBaseFileContent,attribute);
    let attributeTypeComplex = amazonBaseFileContent["xsd:schema"]["xsd:complexType"].find((elem)=> elem["$"]["name"] == attribute['$']["type"]);
    if(attributeType){
     if(attributeType['xsd:restriction'][0]['xsd:enumeration'])
@@ -184,16 +202,44 @@ const adjustAttributes = (attribute) => {
   
 }
 
+const parseCategoryToArray = (categorySelected) =>{
+  if(!categorySelected)
+    return [];
+  let splittedCategory = categorySelected.split('-');
+  if(splittedCategory.length < 1)
+    splittedCategory.push(category);
+
+  return splittedCategory;   
+}
+
+const getFileAttributesByCategory = (category=undefined) => {
+  console.log('teste2',category);
+  let filePath = './api/amazon/data/Product/Product.xsd';
+  if(category!=undefined){
+    filePath =  `./api/amazon/data/Category/${category}.xsd`;
+  }
+
+  return filePath;
+
+};
+
 module.exports = async (req, res) => {
+  const categorySelected = req.query.category;
   const amazonBaseFilePath = './api/amazon/data/Core/amzn-base.xsd';
-  amazonBaseFileContent = await readFileAsync(amazonBaseFilePath);  
-  const productFilePath = './api/amazon/data/Product/Product.xsd';
-  let jsonContent = await readFileAsync(productFilePath);
-  let attributes = getListAttributes(jsonContent);
+  amazonBaseFileContent = await readFileAsync(amazonBaseFilePath);
+  //const productFilePath = './api/amazon/data/Product/Product.xsd';
+  //const productFilePath = './api/amazon/data/Category/CE.xsd';
+  //console.log('teste',categorySelected);
+  const categoryArray = parseCategoryToArray(categorySelected);
+  const attributesFilePath = getFileAttributesByCategory(categoryArray[0]);
+  console.log('filepath',attributesFilePath);
+  jsonContentAttributes = await readFileAsync(attributesFilePath);
+  let attributes = getListAttributes(jsonContentAttributes, categoryArray[1]);
   let parsedAttributes = await attributes.map(handleAttributes);
   let handledAttributes = [];
   parsedAttributes.map(a=> Array.isArray(a)? handledAttributes = handledAttributes.concat(a): handledAttributes.push(a));
   handledAttributes = handledAttributes.map(adjustAttributes);
+  console.log(handledAttributes);
   return res.json(handledAttributes.filter(a=>a!=null));
 
   //return res.json(handledAttributes.filter(a=>a!=null).sort((a, b) => (a.name > b.name) ? 1 : -1));
