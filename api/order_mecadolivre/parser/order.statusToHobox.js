@@ -2,7 +2,7 @@ module.exports = (mappedOrderStatus, statusOrder, statusShipping ='') =>{
   let size = mappedOrderStatus.length;
   let currentStatus = undefined;
   for(let i=0; i<size; i++){
-      if(mappedOrderStatus[i].status === statusShipping){
+      if(mappedOrderStatus[i].status === statusShipping && statusShipping!="cancelled" ){
            currentStatus = mappedOrderStatus[i].hobox;
            return currentStatus;
       }
