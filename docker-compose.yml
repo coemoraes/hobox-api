@@ -4,14 +4,17 @@ services:
 
   app:
     build: .
-    command: npm start
+    #command: nodemon bin/www 
     restart: always
     links:
       - mongo
+    expose:
+      - 3000
     ports: 
-      - "3000:3000"
+      - 3000:3000
     volumes: 
-      - ".:/usr/app"
+      - .:/usr/src/app
+      - node-modules:/usr/src/app/node_modules
     depends_on: 
      - mongo
     networks:
@@ -42,9 +45,15 @@ services:
       - mongo-compose-network   
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
+
+  mongo-seed:
+    build: ./mongo-seed
+    links:
+      - mongo
       
 volumes:
   db-data:
+  node-modules:
 
 networks: 
     mongo-compose-network:
