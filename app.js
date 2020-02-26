@@ -38,8 +38,6 @@ var db = require('./service/db');
 var helmet = require('helmet');
 
 var app = express();
-
-
 app.set('view engine', 'jade');
 
 // uncomment after placing your favicon in /public

@@ -3,6 +3,8 @@ const db = require('../../service/db');
 bcrypt = require('bcrypt-nodejs');
 const ObjectId = require('mongodb').ObjectId;
 const crypto = require('crypto');
+const Role = require('../../helpers').role;
+
 
 let type = {
     email : !undefined,
@@ -11,11 +13,13 @@ let type = {
     lastname: !undefined
 };
 
+
 const schema = Joi.object().keys({
     name: Joi.string().min(3).max(50).required(),
     lastname: Joi.string().min(3).max(50).required(),
     password: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required(),
-    email: Joi.string().email().required()
+    email: Joi.string().email().required(),
+    rule: Joi.string().required()
 }).with('email', 'password');
 
 
@@ -162,7 +166,7 @@ exports.hardDeleteAccount = async() =>{
 exports.addUser = async (User=type) => {
     let salt = bcrypt.genSaltSync(10);
     let hash_password = bcrypt.hashSync(User.password, salt);
-    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname });
+    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname, rule });
     if(valid!= null){
       return {
         type: false,
@@ -193,7 +197,8 @@ exports.getUserList = async() => {
      return users.map(function(item){
         return {
             _id: item._id,
-            name: item.fullName,
+            name: item.name,
+            lastname: item.lastname,
             email: item.email
         }
      });
@@ -411,7 +416,7 @@ exports.setNewPasswordReset = async (token,newPassword) => {
             },
             {
                 $set:{
-                    hashPassword: bcrypt.hashSync(newPassword, salt),
+                    password: bcrypt.hashSync(newPassword, salt),
                     resetPasswordToken: undefined,
                     resetPasswordExpires: undefined
                 }
