@@ -127,8 +127,9 @@ function clearItems(items){
     delete item.weight;
     delete item.promotional_price;
     item['currency_id'] ='BRL';
-    item['description'] = { "plain_text" : item.description }
+    item['description'] = { "plain_text" : item.description.replace(/<[^>]*>?/gm, '') }
     //item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
+    //console.log('item complete',item);
     return item;
   });
 
