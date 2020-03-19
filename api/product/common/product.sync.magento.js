@@ -27,7 +27,7 @@ module.exports = async function(platform,isFullSync=false,callback){
   async function resolveAllRequest() {
     let result = [];
     let res = await request(0);
-    let pageTotal = res.total/res.limit;       
+    let pageTotal = Math.ceil(res.total/res.limit);
     for(let page=0;page<=pageTotal;page++){
         result[page] = await request(page);
     }
