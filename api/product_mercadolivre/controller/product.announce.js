@@ -48,7 +48,9 @@ module.exports = async function(req, res){
 
   async function updateListingType(item){
     const id = item.id;
-    let result = await meliObject.postAsync(`/items/${id}/listing_type`,{'id': item.listing_type_id});
+    let result=null;
+    if(item.listing_type_id!=null)
+      result = await meliObject.postAsync(`/items/${id}/listing_type`,{'id': item.listing_type_id});
     //console.log('update listing on announce',result);
     return;
   }
@@ -73,7 +75,7 @@ module.exports = async function(req, res){
     delete item['id'];
     delete item['description'];
     delete item.listing_type_id;
-    delete item.status;
+    item.status='active';
     let result = await meliObject.putAsync(`/items/${id}`,item);
     if(result.id){
       generalResult.push(`${item.seller_custom_field} - Anúncio atualizado com sucesso.`);
@@ -113,7 +115,7 @@ module.exports = async function(req, res){
     syncLog.log(params);
   }
 
-  async function closeAnnounce(item){
+/*   async function closeAnnounce(item){
     const id = item.id;
     let result = await meliObject.putAsync(`/items/${id}`,{status: 'closed'});
     if(result.id){
@@ -124,7 +126,7 @@ module.exports = async function(req, res){
 
     let params = getSyncParams(item,result);
     syncLog.log(params);
-  }
+  } */
 
   async function handleItems(item){
     let idProductMl = await checkProductIsConnectedML(item);
@@ -137,9 +139,9 @@ module.exports = async function(req, res){
     else if(command=='pause' && idProductMl){
        await pauseAnnounce(item);
     }
-    else if(command=='disconnect' && idProductMl){
+   /*  else if(command=='disconnect' && idProductMl){
       await closeAnnounce(item);
-    }
+    } */
   }
 
   async function sendApi(items){
