@@ -6,12 +6,16 @@ const logger = require('../../../service/winston');
 const invoiceOrder = require('./order.invoice.magento');
 const helpers = require('./helpers');
 const Order = require('../model');
+const Common = require('../../common');
 
 module.exports = async (platform,cb) => {
   let controller = -1;
+  //let isUserAllowed = await Common.isUserAllowed(platform.owner);
 
-  if(!helpers.isAllowedSendOrderToMagento(platform))
-    return;
+  //if(!helpers.isAllowedSendOrderToMagento(platform) || !isUserAllowed){
+  if(!helpers.isAllowedSendOrderToMagento(platform)){
+    return cb('Ação bloqueada',null);
+  }
   const orders = await Order.findNotSyncedMagento(platform.owner);
   //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
   try{

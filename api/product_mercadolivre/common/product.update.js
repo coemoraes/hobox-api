@@ -4,6 +4,8 @@ const parser = require('../parser');
 const common = require('./');
 const helpers = require('./helpers');
 const Product = require('../../product/model');
+const logger = require('../../../service/winston');
+
 
 module.exports = async function(platform, cb){
   let meliObject = null;

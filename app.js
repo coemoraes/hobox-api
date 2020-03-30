@@ -20,6 +20,8 @@ process.on('unhandledRejection', (reason, promise) => {
 const auth = require('./api/auth');
 const product_mercadolivre = require('./api/product_mercadolivre');
 const products = require('./api/product');
+const payments = require('./api/payment');
+
 const platforms = require('./api/platform');
 const orders = require('./api/order');
 const categories = require('./api/category');
@@ -81,6 +83,7 @@ app.get('/swagger.json', function(req, res) {
 require('./middleware/authenticated')(app);
 
 app.use('/users/', users);
+app.use('/payments/',payments);
 
 //check user is deactivated
 require('./middleware/checkIsDeactivated')(app);
