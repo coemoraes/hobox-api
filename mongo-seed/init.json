@@ -1,2 +1,10 @@
 [
+    {
+        "_id" : ObjectId("5e52df681d13797d586e19ea"),
+        "name":"Super Admin",
+        "lastname": "admin",
+        "email":"admin@hobox.com.br",
+        "password" : "$2a$10$F3.HFlzKPtoAMXkcgPHKiu.pnMoQfpFTntRdrOq/g9uz0hHeTB7Ce",
+        "role":"Admin"
+    }
 ]
