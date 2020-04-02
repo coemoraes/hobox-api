@@ -27,6 +27,7 @@ function convertToMercadolivreFormat(items){
     let item =  arrayItem.reduce((obj, item) => {
       obj[item.name] = item.value;
       return obj;
+      
     }, {});
     return item;
   });
@@ -117,10 +118,12 @@ function mapCategories(item,mappedCategories){
 
 function clearItems(items){
   return items.map(item=>{
+    
     if( item['dimensions.height'] && item['dimensions.width'] && item['dimensions.length'] && item.weight)
       item.shipping = {
         dimensions:`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`
       };
+    
     delete item['dimensions.height'];
     delete item['dimensions.width'];
     delete item['dimensions.length'];
@@ -128,8 +131,22 @@ function clearItems(items){
     delete item.promotional_price;
     item['currency_id'] ='BRL';
     item['description'] = { "plain_text" : item.description.replace(/<[^>]*>?/gm, '') }
-    //item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
-    //console.log('item complete',item);
+    let attributes = [];
+
+    for(t in item){
+      if(item[t]=='' || item[t]==undefined)
+        delete item[t]
+    }
+
+    for(t in item){
+      if(t.includes('attributes')){
+        //if(!t.includes('ITEM_CONDITION'))
+        attributes.push({id:t.replace('attributes.',''), value_name:item[t]});
+        delete item[t];
+      }
+    }
+    item.attributes = attributes;
+
     return item;
   });
 

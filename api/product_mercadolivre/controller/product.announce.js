@@ -27,6 +27,7 @@ module.exports = async function(req, res){
     let mappedCategories = platform.mappedCategories;
     let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
     let itemsMapped = parser.itemToMercadolivre(products,platform.mappedAttributes,mappedCategories,configuration);
+    console.log('item mapeado',itemsMapped);
     meliObject = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
     await sendApi(itemsMapped);
   }else{
@@ -60,6 +61,7 @@ module.exports = async function(req, res){
       resource:'product',
       id: item.seller_custom_field,
       message: result.message? result.message: result.permalink,
+      error: result.error? result.error : '',
       info: result.cause,
       origin:'hobox',
       destiny: 'meli',

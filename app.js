@@ -96,7 +96,7 @@ app.use('/orders/',order_mercadolivre);
 app.use('/orders/', orders);
 app.use('/categories/mercadolivre/',category_mercadolivre);
 app.use('/categories/', categories);
-app.use('/attributes/mercadolivre/',attribute_mercadolivre);
+app.use('/mercadolivre/attributes',attribute_mercadolivre);
 app.use('/attributes/', attributes);
 app.use('/sync-logs/', sync);
 
