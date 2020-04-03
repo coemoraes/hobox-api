@@ -10,6 +10,7 @@ const syncLog = require('../../../service/syncLog');
 
 module.exports = async function(platform, cb){
   let meliObject = null;
+  let products = null;
 
 
   if(helpers.isAllowedUpdateProductMercadolivre(platform)){
@@ -24,7 +25,7 @@ module.exports = async function(platform, cb){
 
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
-    let products = await Product.getProductsForUpdate(platform);
+    products = await Product.getProductsForUpdate(platform);
     let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
     let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
@@ -48,6 +49,9 @@ module.exports = async function(platform, cb){
   }
 
   async function updateInfoItem(item){
+    let currentProduct = products.find(e=>e.marketplaces.mercadolivre.id==item.id);
+    if(currentProduct.marketplaces.mercadolivre.sold_quantity >= 20)
+      delete item['title'];
     const id = item.id;
     await updateDescriptionItem(item); //update description
     delete item['id'];
