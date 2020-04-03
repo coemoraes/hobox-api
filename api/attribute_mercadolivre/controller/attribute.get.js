@@ -6,7 +6,7 @@ const getOptions = (values) =>{
   return values.map(o=> {
     return{
       label: o.name,
-      value: o.id
+      value: o.name
     }
   })
 };
@@ -16,15 +16,17 @@ module.exports = async function(req, res){
   const categoryId = req.query.category;
   let meliObject = await mercadolivre.meli();
     if(!!categoryId && categoryId!= 0){
-    let result =  await meliObject.getAsync(`/categories/${categoryId}/attributes`);
-    const attributes = result.map(a=>{ 
-      return { 
-        name:"attributes."+a.id,
-        label: a.name,
-        options: getOptions(a.values)
-      }
-    });
-    res.json(attributes);
+        let result =  await meliObject.getAsync(`/categories/${categoryId}/attributes`);
+        if(result.message)
+          return res.status(404).send(result);
+        const attributes = result.map(a=>{ 
+          return { 
+            name:"attributes."+a.id,
+            label: a.name,
+            options: getOptions(a.values)
+          }
+        });
+        return res.json(attributes);
     }
   }
   const attributes = data.attributes;

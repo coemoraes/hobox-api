@@ -71,6 +71,8 @@ module.exports = async function(platform, cb){
     }else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
 
+    console.log('itemCompleto',JSON.stringify(item));
+
       if(resultUpdateItem.error){
         logger.error({message: resultUpdateItem.cause[0].message, meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update item' } })
         syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: resultUpdateItem.cause[0].message})

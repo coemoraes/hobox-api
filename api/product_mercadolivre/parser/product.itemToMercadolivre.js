@@ -140,10 +140,17 @@ function clearItems(items){
 
     for(t in item){
       if(t.includes('attributes')){
-        //if(!t.includes('ITEM_CONDITION'))
-        attributes.push({id:t.replace('attributes.',''), value_name:item[t]});
+        let splited = t.split('.');
+        let attributeName = '';
+        if(splited.length > 2)
+          attributeName = splited[2];
+        else
+          attributeName =  splited[1];
+
+        attributes.push({id:attributeName, value_name:item[t]});
         delete item[t];
       }
+      
     }
     item.attributes = attributes;
 

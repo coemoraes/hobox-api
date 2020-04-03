@@ -27,7 +27,7 @@ module.exports = async function(req, res){
     let mappedCategories = platform.mappedCategories;
     let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
     let itemsMapped = parser.itemToMercadolivre(products,platform.mappedAttributes,mappedCategories,configuration);
-    console.log('item mapeado',itemsMapped);
+    console.log('item mapeado',JSON.stringify(itemsMapped));
     meliObject = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
     await sendApi(itemsMapped);
   }else{
