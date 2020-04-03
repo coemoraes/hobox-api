@@ -50,7 +50,7 @@ module.exports = async function(platform, cb){
 
   async function updateInfoItem(item){
     let currentProduct = products.find(e=>e.marketplaces.mercadolivre.id==item.id);
-    if(currentProduct.marketplaces.mercadolivre.sold_quantity >= 20)
+    if(currentProduct.marketplaces.mercadolivre.sold_quantity > 0)
       delete item['title'];
     const id = item.id;
     await updateDescriptionItem(item); //update description
