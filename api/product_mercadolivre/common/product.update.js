@@ -5,6 +5,7 @@ const common = require('./');
 const helpers = require('./helpers');
 const Product = require('../../product/model');
 const logger = require('../../../service/winston');
+const syncLog = require('../../../service/syncLog');
 
 
 module.exports = async function(platform, cb){
@@ -65,6 +66,14 @@ module.exports = async function(platform, cb){
       //console.log('resultUpdateItemMl',resultUpdateItem);
     }else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
+
+      if(resultUpdateItem.error){
+        logger.error({message: resultUpdateItem.cause[0].message, meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update item' } })
+        syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: resultUpdateItem.cause[0].message})
+      }else{
+        syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'success', owner: platform.owner, message:'update item'})
+        logger.info({message:'status updated', meta:{resource:'product', origin:'hobox', id: item.seller_custom_field, action:'update item', destiny:'mercadolivre', owner: platform.owner} } );
+      }
   }
 
   async function getVariationItem(itemId){
