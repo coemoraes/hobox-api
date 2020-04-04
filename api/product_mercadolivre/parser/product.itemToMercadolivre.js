@@ -13,7 +13,13 @@ function setConfiguration(items, configuration){
   let itemsMapped =  items.map(item=>{
     item.shipping = {
       mode:  configuration.shippingMode,
-      free_shipping: configuration.shippingFree
+      free_methods: configuration.shippingFree!=false? [{
+        id: configuration.shippingFree,
+        rule: {
+          free_mode: "country",
+          value: null
+        }
+      }] : null
     };
     item.listing_type_id = configuration.listingType;
 
@@ -120,9 +126,7 @@ function clearItems(items){
   return items.map(item=>{
     
     if( item['dimensions.height'] && item['dimensions.width'] && item['dimensions.length'] && item.weight)
-      item.shipping = {
-        dimensions:`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`
-      };
+      item.shipping.dimensions=`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`;
     
     delete item['dimensions.height'];
     delete item['dimensions.width'];
@@ -142,12 +146,10 @@ function clearItems(items){
       if(t.includes('attributes')){
         let splited = t.split('.');
         let attributeName = '';
-        if(splited.length > 2)
-          attributeName = splited[2];
-        else
+        if(splited.length <= 2){        
           attributeName =  splited[1];
-
-        attributes.push({id:attributeName, value_name:item[t]});
+          attributes.push({id:attributeName, value_name:item[t]});
+        }
         delete item[t];
       }
       
