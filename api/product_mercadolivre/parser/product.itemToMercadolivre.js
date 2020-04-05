@@ -124,6 +124,8 @@ function mapCategories(item,mappedCategories){
 
 function clearItems(items){
   return items.map(item=>{
+    if(!item.shipping)
+      item.shipping = {};
     
     if( item['dimensions.height'] && item['dimensions.width'] && item['dimensions.length'] && item.weight)
       item.shipping.dimensions=`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`;
