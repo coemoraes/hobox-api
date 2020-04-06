@@ -323,7 +323,7 @@ exports.updateCompanyUser = async(id,company) =>{
 
 const isTrueUser = async(id, currentPassword)=>{
     let user = await db.collection('user').findOneAsync({_id: ObjectId(id) });
-    if(user.googleProvider.token)
+    if(user.googleProvider && user.googleProvider.token)
         return true;
     return (!user || !bcrypt.compareSync(currentPassword, user.password)) ? false : true;
 
