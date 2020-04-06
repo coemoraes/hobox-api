@@ -18,7 +18,7 @@ module.exports = async function(platform,isFullSync=false,callback){
   }
 
   async function actionsUpdate(result){
-    await deleteAllProducts();
+    //await deleteAllProducts();
     await updateProducts(result);
     await setLastTimeSyncAction();
   }
@@ -83,7 +83,6 @@ module.exports = async function(platform,isFullSync=false,callback){
           const priceCurrent = parseFloat(product.attributes.filter(obj => helper.getValue('price',obj)).map(obj => { return obj.value } )[0]);
 
           product = {
-            owner: ownerId,
             id: product.attributes.filter(obj => helper.getValue('product_id',obj))[0].value,
             sku: product.attributes.filter(obj => helper.getValue('sku',obj))[0].value,
             status: product.attributes.filter(obj => helper.getValue('status',obj))[0].value,
