@@ -3,7 +3,6 @@ const db = require('../../service/db');
 bcrypt = require('bcrypt-nodejs');
 const ObjectId = require('mongodb').ObjectId;
 const crypto = require('crypto');
-const Role = require('../../helpers').role;
 
 exports.Plan = require('./planModel');
 
@@ -12,7 +11,8 @@ let type = {
     email : !undefined,
     password: !undefined,
     name: !undefined,
-    lastname: !undefined
+    lastname: !undefined,
+    role: !undefined
 };
 
 
@@ -21,7 +21,7 @@ const schema = Joi.object().keys({
     lastname: Joi.string().min(3).max(50).required(),
     password: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required(),
     email: Joi.string().email().required(),
-    rule: Joi.string().required()
+    role: Joi.string().required()
 }).with('email', 'password');
 
 
@@ -168,7 +168,7 @@ exports.hardDeleteAccount = async() =>{
 exports.addUser = async (User=type) => {
     let salt = bcrypt.genSaltSync(10);
     let hash_password = bcrypt.hashSync(User.password, salt);
-    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname, rule });
+    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname, role: User.role });
     if(valid!= null){
       return {
         type: false,
@@ -180,7 +180,7 @@ exports.addUser = async (User=type) => {
         try{
             result = await db.collection('user').findOneAndUpdateAsync(
                 {email: User.email},
-                {name: User.name, lastname: User.lastname, email: User.email, password: hash_password},
+                {name: User.name, lastname: User.lastname, email: User.email, password: hash_password, role: User.role},
                 {upsert: true, returnOriginal: false }
             );
             return result;
@@ -201,7 +201,8 @@ exports.getUserList = async() => {
             _id: item._id,
             name: item.name,
             lastname: item.lastname,
-            email: item.email
+            email: item.email,
+            role: item.role
         }
      });
   }catch(err){
