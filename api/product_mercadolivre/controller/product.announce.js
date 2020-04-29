@@ -4,6 +4,8 @@ const parser = require('../parser');
 const logger = require('../../../service/winston');
 const common = require('../common');
 const helpers = require('../common/helpers');
+const Product = require('../../product/model');
+
 
 module.exports = async function(req, res){
   const db = req.db;
@@ -77,9 +79,13 @@ module.exports = async function(req, res){
     delete item['id'];
     delete item['description'];
     delete item.listing_type_id;
+    delete item.category_id;
+    delete item.shipping;
+    delete item.available_quantity;
     item.status='active';
     let result = await meliObject.putAsync(`/items/${id}`,item);
     if(result.id){
+      await Product.setActiveManual(ownerId,item,'mercadolivre');
       generalResult.push(`${item.seller_custom_field} - Anúncio atualizado com sucesso.`);
     }
     else
@@ -93,8 +99,9 @@ module.exports = async function(req, res){
     delete item.status;
     let result = await meliObject.postAsync(`/items/`,item);
 
-    if(result.id)
-      generalResult.push(`${item.seller_custom_field} - Anúncio criado com sucesso.`)
+    if(result.id){
+    generalResult.push(`${item.seller_custom_field} - Anúncio criado com sucesso.`)
+    }
     else
       generalResult.push(`${item.seller_custom_field} - Problema ao criar o anúncio.`)
 
@@ -108,6 +115,7 @@ module.exports = async function(req, res){
     const id = item.id;
     let result = await meliObject.putAsync(`/items/${id}`,{status: 'paused'});
     if(result.id){
+      await Product.setPausedManual(ownerId,item,'mercadolivre');
       generalResult.push(`${item.seller_custom_field} - Anúncio pausado com sucesso.`);
     }
     else

@@ -122,6 +122,31 @@ exports.setMercadolivre = async (ownerId, item) => {
 
 };
 
+
+exports.setPausedManual = async (ownerId, item, marketplace) => {
+  try{
+    await db.collection('product').updateAsync(
+      { owner: ownerId, sku: item.seller_custom_field },
+      { $addToSet: {pausedManual: marketplace}},
+      { upsert: false }
+    );
+  }catch(err){
+    logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: item.seller_id, owner: ownerId, action:'update to paused product' } });
+  }
+};
+
+exports.setActiveManual = async (ownerId, item, marketplace) => {
+  try{
+    await db.collection('product').updateAsync(
+      { owner: ownerId, sku: item.seller_custom_field },
+      { $pull: {pausedManual: marketplace}},
+      { upsert: false }
+    );
+  }catch(err){
+    logger.error({message: err, meta:{resource:'product', origin:'mercadolivre', destiny:'hobox', seller: item.seller_id, owner: ownerId, action:'update to active product' } });
+  }
+};
+
 exports.unsetMercadolivre = async (ownerId, item) =>{
   try{
     await db.collection('product').updateAsync(
@@ -152,7 +177,9 @@ exports.getProductsForUpdate = async (platform) => {
    {
     owner: platform.owner,
     'marketplaces.mercadolivre': { $exists: true },
-    "marketplaces.mercadolivre.seller_id": platform.settings.seller
+    "marketplaces.mercadolivre.seller_id": platform.settings.seller,
+    pausedManual: {$nin: ['mercadolivre']}
+    
    }
   ).toArrayAsync();
   return listProduct.length > 0 ? listProduct.filter(obj => filterBydate(obj) ) : [];
