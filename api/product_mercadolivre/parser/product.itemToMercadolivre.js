@@ -136,7 +136,7 @@ function clearItems(items){
     delete item.weight;
     delete item.promotional_price;
     item['currency_id'] ='BRL';
-    item['description'] = { "plain_text" : item.description.replace(/<[^>]*>?/gm, '') }
+    item['description'] = { "plain_text" : item.description.replace(/<br\s*[\/]?>/gi, "\n").replace(/<[^>]*>?/gm, '') }
     let attributes = [];
 
     for(t in item){
