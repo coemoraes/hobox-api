@@ -100,7 +100,7 @@ module.exports = async function(req, res){
     let result = await meliObject.postAsync(`/items/`,item);
 
     if(result.id){
-    generalResult.push(`${item.seller_custom_field} - Anúncio criado com sucesso.`)
+      generalResult.push(`${item.seller_custom_field} - Anúncio criado com sucesso.`)
     }
     else
       generalResult.push(`${item.seller_custom_field} - Problema ao criar o anúncio.`)
@@ -125,7 +125,7 @@ module.exports = async function(req, res){
     syncLog.log(params);
   }
 
-/*   async function closeAnnounce(item){
+   async function closeAnnounce(item){
     const id = item.id;
     let result = await meliObject.putAsync(`/items/${id}`,{status: 'closed'});
     if(result.id){
@@ -136,7 +136,7 @@ module.exports = async function(req, res){
 
     let params = getSyncParams(item,result);
     syncLog.log(params);
-  } */
+  }
 
   async function handleItems(item){
     let idProductMl = await checkProductIsConnectedML(item);
@@ -149,9 +149,9 @@ module.exports = async function(req, res){
     else if(command=='pause' && idProductMl){
        await pauseAnnounce(item);
     }
-   /*  else if(command=='disconnect' && idProductMl){
+    else if(command=='disconnect' && idProductMl){
       await closeAnnounce(item);
-    } */
+    } 
   }
 
   async function sendApi(items){
