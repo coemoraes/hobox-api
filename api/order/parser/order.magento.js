@@ -1,11 +1,12 @@
+
 exports.formatOrder = function(order){
-  let itemsCurrent = order.orderItems.map(itemCurrent=>{
-      return {
-          sku: itemCurrent.item.seller_custom_field,
-          original_price: itemCurrent.unit_price,
-          special_price: itemCurrent.unit_price,
-          qty: itemCurrent.quantity
-      }
+  let itemsCurrent = order.orderItems.map(itemCurrent=>{ 
+    return {
+        sku: itemCurrent.item.seller_custom_field,
+        original_price: itemCurrent.unit_price,
+        special_price: itemCurrent.unit_price,
+        qty: itemCurrent.quantity
+    }
   });
 
   let formatedOrder = {
@@ -17,6 +18,7 @@ exports.formatOrder = function(order){
           hobox_code: order.plataform + '-' + order.id,
           shipping_description: order.shippingMethod,
           shipping_amount: order.shippingCost,
+          shipping_seller_cost: order.sellerShippingCost,
           billing_address: {
               firstname: order.buyer.firstName,
               lastname: order.buyer.lastName.trim() ? order.buyer.lastName :'Não informado',
@@ -52,7 +54,11 @@ exports.formatOrder = function(order){
               fax: '',
           },
           total: order.total,
-          items: itemsCurrent
+          items: itemsCurrent,
+          free_shipping_discount: order.freeShippingDiscount,
+          rule_offset_freight: order.ruleOffsetFreight
+
+         
       }
 
   return formatedOrder;
