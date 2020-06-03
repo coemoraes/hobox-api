@@ -33,6 +33,7 @@ const order_mercadolivre = require('./api/order_mecadolivre');
 const platform_mercadolivre = require('./api/platform_mercadolivre');
 const attribute_mercadolivre = require('./api/attribute_mercadolivre');
 const category_mercadolivre = require('./api/category_mercadolivre');
+const bling = require('./api/bling');
 
 // Database
 var db = require('./service/db');
@@ -87,7 +88,7 @@ app.use('/payments/',payments);
 
 //check user is deactivated
 require('./middleware/checkIsDeactivated')(app);
-
+app.use('/bling/',bling)
 app.use('/products/',product_mercadolivre);
 app.use('/products/', products);
 app.use('/plataforms/', platforms);

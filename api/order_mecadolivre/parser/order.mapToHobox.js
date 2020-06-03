@@ -18,7 +18,7 @@ module.exports = function(order, mappedOrderStatus,shipping){
     tracking_number: '',
     shippingId: order.shipping.id,
     buyer: customer,
-    orderItems: order.order_items,
+    orderItems: parser.getItems(order.order_items),
     total: order.total_amount,
     shippingAddress : currentAddress,
     billingAddress : currentAddress,
