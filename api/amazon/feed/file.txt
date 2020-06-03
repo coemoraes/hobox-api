@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amznenvelope.xsd">
+<Header>
+<DocumentVersion>1.01</DocumentVersion>
+<MerchantIdentifier>A2Q3Y263D00KWC</MerchantIdentifier>
+</Header>
+<MessageType>Product</MessageType>
+<PurgeAndReplace>false</PurgeAndReplace>
+<Message>
+<MessageID>1</MessageID>
+<OperationType>Update</OperationType>
+<Product>
+ <SKU>119</SKU>
+          <StandardProductID>
+	<Type>EAN</Type>
+	<Value>7898655472890</Value>
+</StandardProductID>         
+<Condition>
+	<ConditionType>New</ConditionType>
+</Condition>
+<DescriptionData>
+	<Title>Cabeça Ballhead Até 8Kg Tripé Slider Benro Manfrotto Dolly</Title>
+	<Description>Cabeça ball head para tripés de cameras filmadoras e fotograficas mod. BK-03</Description>
+	<ItemDimensions>
+		<Length unitOfMeasure='CM'>7</Length>
+		<Width unitOfMeasure='CM'>8</Width>
+		<Height unitOfMeasure='CM'>9</Height>
+		<Weight unitOfMeasure='GR'>12</Weight>
+	</ItemDimensions>
+	<CPSIAWarning>choking_hazard_balloon</CPSIAWarning>
+    <Manufacturer>K2everest</Manufacturer>
+	<MfrPartNumber>7898655472890</MfrPartNumber>
+	<UsedFor>Uso com cameras fotograficas</UsedFor>
+   </DescriptionData>
+<ProductData>
+<CameraPhoto>
+<ProductType>
+<TripodStand>
+</TripodStand>
+</ProductType>
+</CameraPhoto>
+</ProductData>
+                </Product>
+</Message>
+</AmazonEnvelope>

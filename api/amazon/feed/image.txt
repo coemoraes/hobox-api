@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+  <AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">
+      <Header>
+          <DocumentVersion>1.01</DocumentVersion>
+          <MerchantIdentifier>A1OJQ1C2S6V5S4</MerchantIdentifier>
+      </Header>
+      <MessageType>ProductImage</MessageType>
+      
+<Message><MessageID>1</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>Main</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-1_7.jpg</ImageLocation></ProductImage></Message>
+<Message><MessageID>2</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>PT1</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-2_7.jpg</ImageLocation></ProductImage></Message>
+<Message><MessageID>3</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>PT2</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-3_7.jpg</ImageLocation></ProductImage></Message>
+<Message><MessageID>4</MessageID><OperationType>Update</OperationType><ProductImage><SKU>125</SKU><ImageType>PT3</ImageType><ImageLocation>https://dev.k2everest.com.br/media/catalog/product/t/r/tripod-st-3520-4_7.jpg</ImageLocation></ProductImage></Message>
+</AmazonEnvelope>
