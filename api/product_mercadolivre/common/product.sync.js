@@ -52,12 +52,12 @@ module.exports = async function(platform, cb){
       itemsForUpdate.includes(product)?
         saveItem(product) //shold update hobox
       :
-       closeAnnounce(product.id) //shold close announce
+       pauseAnnounce(product.id) //shold pause announce
     ));
   }
 
-  async function closeAnnounce(itemId){
-    let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`,{'status': 'closed'});
+  async function pauseAnnounce(itemId){
+    let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`,{'status': 'paused'});
     //console.log(resultUpdateItem);
   }
 
@@ -109,7 +109,7 @@ module.exports = async function(platform, cb){
       return listItems.reduce( function(acum, elem){
         if( acum == null  || elem.sold_quantity > acum.sold_quantity && elem.status!='closed' ){
           acum = elem;
-        }else if(acum.sold_quantity == elem.sold_quantity && (acum.status=='paused' || acum.status=='closed') && elem.status=='active'){
+        }else if(acum.sold_quantity <= elem.sold_quantity && (acum.status=='paused' || acum.status=='closed') && elem.status=='active'){
           acum = elem;
         }else if(acum.status=='closed' && (elem.status=='paused' || elem.status == 'active'))
           acum = elem;

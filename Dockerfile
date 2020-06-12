@@ -1,15 +1,21 @@
-FROM node:alpine
+FROM node:8.2
 
-WORKDIR /usr/app
+ARG NODE_ENV=development
+ENV NODE_ENV=${NODE_ENV}
 
-COPY package*.json ./
+#RUN mkdir -p /usr/src/app
 
-RUN npm install
+WORKDIR /usr/src/app
+
+COPY package*.json .
+
+# install node packages
+RUN npm install && \
+    npm install -g nodemon && \
+    npm install github:rogeres19/MercadoLibreNode
 
 COPY . .
 
 EXPOSE 3000
 
 CMD ["npm","start"]
-
-

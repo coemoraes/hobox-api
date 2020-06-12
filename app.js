@@ -21,6 +21,8 @@ const auth = require('./api/auth');
 const product_mercadolivre = require('./api/product_mercadolivre');
 const amazon = require('./api/amazon');
 const products = require('./api/product');
+const payments = require('./api/payment');
+
 const platforms = require('./api/platform');
 const orders = require('./api/order');
 const categories = require('./api/category');
@@ -39,8 +41,6 @@ var db = require('./service/db');
 var helmet = require('helmet');
 
 var app = express();
-
-
 app.set('view engine', 'jade');
 
 // uncomment after placing your favicon in /public
@@ -84,6 +84,7 @@ app.get('/swagger.json', function(req, res) {
 require('./middleware/authenticated')(app);
 
 app.use('/users/', users);
+app.use('/payments/',payments);
 
 //check user is deactivated
 require('./middleware/checkIsDeactivated')(app);
@@ -97,7 +98,7 @@ app.use('/orders/',order_mercadolivre);
 app.use('/orders/', orders);
 app.use('/categories/mercadolivre/',category_mercadolivre);
 app.use('/categories/', categories);
-app.use('/mercadolivre/attributes/',attribute_mercadolivre);
+app.use('/mercadolivre/attributes',attribute_mercadolivre);
 app.use('/attributes/', attributes);
 app.use('/sync-logs/', sync);
 

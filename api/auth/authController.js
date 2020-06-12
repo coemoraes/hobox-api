@@ -36,7 +36,7 @@ exports.sign_in = function(req, res) {
             if (!user || !bcrypt.compareSync(currentPassword, user.password)) {
                 return res.status(401).json({ message: 'Authentication failed. Invalid user or password.' });
             }
-            return res.json({ username: user.name, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id },key/* , { expiresIn: 24*60*60 } */) });
+            return res.json({ username: user.name, role:user.role, token: jwt.sign({ email: user.email, fullName: user.name, _id: user._id, role:user.role },key/* , { expiresIn: 24*60*60 } */) });
         }
     );
 };

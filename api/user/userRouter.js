@@ -1,12 +1,14 @@
 var express = require('express');
 var router = express.Router();
 var userHandlers = require('./userController.js');
+const authorize = require('../../middleware/authorize');
+const helpers = require('../../helpers');
 
 //add new user
 router.post('/',userHandlers.register);
 
 //get all users
-router.get('/all',userHandlers.list);
+router.get('/all',authorize(helpers.Role.Admin),userHandlers.list);
 
 //get info about me
 router.get('/me', userHandlers.getCurrentUser);
@@ -31,40 +33,3 @@ router.put('/recover',userHandlers.recoverAccount);
 
 
 module.exports = router;
-
-
-
-
-
-
-
-
-/* User.findOne({token: req.token}, function(err, user) {
-            if (err) {
-                res.json({
-                    type: false,
-                    data: "Error occured: " + err
-                });
-            } else {
-                res.json({
-                    type: true,
-                    data: user
-                });
-            }
-        }); */
-//});
-/*
-    function ensureAuthorized(req, res, next) {
-    var bearerToken;
-        var bearerHeader = req.headers["authorization"];
-        if (typeof bearerHeader !== 'undefined') {
-            var bearer = bearerHeader.split(" ");
-            bearerToken = bearer[1];
-            req.token = bearerToken;
-            next();
-        } else {
-            res.send(403);
-        }
-    } */
-
-

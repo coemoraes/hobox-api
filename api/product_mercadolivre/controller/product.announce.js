@@ -4,6 +4,8 @@ const parser = require('../parser');
 const logger = require('../../../service/winston');
 const common = require('../common');
 const helpers = require('../common/helpers');
+const Product = require('../../product/model');
+
 
 module.exports = async function(req, res){
   const db = req.db;
@@ -27,6 +29,7 @@ module.exports = async function(req, res){
     let mappedCategories = platform.mappedCategories;
     let products = await db.collection('product').find({sku:{ $in: selectedProductsSkus }, owner: ownerId}).toArrayAsync();
     let itemsMapped = parser.itemToMercadolivre(products,platform.mappedAttributes,mappedCategories,configuration);
+    console.log('item mapeado',JSON.stringify(itemsMapped));
     meliObject = await mercadolivre.meli(platform.settings.accessToken, platform.settings.refreshToken);
     await sendApi(itemsMapped);
   }else{
@@ -48,7 +51,9 @@ module.exports = async function(req, res){
 
   async function updateListingType(item){
     const id = item.id;
-    let result = await meliObject.postAsync(`/items/${id}/listing_type`,{'id': item.listing_type_id});
+    let result=null;
+    if(item.listing_type_id!=null)
+      result = await meliObject.postAsync(`/items/${id}/listing_type`,{'id': item.listing_type_id});
     //console.log('update listing on announce',result);
     return;
   }
@@ -58,6 +63,7 @@ module.exports = async function(req, res){
       resource:'product',
       id: item.seller_custom_field,
       message: result.message? result.message: result.permalink,
+      error: result.error? result.error : '',
       info: result.cause,
       origin:'hobox',
       destiny: 'meli',
@@ -73,9 +79,13 @@ module.exports = async function(req, res){
     delete item['id'];
     delete item['description'];
     delete item.listing_type_id;
-    delete item.status;
+    delete item.category_id;
+    delete item.shipping;
+    delete item.available_quantity;
+    item.status='active';
     let result = await meliObject.putAsync(`/items/${id}`,item);
     if(result.id){
+      await Product.setActiveManual(ownerId,item,'mercadolivre');
       generalResult.push(`${item.seller_custom_field} - Anúncio atualizado com sucesso.`);
     }
     else
@@ -89,8 +99,9 @@ module.exports = async function(req, res){
     delete item.status;
     let result = await meliObject.postAsync(`/items/`,item);
 
-    if(result.id)
+    if(result.id){
       generalResult.push(`${item.seller_custom_field} - Anúncio criado com sucesso.`)
+    }
     else
       generalResult.push(`${item.seller_custom_field} - Problema ao criar o anúncio.`)
 
@@ -104,6 +115,7 @@ module.exports = async function(req, res){
     const id = item.id;
     let result = await meliObject.putAsync(`/items/${id}`,{status: 'paused'});
     if(result.id){
+      await Product.setPausedManual(ownerId,item,'mercadolivre');
       generalResult.push(`${item.seller_custom_field} - Anúncio pausado com sucesso.`);
     }
     else
@@ -113,7 +125,7 @@ module.exports = async function(req, res){
     syncLog.log(params);
   }
 
-  async function closeAnnounce(item){
+   async function closeAnnounce(item){
     const id = item.id;
     let result = await meliObject.putAsync(`/items/${id}`,{status: 'closed'});
     if(result.id){
@@ -139,7 +151,7 @@ module.exports = async function(req, res){
     }
     else if(command=='disconnect' && idProductMl){
       await closeAnnounce(item);
-    }
+    } 
   }
 
   async function sendApi(items){

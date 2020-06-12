@@ -134,7 +134,7 @@ exports.findForInfo = async (ownerId)=>{
       dateCreated: {
         $gte: date
       },
-      'info.nfe': { $exists: false },
+      $or: [{'info.nfe': { $exists: false }},{'info.nfe.key': null }],
       sync:'ok',
       invoiced: true
     }

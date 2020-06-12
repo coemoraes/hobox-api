@@ -13,7 +13,13 @@ function setConfiguration(items, configuration){
   let itemsMapped =  items.map(item=>{
     item.shipping = {
       mode:  configuration.shippingMode,
-      free_shipping: configuration.shippingFree
+      free_methods: configuration.shippingFree!=false? [{
+        id: configuration.shippingFree,
+        rule: {
+          free_mode: "country",
+          value: null
+        }
+      }] : null
     };
     item.listing_type_id = configuration.listingType;
 
@@ -27,6 +33,7 @@ function convertToMercadolivreFormat(items){
     let item =  arrayItem.reduce((obj, item) => {
       obj[item.name] = item.value;
       return obj;
+      
     }, {});
     return item;
   });
@@ -117,18 +124,40 @@ function mapCategories(item,mappedCategories){
 
 function clearItems(items){
   return items.map(item=>{
+    if(!item.shipping)
+      item.shipping = {};
+    
     if( item['dimensions.height'] && item['dimensions.width'] && item['dimensions.length'] && item.weight)
-      item.shipping = {
-        dimensions:`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`
-      };
+      item.shipping.dimensions=`${item['dimensions.height']}x${item['dimensions.height']}x${item['dimensions.length']},${item.weight}`;
+    
     delete item['dimensions.height'];
     delete item['dimensions.width'];
     delete item['dimensions.length'];
     delete item.weight;
     delete item.promotional_price;
     item['currency_id'] ='BRL';
-    item['description'] = { "plain_text" : item.description }
-    //item['title'] = 'Item de Teste – Por favor, NÃO OFERTAR!';
+    item['description'] = { "plain_text" : item.description.replace(/<br\s*[\/]?>/gi, "\n").replace(/<[^>]*>?/gm, '') }
+    let attributes = [];
+
+    for(t in item){
+      if(item[t]=='' || item[t]==undefined)
+        delete item[t]
+    }
+
+    for(t in item){
+      if(t.includes('attributes')){
+        let splited = t.split('.');
+        let attributeName = '';
+        if(splited.length <= 2){        
+          attributeName =  splited[1];
+          attributes.push({id:attributeName, value_name:item[t]});
+        }
+        delete item[t];
+      }
+      
+    }
+    item.attributes = attributes;
+
     return item;
   });
 

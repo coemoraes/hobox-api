@@ -9,21 +9,45 @@ const Category = require('../../category/model');
 module.exports = async function(platform,isFullSync=false,callback){
   const ownerId =  platform.owner;
   if(isAllowedReceiveProductsFromMagento(platform)){
-      magento(platform).xmlrpc.auto.integrator.product.items('default', getDatetimeLastSync(), null,
-          async function(err, result){
-              if(err)
-                callback(err.message,null);
-              else{
-                console.log('result',result);
-                await deleteAllProducts();
-                await updateProducts(result);
-                await setLastTimeSyncAction();
-                callback(null,'ok');
-              }
-          }
-      );
+    resolveAllRequest()
+    .then((result)=>result.map((l)=>actionsUpdate(l.products)))
+    .then(()=>callback(null,'ok'))
+    .catch(()=>callback('Falha na sincronização',null));
   }else{
     callback('Verifique as configurações de sincronização',null);
+  }
+
+  async function actionsUpdate(result){
+    //await deleteAllProducts();
+    await updateProducts(result);
+    await setLastTimeSyncAction();
+  }
+  
+
+  async function resolveAllRequest() {
+    let result = [];
+    let res = await request(0);
+    let pageTotal = Math.ceil(res.total/res.limit);
+    for(let page=0;page<=pageTotal;page++){
+        result[page] = await request(page);
+    }
+    
+    return result
+  }
+
+  async function request(page) {
+    return new Promise((resolve, reject) => {
+        magento(platform).xmlrpc.auto.integrator.product.items('default', getDatetimeLastSync(), null,page,
+        async function(err, result){
+            if(err){
+              return reject(err);
+            }
+            else{
+              resolve(result);
+            }
+          }
+        );
+     });
   }
 
   function isAllowedReceiveProductsFromMagento(platform){
@@ -43,7 +67,7 @@ module.exports = async function(platform,isFullSync=false,callback){
   }
 
   async function updateProducts(result){
-    console.log('atualiza items');
+    console.log('update items');
 
       const categories = await Category.get(ownerId);
       if(!categories)
@@ -59,7 +83,6 @@ module.exports = async function(platform,isFullSync=false,callback){
           const priceCurrent = parseFloat(product.attributes.filter(obj => helper.getValue('price',obj)).map(obj => { return obj.value } )[0]);
 
           product = {
-            owner: ownerId,
             id: product.attributes.filter(obj => helper.getValue('product_id',obj))[0].value,
             sku: product.attributes.filter(obj => helper.getValue('sku',obj))[0].value,
             status: product.attributes.filter(obj => helper.getValue('status',obj))[0].value,

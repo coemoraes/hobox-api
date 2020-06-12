@@ -4,14 +4,17 @@ services:
 
   app:
     build: .
-    command: npm start
+    #command: nodemon bin/www 
     restart: always
     links:
       - mongo
+    expose:
+      - 3000
     ports: 
-      - "3000:3000"
+      - 3000:3000
     volumes: 
-      - ".:/usr/app"
+      - .:/usr/src/app
+      - node-modules:/usr/src/app/node_modules
     depends_on: 
      - mongo
     networks:
@@ -19,8 +22,6 @@ services:
 
   mongo-express:
     image: 'mongo-express'
-    links:
-      - mongo
     ports:
       - '8081:8081'
     depends_on: 
@@ -30,14 +31,12 @@ services:
       ME_CONFIG_BASICAUTH_PASSWORD: rogeres
       ME_CONFIG_MONGODB_PORT: 27017
       ME_CONFIG_MONGODB_ADMINUSERNAME: 
-      ME_CONFIG_MONGODB_ADMINPASSWORD:
-      ME_CONFIG_MONGODB_SERVER: mongo
-
+      ME_CONFIG_MONGODB_ADMINPASSWORD: 
     networks:
       - mongo-compose-network
 
   mongo:
-    image: 'mongo:3.0.4'
+    image: 'mongo:3.4.5'
     ports:
       - '27017:27017'
     volumes:  
@@ -46,12 +45,11 @@ services:
       - mongo-compose-network   
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
-      
-volumes:
-  db-data:
 
+       
 volumes:
   db-data:
+  node-modules:
 
 networks: 
     mongo-compose-network:

@@ -4,18 +4,24 @@ bcrypt = require('bcrypt-nodejs');
 const ObjectId = require('mongodb').ObjectId;
 const crypto = require('crypto');
 
+exports.Plan = require('./planModel');
+
+
 let type = {
     email : !undefined,
     password: !undefined,
     name: !undefined,
-    lastname: !undefined
+    lastname: !undefined,
+    role: !undefined
 };
+
 
 const schema = Joi.object().keys({
     name: Joi.string().min(3).max(50).required(),
     lastname: Joi.string().min(3).max(50).required(),
     password: Joi.string().regex(/^[a-zA-Z0-9]{3,30}$/).required(),
-    email: Joi.string().email().required()
+    email: Joi.string().email().required(),
+    role: Joi.string().required()
 }).with('email', 'password');
 
 
@@ -148,7 +154,7 @@ exports.recoverAccount = async(id, passwordUser) =>{
 exports.hardDeleteAccount = async() =>{
     try{
         let accountsToDelete = db.collection('user').find().toArrayAsync(
-            { idDeleted: true, isDeletedCreatedAt: { $lte : new Date() - 48*60*60*1000 } }
+            { idDeleted: true, isDeletedCreatedAt: { $lte : new Date().getTime() - 1000 * 86400 * 30 } }
         );
         accountsToDelete.map(async (account)=> await removeDataFromAccount(account._id));
     } catch(err){
@@ -162,7 +168,7 @@ exports.hardDeleteAccount = async() =>{
 exports.addUser = async (User=type) => {
     let salt = bcrypt.genSaltSync(10);
     let hash_password = bcrypt.hashSync(User.password, salt);
-    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname });
+    let valid = validate({ email:User.email, password: User.password, name: User.name, lastname: User.lastname, role: User.role });
     if(valid!= null){
       return {
         type: false,
@@ -174,7 +180,7 @@ exports.addUser = async (User=type) => {
         try{
             result = await db.collection('user').findOneAndUpdateAsync(
                 {email: User.email},
-                {name: User.name, lastname: User.lastname, email: User.email, password: hash_password},
+                {name: User.name, lastname: User.lastname, email: User.email, password: hash_password, role: User.role},
                 {upsert: true, returnOriginal: false }
             );
             return result;
@@ -193,8 +199,10 @@ exports.getUserList = async() => {
      return users.map(function(item){
         return {
             _id: item._id,
-            name: item.fullName,
-            email: item.email
+            name: item.name,
+            lastname: item.lastname,
+            email: item.email,
+            role: item.role
         }
      });
   }catch(err){
@@ -216,14 +224,15 @@ function validatePassword(Password = {currentPassword : !undefined, newPassword:
     return result.error;
 }
 
-exports.getCurrentUser = async(id) =>{
+async function getCurrentUser(id){
     try{
         result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
         return result ?
             {
                name: result.name,
                lastname: result.lastname,
-               email: result.email
+               email: result.email,
+               plan: result.plan
             }
             :  null;
     }catch(err){
@@ -234,6 +243,8 @@ exports.getCurrentUser = async(id) =>{
     }
 
 };
+
+exports.getCurrentUser = getCurrentUser;
 
 exports.getCompanyUser = async(id) =>{
     try{
@@ -313,7 +324,8 @@ exports.updateCompanyUser = async(id,company) =>{
 
 const isTrueUser = async(id, currentPassword)=>{
     let user = await db.collection('user').findOneAsync({_id: ObjectId(id) });
-    console.log('SAIU',user);
+    if(user.googleProvider && user.googleProvider.token)
+        return true;
     return (!user || !bcrypt.compareSync(currentPassword, user.password)) ? false : true;
 
 }
@@ -411,7 +423,7 @@ exports.setNewPasswordReset = async (token,newPassword) => {
             },
             {
                 $set:{
-                    hashPassword: bcrypt.hashSync(newPassword, salt),
+                    password: bcrypt.hashSync(newPassword, salt),
                     resetPasswordToken: undefined,
                     resetPasswordExpires: undefined
                 }
@@ -429,7 +441,7 @@ exports.setNewPasswordReset = async (token,newPassword) => {
 
 exports.checkIsDeleted = async (id)=>{
     try{
-        result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
+        let result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
         return result && result.isDeleted == true ?
           { data: "User is deactivated", status: true }
         : { data: "User is active", status : false };
@@ -440,3 +452,72 @@ exports.checkIsDeleted = async (id)=>{
         });
     }
 };
+
+/* function handlePlan(_plan){
+    let plan =_plan;
+    if(!!!Helper.Plan.planExist(plan) || Helper.Plan.isCanceledAndInactive(plan))
+        plan = Helper.Plan.getNewPlan();
+    else if(Helper.Plan.isPendingPlan(plan))
+        plan.pending = false;
+    else if(Helper.Plan.isPlanOK(plan))
+        plan = Helper.Plan.getRenewedPlan(plan);
+    return plan;
+}
+
+exports.updatePlanByUser = async (owner) => {
+    const user  = await getCurrentUser(owner);
+    const plan =  user.plan;
+    if(Helper.Plan.planExist(plan)){
+        let currentPlan = plan;
+        currentPlan.canceled = Helper.Plan.shouldSetCanceled(plan);
+        currentPlan.pending = Helper.Plan.shouldSetPending(plan);
+        currentPlan.status = Helper.Plan.getStatus(plan);
+        return await updatePlan(owner,currentPlan);
+    }
+};
+
+async function updatePlan(owner,currentPlan){
+    try{
+        result  = await db.collection('user').updateOneAsync(
+            { _id: ObjectId(owner) },
+            { $set:
+                { plan: currentPlan }
+             },
+             {upsert: false} 
+        );
+        return result;
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+}
+
+exports.updatePlanByOwner = updatePlan;
+
+exports.updatePlanByPayment = async (payment)=>{
+    //const isPaymentConfirmed = payment.status == "CO";
+    const user  = await getCurrentUser(payment.owner);
+    let currentPlan = user.plan;
+    //if(isPaymentConfirmed){
+       currentPlan = handlePlan(currentPlan);
+       return await updatePlan(payment.owner,currentPlan);
+    //}  
+};
+
+exports.getPlan = async (id) => {
+    try{
+        let result  = await db.collection('user').findOneAsync({_id: ObjectId(id)});
+        if(result.plan)
+            return result.plan;
+        else
+            return null;   
+    }catch(err){
+        return({
+            type: false,
+            data: "Error occured: " + err
+        });
+    }
+} */
+

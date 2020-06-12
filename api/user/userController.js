@@ -2,7 +2,9 @@
 const User = require('./userModel');
 const jwt = require('jsonwebtoken');
 const smtpTransport = require('../../service/smtpTransport');
-let email = process.env.MAILER_EMAIL_ID || 'noreply@hobox.com.br';
+const email = process.env.MAILER_EMAIL_ID || 'noreply@hobox.com.br';
+const Role = require('../../helpers').Role;
+
 
 
 exports.recoverAccount = async function(req,res){
@@ -18,7 +20,9 @@ exports.recoverAccount = async function(req,res){
 };
 
 exports.register = async function(req, res) {
-  const user = req.body.user;
+  const body = req.body.user;
+  let user = body;
+  user.role =Role.User;
   const key = process.env.JWT_SECRET;
   console.log('user',user);
   let result = await User.checkUserExist(user);

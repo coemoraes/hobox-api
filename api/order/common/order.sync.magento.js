@@ -1,18 +1,28 @@
 const syncLog = require('../../../service/syncLog');
 const parser = require('../parser');
-const db = require('../../../service/db');
 const magento = require('../../../service/magento');
 const logger = require('../../../service/winston');
 const invoiceOrder = require('./order.invoice.magento');
 const helpers = require('./helpers');
 const Order = require('../model');
+//const Common = require('../../common');
+const Product = require('../../product/model');
+
 
 module.exports = async (platform,cb) => {
   let controller = -1;
+  //let isUserAllowed = await Common.isUserAllowed(platform.owner);
 
-  if(!helpers.isAllowedSendOrderToMagento(platform))
-    return;
-  const orders = await Order.findNotSyncedMagento(platform.owner);
+  //if(!helpers.isAllowedSendOrderToMagento(platform) || !isUserAllowed){
+  if(!helpers.isAllowedSendOrderToMagento(platform)){
+    return cb('Ação bloqueada',null);
+  }
+  let orders = await Order.findNotSyncedMagento(platform.owner);
+  orders = await Promise.all(orders.map(async (order)=> {
+    order.freeShippingDiscount = order.sellerShippingCost - order.shippingCost;
+    order.ruleOffsetFreight = await handleShippingDiscount(order);
+    return order;
+  }));
   //const clear = await db.collection('orders').updateAsync({ owner: platform.owner}, {$unset: { sync: ""}},{ multi:true });
   try{
     controlSync();
@@ -81,5 +91,18 @@ module.exports = async (platform,cb) => {
     setLogs(errors);
     Order.updateSyncStatus(order._id, currentSync, hoboxCode, currentMessage);
   }
+
+}
+
+async function handleShippingDiscount(order){
+  let _offsetFreight = false;
+  let items = order.orderItems;
+  for (let itemCurrent of items) {
+      let item = await Product.findByOwnerAndSku(order.owner,itemCurrent.item.seller_custom_field);
+      if(item.offsetFreight && item.offsetFreight.includes(order.plataform))
+          _offsetFreight = true;
+  }
+
+  return _offsetFreight;
 
 }
