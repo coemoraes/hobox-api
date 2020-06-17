@@ -21,8 +21,12 @@ module.exports = async function(platform, cb){
   }
 
   const asyncUpdateStockAndStatus = async (item) => {     
-    await updateStockItem(item);
-    return await updateStatusItem(item);
+    if(item.available_quantity != undefined){
+      await updateStockItem(item);
+      return await updateStatusItem(item);
+    }
+    else
+      return;
   }
 
   async function run(){
