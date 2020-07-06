@@ -99,7 +99,7 @@ module.exports = async function(platform, cb){
     let newPrice = parseFloat(item.price);
     if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
       let shippingInfo = await meliObjectFreight.getAsync(`/items/${id}/shipping_options/free`,{});
-      if(shippingInfo.coverage.all_country.list_cost){
+      if(shippingInfo.coverage && shippingInfo.coverage.all_country.list_cost){
         let shippingCost = shippingInfo.coverage.all_country.list_cost;
         newPrice = newPrice + parseFloat(shippingCost);
       }
