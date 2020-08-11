@@ -7,14 +7,15 @@ ENV NODE_ENV=${NODE_ENV}
 
 WORKDIR /usr/src/app
 
-COPY package*.json .
+COPY package*.json ./
 
 # install node packages
 RUN npm install && \
     npm install -g nodemon && \
-    npm install github:rogeres19/MercadoLibreNode
+    npm install amazon-mws -g && \
+    npm install mercadolibre-new 
 
-COPY . .
+COPY . ./
 
 EXPOSE 3000
 

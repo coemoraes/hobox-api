@@ -1,4 +1,4 @@
-const meli = require('mercadolibre');
+const meli = require('mercadolibre-new');
 let Promise = require("bluebird");
 
 async function getMeli(accessToken=null,refreshToken=null){

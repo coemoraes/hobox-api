@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken'),
 bcrypt = require('bcrypt-nodejs');
 const User = require('../user/userModel');
 const smtpTransport = require('../../service/smtpTransport');
+const mercadolibre = require('../../service/mercadolivre');
 let email = process.env.MAILER_EMAIL_ID || 'rogeres@k2everest.com.br';
 const passport = require('passport');
 const GoogleTokenStrategy = require('passport-google-token').Strategy;
@@ -75,14 +76,13 @@ exports.handleAuthGoogle = async (req,res) =>{
     }
 };
 
-exports.authotizarionMercadoLivre = function(req, res){
+exports.authotizarionMercadoLivre = async function(req, res){
     var db = req.db;
     const app = require('../../app');
     let code = req.query.code;
-    const meli = require('mercadolibre');
     const baseUrl  = req.protocol + '://' + req.headers.host;
     const clientUrl = app.settings.clientUrl;
-    var meliObject = new meli.Meli(process.env.MERCADOLIVRE_CLIENT_ID,process.env.MERCADOLIVRE_CLIENT_SECRET);
+    var meliObject = await mercadolibre.meli(process.env.MERCADOLIVRE_CLIENT_ID,process.env.MERCADOLIVRE_CLIENT_SECRET);
     meliObject.authorize(code, baseUrl+'/login/plataforms/mercadolivre/authorization',
         function(err, result){
             if(err)
