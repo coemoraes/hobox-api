@@ -7,7 +7,7 @@ module.exports = function(order, mappedOrderStatus,shipping){
   let statusMapped = undefined;
   let current = {
     owner: order.owner,
-    id: order.id,
+    id: `${order.id}`,
     plataform: 'mercadolivre',
     dateCreated: new Date(order.date_created),
     dateUpdated: new Date(order.date_last_updated),
