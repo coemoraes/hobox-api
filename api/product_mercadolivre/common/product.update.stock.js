@@ -54,8 +54,8 @@ module.exports = async function(platform, cb){
     else
       resultUpdateStockItem = await meliObject.putAsync(`/items/${id}`,{"available_quantity": stock});
     if(resultUpdateStockItem.error){
-      logger.error({message: resultUpdateStockItem.cause[0].message, meta:{resource:'stock', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update stock' } })
-      syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'stock', status:'error', owner: platform.owner, message: resultUpdateStockItem.cause[0].message})
+      logger.error({message: JSON.stringify(resultUpdateStockItem), meta:{resource:'stock', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update stock' } })
+      syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'stock', status:'error', owner: platform.owner, message: JSON.stringify(resultUpdateStockItem)})
     }else{
       syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'stock', status:'success', owner: platform.owner, message:'stock updated'})
       logger.info({message:'stock updated', meta:{resource:'stock', origin:'hobox', id: item.seller_custom_field, action:'update', destiny:'mercadolivre', owner: platform.owner} } );
@@ -72,8 +72,8 @@ module.exports = async function(platform, cb){
     else */
       resultUpdateStatusItem = await meliObject.putAsync(`/items/${item.id}`,{"status": status});
     if(resultUpdateStatusItem.error){
-      logger.error({message: resultUpdateStatusItem.cause[0].message, meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update status' } })
-      syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: resultUpdateStatusItem.cause[0].message})
+      logger.error({message: JSON.stringify(resultUpdateStockItem), meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update status' } })
+      syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: JSON.stringify(resultUpdateStockItem)})
     }else{
       syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'success', owner: platform.owner, message:'status updated'})
       logger.info({message:'status updated', meta:{resource:'product', origin:'hobox', id: item.seller_custom_field, action:'update status', destiny:'mercadolivre', owner: platform.owner} } );
