@@ -3,7 +3,7 @@
 module.exports = async function(req, res){
   const Order = require('../model');
   let ownerId = req.decoded._id;
-  const sortBy = req.query.sortBy ? req.query.sortBy : 'id';
+  const sortBy = req.query.sortBy ? req.query.sortBy : 'dateCreated';
   const direction = req.query.direction ? parseInt(req.query.direction=='asc'? 1 : -1) : -1;
   const limit = req.query.limit ? req.query.limit : 100;
   const page = req.query.page ? parseInt(req.query.page) * limit - limit : 0;
