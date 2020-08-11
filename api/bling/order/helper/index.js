@@ -1,13 +1,15 @@
-module.exports.parser = (originalOrder,owner) => {
-    console.log(originalOrder);
+const data = require('../../../../data');
+
+module.exports.parser = (originalOrder,owner, mappedOrderStatus) => {
+  //console.log(JSON.stringify(originalOrder));
     const order = {
 
         owner: owner,
         id: originalOrder.pedido.numeroPedidoLoja,
         plataform: originalOrder.pedido.tipoIntegracao,
-        dateCreated: new Date(originalOrder.data),
+        dateCreated: new Date(originalOrder.pedido.data),
         dateUpdated: new Date(),
-        dateClosed: new Date(originalOrder.dataSaida),
+        dateClosed: new Date(originalOrder.pedido.dataSaida),
         shippingMethod: 'Desconhecido',
         shippingCost: originalOrder.pedido.valorfrete,
         sellerShippingCost: originalOrder.pedido.valorfrete,
@@ -16,10 +18,10 @@ module.exports.parser = (originalOrder,owner) => {
         buyer: parserCustomer(originalOrder.pedido.cliente),
         orderItems: parserItems(originalOrder.pedido.itens),
         total: originalOrder.pedido.totalvenda,
-        shippingAddress : parserShippingAddress(originalOrder.pedido.transporte.enderecoEntrega),
+        shippingAddress : isShippingAddressExist(originalOrder.pedido.transporte)? parserShippingAddress(originalOrder.pedido.transporte.enderecoEntrega): parserCustomerAddress(originalOrder.pedido.cliente),
         billingAddress : parserCustomerAddress(originalOrder.pedido.cliente),
-        packId : originalOrder.pedido.numeroOrdemCompra
-        
+        packId : originalOrder.pedido.numeroOrdemCompra,
+        status: parserOrderStatus(mappedOrderStatus,originalOrder.pedido.situacao)        
     }
 
     return order;
@@ -47,7 +49,7 @@ function parserCustomerAddress(originalAddress){
         neighborhood: originalAddress.bairro,
         complement: originalAddress.complemento,
         city: originalAddress.cidade,
-        region:  { id: originalAddress.estado, name: originalAddress.estado },
+        region:  { id: originalAddress.uf, name: originalAddress.uf },
         postcode: originalAddress.cep,
         country: { id: 'BR', name:"Brasil" },
         phone: originalAddress.fone,
@@ -61,7 +63,7 @@ function parserShippingAddress(originalAddress){
         neighborhood: originalAddress.bairro,
         complement: originalAddress.complemento,
         city: originalAddress.cidade,
-        region:  { id: originalAddress.estado, name: originalAddress.estado },
+        region:  { id: originalAddress.uf, name: originalAddress.uf },
         postcode: originalAddress.cep,
         country: { id: 'BR', name:"Brasil" },
         phone: '',
@@ -79,4 +81,25 @@ function parserItems(originalItems){
             specialPrice: parseFloat(e.item.valorunidade - e.item.descontoItem)
         }
     });  
+}
+
+function parserOrderStatus(mappedOrderStatus, statusOrder){
+    let size = mappedOrderStatus.length;
+    let currentStatus = undefined;
+    for(let i=0; i<size; i++){      
+        if(mappedOrderStatus[i].status === statusOrder)
+            currentStatus = mappedOrderStatus[i].hobox;
+        if(i==size-1)
+            return data.hoboxStatus.filter((val)=>{ if(val.value == currentStatus) return val; })[0];
+
+    }
+};
+
+function isShippingAddressExist(transporte){
+    return transporte && transporte.enderecoEntrega ? true : false;
+}
+
+module.exports.convertDateToBrFormat=(date)=>{
+    let current = date.split('-').reverse().join('/')
+     return current;
 }

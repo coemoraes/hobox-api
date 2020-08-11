@@ -1,15 +1,19 @@
 const http = require('https');
+const { filter } = require('bluebird');
 
 const Api = {
-    getOrders : async(apikey) =>  requestApi(apikey,'pedidos'),
+    getOrders : async(query = {apikey, page, filters}) =>  requestApi(query.apikey,'pedidos',query.page,query.filters),
     test: async(apikey) => requestApi(apikey,'pedidos')
 };
 
-async function  requestApi(apikey,resource){
+async function  requestApi(apikey,resource,page=1,filters=''){
+    console.log(page);
+    console.log(filters);
+
 
     return new Promise(function(resolve, reject){
 
-            http.get(`https://bling.com.br/Api/v2/${resource}/json/?apikey=${apikey}&filters=dataAlteracao[28/05/2020 TO 30/05/2020]`, function(res) {
+            http.get(`https://bling.com.br/Api/v2/${resource}/page=${page}/json/?apikey=${apikey}&filters=${filters}`, function(res) {
                 let data = '';
                 res.on('data', function(stream) {
                     data += stream;
