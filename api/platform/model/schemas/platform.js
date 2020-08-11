@@ -6,4 +6,12 @@ const amazon = Joi.object().keys({
     secretKey: Joi.string().min(3).required()
   });
 
+
+  const bling = Joi.object().keys({
+    apiKey: Joi.string().min(3).required(),
+    syncOrdersFrom: Joi.date().required(),
+    platforms: Joi.array()
+  });
+
 module.exports.amazon = amazon;
+module.exports.bling = bling;

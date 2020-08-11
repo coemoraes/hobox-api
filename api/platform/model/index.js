@@ -24,6 +24,19 @@ exports.get = async (ownerId, platformName) => {
   
 };
 
+exports.listByName = async (name) => {
+  try{
+    let result = await Platform.find({ plataform: name }).sort({_id:1}).toArrayAsync();
+    return  result;
+  }catch(err) {
+    return {
+      error: true,
+      message: err.message
+    }
+  }
+
+};
+
 exports.setMappedAttributesTypes = async (ownerId, platformId, mappedAttributesTypes = types.MappedAttributesType) => {
   let validElements = mappedAttributesTypes.map(obj=>validate(obj, schemas.attributesTypes));
   if(validElements.some(v=>v!=null)){
@@ -104,4 +117,44 @@ exports.setAmazonPlatform = async(ownerId, settings)=>{
       message: invalidElements
     };
   }
-}
+};
+
+
+exports.setBlingPlatform = async(ownerId, settings)=>{
+  const invalidElements = validate(settings, schemas.blingPlatform);
+
+  if(invalidElements == null){
+    try{
+      let result = await db.collection('plataform').updateOneAsync(
+      { owner: ownerId, plataform:'bling' },
+      { $set: {settings: settings }},
+      { upsert: true }
+      );
+      if(result.result.upserted){
+        return {message: 'created', upserted: result.result.upserted }
+      }
+      return {message:'updated' };
+    }catch(err){
+      return {
+        error: true,
+        message: err.message
+      };
+    }
+  }else{
+    return {
+      error: true,
+      message: invalidElements
+    };
+  }
+};
+
+exports.updateConnectionStatus = async ({id: id, status: status}) =>{
+  let platform = await db.collection('plataform').updateAsync(
+    { _id: id },
+    { $set: { connected: status } },
+    { upsert: false }
+   );
+
+   return ;
+ 
+ };
