@@ -24,6 +24,7 @@
     "joi": "^13.3.0",
     "jsonwebtoken": "^8.0.0",
     "mercadolibre-new": "^1.0.0",
+    "migrate-mongo": "^8.1.1",
     "mongoskin": "^2.1.0",
     "morgan": "~1.8.1",
     "nodemailer": "^4.6.7",
