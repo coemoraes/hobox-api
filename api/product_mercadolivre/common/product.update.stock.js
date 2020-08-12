@@ -72,8 +72,8 @@ module.exports = async function(platform, cb){
     else */
       resultUpdateStatusItem = await meliObject.putAsync(`/items/${item.id}`,{"status": status});
     if(resultUpdateStatusItem.error){
-      logger.error({message: JSON.stringify(resultUpdateStockItem), meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update status' } })
-      syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: JSON.stringify(resultUpdateStockItem)})
+      logger.error({message: JSON.stringify(resultUpdateStatusItem), meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update status' } })
+      syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: JSON.stringify(resultUpdateStatusItem)})
     }else{
       syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'success', owner: platform.owner, message:'status updated'})
       logger.info({message:'status updated', meta:{resource:'product', origin:'hobox', id: item.seller_custom_field, action:'update status', destiny:'mercadolivre', owner: platform.owner} } );
