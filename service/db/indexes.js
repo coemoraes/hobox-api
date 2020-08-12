@@ -8,6 +8,8 @@ module.exports.run =  function(){
   db.collection('synclog'). createIndex({ "id" : 1 });
 
   db.collection('orders'). createIndex({ "owner" : "hashed" });
+  db.collection('orders'). createIndex({ "dateCreated" : -1 });
+
   db.collection('product'). createIndex({ "owner" : "hashed" });
   db.collection('plataform'). createIndex({ "owner" : "hashed" });
   db.collection('user'). createIndex({ "owner" : "hashed" });
