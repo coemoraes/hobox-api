@@ -9,6 +9,6 @@ agenda.define('getOrdersFromAmazon', function(job, done) {
 
 ///start jobs
 agenda.on('ready', function() {
-  agenda.every('20 minute', 'getOrdersFromAmazon',{variable:'teste'});
+  agenda.every('60 minute', 'getOrdersFromAmazon',{variable:'teste'});
   agenda.start();
 });
