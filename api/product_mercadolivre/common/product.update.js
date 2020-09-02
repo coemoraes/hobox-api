@@ -6,7 +6,7 @@ const helpers = require('./helpers');
 const Product = require('../../product/model');
 const logger = require('../../../service/winston');
 const syncLog = require('../../../service/syncLog');
-
+const rules = require('./rules');
 
 module.exports = async function(platform, cb){
   let meliObject = null;
@@ -23,17 +23,24 @@ module.exports = async function(platform, cb){
     cb('Verifique as configurações de sincronização',null);
   }
 
-  const AsyncGetNewPrice = async (item) => {
-    return await apllyOffsetFreight(item);
-  }
+  // const AsyncGetNewPrice = async (item) => {
+  //   return await apllyOffsetFreight(item);
+  // }
 
   async function run(){
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     products = await Product.getProductsForUpdate(platform);
     let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
+    items = applyRules(items);
     let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
+  }
+
+  function applyRules(items){
+    let itemsRules = [].concat(platform.rules.offsetFee.products);
+    let itemsHandled = items.map(i => itemsRules.includes(i.sku)? rules.offsetFee(i): i);
+    return itemsHandled;
   }
 
   const AsyncUpdate = async (item) => {
@@ -75,13 +82,11 @@ module.exports = async function(platform, cb){
       //console.log('resultUpdateItemMl',resultUpdateItem);
     }else
       resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
-
-    console.log('itemCompleto',JSON.stringify(item));
-
-      if(resultUpdateItem.error){
+    //console.log('itemCompleto',JSON.stringify(item));
+    if(resultUpdateItem.error){
         logger.error({message: resultUpdateItem.cause[0].message, meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update item' } })
         syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: resultUpdateItem.cause[0].message})
-      }else{
+    }else{
         syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'success', owner: platform.owner, message:'update item'})
         logger.info({message:'status updated', meta:{resource:'product', origin:'hobox', id: item.seller_custom_field, action:'update item', destiny:'mercadolivre', owner: platform.owner} } );
       }
@@ -103,8 +108,6 @@ module.exports = async function(platform, cb){
         let shippingCost = shippingInfo.coverage.all_country.list_cost;
         newPrice = newPrice + parseFloat(shippingCost);
       }
-      console.log(newPrice);
-      console.log(shippingInfo);
     }
 
     return newPrice;
