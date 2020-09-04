@@ -60,7 +60,9 @@ module.exports = async function(req, res){
             $set:{
                 mappedOrderStatus: mappingOrderStatus,
                 mappedAttributes: mappedAttributesDefault,
-                syncConfig: data.syncConfigDefault            }
+                syncConfig: data.syncConfigDefault,
+                rules: data.rules,
+            }
           },
           { upsert: false }
         );

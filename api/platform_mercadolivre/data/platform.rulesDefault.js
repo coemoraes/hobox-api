@@ -1,3 +1,8 @@
-module.exports = [
+module.exports = {
+    
+    offsetFee : {
+        products:[],
+        isActived: true
+    }
    
-];
+}
