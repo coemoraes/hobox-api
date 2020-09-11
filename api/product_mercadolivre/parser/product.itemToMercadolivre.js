@@ -106,7 +106,7 @@ function getItemId(item){
 
 
 function mapCategories(item,mappedCategories){
-  categoryDefault = 'MLB3530';
+  categoryDefault = '';
   let reducer  = function(cat,current){
     for(let i = 0; i < item.categories.length;i++){
       if(item.categories[i].id == current.hobox)
