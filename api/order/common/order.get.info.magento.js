@@ -25,7 +25,7 @@ module.exports = async (platform, callback )=> {
       console.log('entrou cathc');
     }else{
       if(res!=null)
-        Order.updateInfo(orders[controller]._id,res,'order info updated');
+        Order.updateInfo(orders[controller]._id,orders[controller].packId,res,'order info updated');
       controlAction();
     }
     callback(err,res);

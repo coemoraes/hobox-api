@@ -25,7 +25,7 @@ module.exports = async (platform, callback )=> {
       console.log('entrou cathc');
     }else{
       if(res[0]=='success')
-        Order.updateExternalId(orders[controller]._id,res[1],'External id updated');
+        Order.updateExternalId(orders[controller]._id,orders[controller].packId,res[1],'External id updated');
       controlAction();
     }
     callback(err,res);

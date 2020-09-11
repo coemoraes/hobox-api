@@ -20,7 +20,7 @@ module.exports.parser = (originalOrder,owner, mappedOrderStatus) => {
         total: originalOrder.pedido.totalvenda,
         shippingAddress : isShippingAddressExist(originalOrder.pedido.transporte)? parserShippingAddress(originalOrder.pedido.transporte.enderecoEntrega): parserCustomerAddress(originalOrder.pedido.cliente),
         billingAddress : parserCustomerAddress(originalOrder.pedido.cliente),
-        packId : originalOrder.pedido.numeroOrdemCompra,
+        packId : originalOrder.pedido.numeroOrdemCompra ?  originalOrder.pedido.numeroOrdemCompra: null,
         status: parserOrderStatus(mappedOrderStatus,originalOrder.pedido.situacao)        
     }
 

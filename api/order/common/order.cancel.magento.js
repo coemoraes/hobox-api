@@ -42,7 +42,7 @@ module.exports = async (order, platform, callback )=> {
     let currentMessage = res;
     let isCanceled = res!='canceled'? false : true;
     setLogs(res);
-    Order.updateCanceledStatus(order._id, isCanceled, currentMessage);
+    Order.updateCanceledStatus(order._id,order.packId, isCanceled, currentMessage);
 
   }
 

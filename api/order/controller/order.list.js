@@ -28,6 +28,7 @@ module.exports = async function(req, res){
   }
 
   function handleQuery(){
+    req.query.packId ? filter.push({packId:  req.query.packId }) : null;
     req.query.id ? filter.push({id:  req.query.id }) : null;
     req.query.marketplaces ? filter.push({ plataform: { $in:  req.query.marketplaces } }) : null;
     req.query.status && req.query.status[0] !='' ? filter.push({ 'status.value': { $in: req.query.status } }) : null;

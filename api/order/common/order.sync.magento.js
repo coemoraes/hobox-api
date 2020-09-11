@@ -89,7 +89,7 @@ module.exports = async (platform,cb) => {
       invoiceOrder(order, platform,function(err,res){console.log(err,res)});
     }
     setLogs(errors);
-    Order.updateSyncStatus(order._id, currentSync, hoboxCode, currentMessage);
+    Order.updateSyncStatus(order._id, order.packId, currentSync, hoboxCode, currentMessage);
   }
 
 }
