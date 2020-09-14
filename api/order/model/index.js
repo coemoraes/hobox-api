@@ -1,12 +1,11 @@
 const Joi = require('joi');
 const db = require('../../../service/db');
-const ObjectId = require('mongodb').ObjectId;
 
 exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
-
+  const sortByModel = {};
+  Object.keys(sortBy).forEach((key)=>sortByModel["entries."+key]=sortBy[key]);
   try{
-    const count =  await db.collection('orders').find({ owner: ownerId, $and: filter }).countAsync();
-    const tpages = Math.ceil(count/limit);
+    //const count =  await db.collection('orders').find({ owner: ownerId, $and: filter }).countAsync();
     //const orders = await db.collection('orders').find({ owner: ownerId, $and: filter }).sort(sortBy).limit(limit).skip(page).toArrayAsync();
       const orders = await db.collection('orders').aggregateAsync([{ 
         $match: { owner: ownerId, $and: filter  }
@@ -23,10 +22,14 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
           entries: { $push: "$$ROOT" },
           count:{ $sum: 1}        }
       },
-      { $unwind : "$entries" }
+      { $unwind : "$entries" },
+      { $sort : sortByModel },
+      { $limit : limit },
+      { $skip: page }
     ]
     );
-
+    const count = orders[0].count;
+    const tpages = Math.ceil(count/limit);
 
 
     return { orders: mapOrder(orders), total: count, pages: tpages }
