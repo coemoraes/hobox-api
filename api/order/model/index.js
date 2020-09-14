@@ -24,7 +24,7 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
           count:{ $sum: 1}        }
       },
       { $unwind : "$entries" }
-    ], { allowDiskUse: true }
+    ]
     );
 
 
