@@ -3,52 +3,53 @@ const db = require('../../../service/db');
 
 exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
   const sortByModel = {};
-  Object.keys(sortBy).forEach((key)=>sortByModel["entries."+key]=sortBy[key]);
-  try{
+  Object.keys(sortBy).forEach((key) => sortByModel["entries." + key] = sortBy[key]);
+  try {
     //const count =  await db.collection('orders').find({ owner: ownerId, $and: filter }).countAsync();
     //const orders = await db.collection('orders').find({ owner: ownerId, $and: filter }).sort(sortBy).limit(limit).skip(page).toArrayAsync();
-      const orders = await db.collection('orders').aggregateAsync([{ 
-        $match: { owner: ownerId, $and: filter  }
-      },
-      { 
-        $addFields: {
-         referenceId: { $ifNull: ["$packId",'$id'] }
-        }
-      },
-      {
-        $group:{
-          _id: "$referenceId",
-          orderItems: {$push: {$arrayElemAt:["$orderItems",0]}},
-          entries: { $push: "$$ROOT" },
-          count:{ $sum: 1}        }
-      },
-      { $unwind : "$entries" },
-      { $sort : sortByModel },
-      { $limit : limit },
-      { $skip: page }
+    const orders = await db.collection('orders').aggregateAsync([{
+      $match: { owner: ownerId, $and: filter }
+    },
+    {
+      $addFields: {
+        referenceId: { $ifNull: ["$packId", '$id'] }
+      }
+    },
+    {
+      $group: {
+        _id: "$referenceId",
+        orderItems: { $push: { $arrayElemAt: ["$orderItems", 0] } },
+        entries: { $push: "$$ROOT" },
+        count: { $sum: 1 }
+      }
+    },
+    { $unwind: "$entries" },
+    { $sort: sortByModel },
+    { $skip: page },
+    { $limit: limit }
     ]
     );
-    const count = orders[0].count;
-    const tpages = Math.ceil(count/limit);
 
+    const count = orders[0].count;
+    const tpages = Math.ceil(count / limit);
 
     return { orders: mapOrder(orders), total: count, pages: tpages }
-  }catch(err){
+  } catch (err) {
     return { error: true, message: err.message }
   }
 
 
-  function mapOrder(orders){
-    const result = orders.map(o=> {
-      return  Object.assign({},o.entries,{ orderItems: o.orderItems, total: getTotal(o)});
+  function mapOrder(orders) {
+    const result = orders.map(o => {
+      return Object.assign({}, o.entries, { orderItems: o.orderItems, total: getTotal(o) });
     });
 
     return result;
 
   }
 
-  function getTotal(order){
-     return parseFloat(order.entries.shippingCost) + order.orderItems.reduce((total,i)=>total + i.specialPrice*i.qty,0);
+  function getTotal(order) {
+    return parseFloat(order.entries.shippingCost) + order.orderItems.reduce((total, i) => total + i.specialPrice * i.qty, 0);
   }
 
 };
@@ -71,7 +72,7 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
 //            }
 //   }])
 
-exports.findNotSyncedMagento = async (ownerId) =>{
+exports.findNotSyncedMagento = async (ownerId) => {
   // const orders = await db.collection('orders').find(
   //   {
   //     owner: ownerId,
@@ -83,11 +84,12 @@ exports.findNotSyncedMagento = async (ownerId) =>{
   //   }
   // ).toArrayAsync();
 
-  const result =  await this.findAll(ownerId,[
-    { $or:[
-            { sync: {$exists: false} },
-            { sync:'error' },
-            { sync:'pending' }
+  const result = await this.findAll(ownerId, [
+    {
+      $or: [
+        { sync: { $exists: false } },
+        { sync: 'error' },
+        { sync: 'pending' }
       ]
     }
   ]);
@@ -97,14 +99,14 @@ exports.findNotSyncedMagento = async (ownerId) =>{
 };
 
 
-exports.findNotSyncedNfe = async (ownerId) =>{
+exports.findNotSyncedNfe = async (ownerId) => {
   const orders = await db.collection('orders').find(
     {
       owner: ownerId,
       'info.nfe': { $exists: true },
       'info.nfe.key': { $ne: null },
-      $or:[
-        { nfeStatus: {$exists: false} },
+      $or: [
+        { nfeStatus: { $exists: false } },
         { nfeStatus: 'error' }
       ]
     }
@@ -114,12 +116,12 @@ exports.findNotSyncedNfe = async (ownerId) =>{
 };
 
 
-exports.findHasNotExternalId = async (ownerId) =>{
+exports.findHasNotExternalId = async (ownerId) => {
   const orders = await db.collection('orders').find(
     {
       owner: ownerId,
-      $or:[
-        { externalId: {$exists: false} },
+      $or: [
+        { externalId: { $exists: false } },
         { externalId: 'error' },
         { externalId: 'pending' }
       ]
@@ -130,41 +132,41 @@ exports.findHasNotExternalId = async (ownerId) =>{
 
 };
 
-exports.updateExternalId = async(orderId, packId, currentExternalId, currentMessage) => {
-  db.collection('orders').updateAsync({ _id: orderId, $or:[{packId: packId}] },
+exports.updateExternalId = async (orderId, packId, currentExternalId, currentMessage) => {
+  db.collection('orders').updateAsync({ _id: orderId, $or: [{ packId: packId }] },
     {
-        $set : { externalId: currentExternalId },
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+      $set: { externalId: currentExternalId },
+      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
     }
   );
 };
 
 
-exports.updateInfo = async(orderId, packId, infoData, currentMessage) => {
-  db.collection('orders').updateAsync({ _id: orderId, $or:[{packId: packId}] },
+exports.updateInfo = async (orderId, packId, infoData, currentMessage) => {
+  db.collection('orders').updateAsync({ _id: orderId, $or: [{ packId: packId }] },
     {
-        $set : { info: infoData },
-        $push: { logs: { dateCreated: new Date(), from:'magento', to:'hobox', message: currentMessage } }
+      $set: { info: infoData },
+      $push: { logs: { dateCreated: new Date(), from: 'magento', to: 'hobox', message: currentMessage } }
     }
   );
 };
 
 
-exports.updateSyncStatus = async(orderId,packId, currentSync, hoboxCode, currentMessage) => {
-  db.collection('orders').updateAsync({ _id: orderId, $or:[{packId: packId}] },
+exports.updateSyncStatus = async (orderId, packId, currentSync, hoboxCode, currentMessage) => {
+  db.collection('orders').updateAsync({ _id: orderId, $or: [{ packId: packId }] },
     {
-        $set : { sync: currentSync, code: hoboxCode},
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+      $set: { sync: currentSync, code: hoboxCode },
+      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
     }
   );
 };
 
-exports.updateInvoiceStatus = async (orderId,packId, currentInvoice, currentMessage) => {
+exports.updateInvoiceStatus = async (orderId, packId, currentInvoice, currentMessage) => {
   db.collection('orders').updateAsync(
-    { _id: orderId, $or:[{packId: packId}] },
+    { _id: orderId, $or: [{ packId: packId }] },
     {
-        $set : { invoiced: currentInvoice },
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+      $set: { invoiced: currentInvoice },
+      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
     }
   );
 
@@ -174,55 +176,56 @@ exports.updateNfeStatus = async (orderId, currentStatus, currentMessage) => {
   db.collection('orders').updateAsync(
     { _id: orderId },
     {
-        $set : { nfeStatus: currentStatus },
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'mercadolivre', message: currentMessage } }
+      $set: { nfeStatus: currentStatus },
+      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'mercadolivre', message: currentMessage } }
     }
   );
 
 };
 
-exports.updateCanceledStatus = async (orderId,packId, currentStatus, currentMessage) => {
+exports.updateCanceledStatus = async (orderId, packId, currentStatus, currentMessage) => {
   db.collection('orders').updateAsync(
-    { _id: orderId, $or:[{packId: packId}]},
+    { _id: orderId, $or: [{ packId: packId }] },
     {
-        $set : { canceled: currentStatus },
-        $push: { logs: { dateCreated: new Date(), from:'hobox', to:'magento', message: currentMessage } }
+      $set: { canceled: currentStatus },
+      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
     }
   );
 
 };
 
-exports.findForInfo = async (ownerId)=>{
-  let date = new Date(new Date().setDate(new Date().getDate()-30));
+exports.findForInfo = async (ownerId) => {
+  let date = new Date(new Date().setDate(new Date().getDate() - 30));
   const orders = await db.collection('orders').find(
-    { 
+    {
       owner: ownerId,
       dateCreated: {
         $gte: date
       },
-      $or: [{'info.nfe': { $exists: false }},{'info.nfe.key': null }],
-      sync:'ok',
+      $or: [{ 'info.nfe': { $exists: false } }, { 'info.nfe.key': null }],
+      sync: 'ok',
       invoiced: true
     }
   ).toArrayAsync();
   return orders;
 };
 
-exports.findForInvoice = async (ownerId)=>{
-  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'processing', sync:'ok', $or:[ { invoiced: false },{ invoiced: { $exists: false } }] }).toArrayAsync();
+exports.findForInvoice = async (ownerId) => {
+  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value': 'processing', sync: 'ok', $or: [{ invoiced: false }, { invoiced: { $exists: false } }] }).toArrayAsync();
   return orders;
 };
 
-exports.findForCanceled = async (ownerId)=>{
-  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value':'canceled', sync:'ok', $or:[ { canceled: false },{ canceled: { $exists: false } }] }).toArrayAsync();
+exports.findForCanceled = async (ownerId) => {
+  const orders = await db.collection('orders').find({ owner: ownerId, 'status.value': 'canceled', sync: 'ok', $or: [{ canceled: false }, { canceled: { $exists: false } }] }).toArrayAsync();
   return orders;
 };
 
-exports.updateOrder = (ownerId, order, cb) =>{
+exports.updateOrder = (ownerId, order, cb) => {
   db.collection('orders').update(
     { id: order.id, owner: ownerId },
-    { $set: order,
-      $setOnInsert: { sync:'pending' }
+    {
+      $set: order,
+      $setOnInsert: { sync: 'pending' }
     },
     { upsert: true },
     cb
