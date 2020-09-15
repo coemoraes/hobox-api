@@ -1,7 +1,7 @@
 const parser = require('../parser');
 const data = require('../../../data');
 
-module.exports = function(order, mappedOrderStatus,shipping){
+module.exports = function (order, mappedOrderStatus, shipping) {
   let customer = parser.getMercadoLivreCustomer(order.buyer);
   let currentAddress = parser.getMercadoLivreShippingAddress(null, customer);
   let statusMapped = undefined;
@@ -20,29 +20,29 @@ module.exports = function(order, mappedOrderStatus,shipping){
     buyer: customer,
     orderItems: parser.getItems(order.order_items),
     total: order.total_amount,
-    shippingAddress : currentAddress,
-    billingAddress : currentAddress,
-    packId : order.pack_id
+    shippingAddress: currentAddress,
+    billingAddress: currentAddress,
+    packId: `${order.pack_id}`
   };
 
-  statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus,order.status);
-  statusMapped = data.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+  statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus, order.status);
+  statusMapped = data.hoboxStatus.filter((val) => { if (val.value == statusMapped) return val; })[0];
   current.status = statusMapped;
 
-  if(shipping){
-    statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus,order.status,order.shipping.status);
-    statusMapped = data.hoboxStatus.filter((val)=>{ if(val.value == statusMapped) return val; })[0];
+  if (shipping) {
+    statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus, order.status, order.shipping.status);
+    statusMapped = data.hoboxStatus.filter((val) => { if (val.value == statusMapped) return val; })[0];
     currentAddress = parser.getMercadoLivreShippingAddress(shipping.receiver_address, customer);
     current.shippingAddress = currentAddress;
     current.billingAddress = currentAddress;
     current.status = statusMapped;
     current.shippingId = shipping.id;
-    current.shippingMethod= `${shipping.mode ? shipping.mode : ''} - ${shipping.shipping_option? shipping.shipping_option.name:''}`,
-    current.shippingCost = shipping.shipping_option? shipping.shipping_option.cost:'';
-    current.sellerShippingCost = shipping.shipping_option? shipping.shipping_option.list_cost:'';
+    current.shippingMethod = `${shipping.mode ? shipping.mode : ''} - ${shipping.shipping_option ? shipping.shipping_option.name : ''}`,
+      current.shippingCost = shipping.shipping_option ? shipping.shipping_option.cost : '';
+    current.sellerShippingCost = shipping.shipping_option ? shipping.shipping_option.list_cost : '';
     current.tracking_number = shipping.tracking_number;
   }
 
-  return(current);
+  return (current);
 
 }
