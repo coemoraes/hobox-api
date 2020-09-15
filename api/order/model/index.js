@@ -27,7 +27,8 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
     { $sort: sortByModel },
     { $skip: page },
     { $limit: limit }
-    ]
+    ], { allowDiskUse: true }
+
     );
 
     const count = orders[0].count;
