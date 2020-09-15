@@ -17,6 +17,24 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
     },
     {
       $group: {
+        _id: "$referenceId"
+      }
+    },
+    {
+      $count: "count"
+    }
+    ]);
+
+    const ordersHandled = await db.collection('orders').aggregateAsync([{
+      $match: { owner: ownerId, $and: filter }
+    },
+    {
+      $addFields: {
+        referenceId: { $ifNull: ["$packId", '$id'] }
+      }
+    },
+    {
+      $group: {
         _id: "$referenceId",
         orderItems: { $push: { $arrayElemAt: ["$orderItems", 0] } },
         entries: { $push: "$$ROOT" },
@@ -28,13 +46,12 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
     { $skip: page },
     { $limit: limit }
     ], { allowDiskUse: true }
-
     );
 
     const count = orders[0].count;
     const tpages = Math.ceil(count / limit);
 
-    return { orders: mapOrder(orders), total: count, pages: tpages }
+    return { orders: mapOrder(ordersHandled), total: count, pages: tpages }
   } catch (err) {
     return { error: true, message: err.message }
   }
