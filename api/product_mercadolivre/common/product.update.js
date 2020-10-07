@@ -8,38 +8,34 @@ const logger = require('../../../service/winston');
 const syncLog = require('../../../service/syncLog');
 const rules = require('./rules');
 
-module.exports = async function(platform, cb){
+module.exports = async function (platform, cb) {
   let meliObject = null;
   let products = null;
 
 
-  if(helpers.isAllowedUpdateProductMercadolivre(platform)){
-    try{
-      common.sync(platform, async (err,res)=>{ err ? cb(err,null) : await run()});
-    }catch(err){
-      cb(err.message,null);
+  if (helpers.isAllowedUpdateProductMercadolivre(platform)) {
+    try {
+      common.sync(platform, async (err, res) => { err ? cb(err, null) : await run() });
+    } catch (err) {
+      cb(err.message, null);
     }
-  }else{
-    cb('Verifique as configurações de sincronização',null);
+  } else {
+    cb('Verifique as configurações de sincronização', null);
   }
 
-  // const AsyncGetNewPrice = async (item) => {
-  //   return await apllyOffsetFreight(item);
-  // }
-
-  async function run(){
+  async function run() {
     meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
     products = await Product.getProductsForUpdate(platform);
-    let items = await Promise.all(products.map( async (item)=> {item.price = await apllyOffsetFreight(item); return item;}) );
+    let items = await Promise.all(products.map(async (item) => { item.price = await apllyOffsetFreight(item); return item; }));
     items = applyRules(items);
-    let mappedProducts = parser.itemToMercadolivre(items,platform.mappedAttributes, platform.mappedCategories);
+    let mappedProducts = parser.itemToMercadolivre(items, platform.mappedAttributes, platform.mappedCategories);
     await sendApi(mappedProducts);
 
   }
 
-  function applyRules(items){
+  function applyRules(items) {
     let itemsRules = [].concat(platform.rules.offsetFee.products);
-    let itemsHandled = items.map(i => itemsRules.includes(i.sku)? rules.offsetFee(i): i);
+    let itemsHandled = items.map(i => itemsRules.includes(i.sku) ? rules.offsetFee(i) : i);
     return itemsHandled;
   }
 
@@ -47,28 +43,34 @@ module.exports = async function(platform, cb){
     return await updateInfoItem(item);
   }
 
-  async function sendApi(items){
-    await Promise.all(items.map( async item => await AsyncUpdate(item) ));
-    common.sync(platform, async (err,res)=>   cb(null,items));
+  async function sendApi(items) {
+    await Promise.all(items.map(async item => await AsyncUpdate(item)));
+    common.sync(platform, async (err, res) => cb(null, items));
 
   }
 
-  async function updateDescriptionItem(item){
+  async function updateDescriptionItem(item) {
     const id = item.id;
-    let resultUpdateDescription = await meliObject.putAsync(`/items/${id}/description`,item.description);
+    let resultUpdateDescription = await meliObject.putAsync(`/items/${id}/description`, item.description);
     return;
   }
 
-  async function updateInfoItem(item){
-    let currentProduct = products.find(e=>e.marketplaces.mercadolivre.id==item.id);
-    if(currentProduct.marketplaces.mercadolivre.sold_quantity > 0)
+  async function updateVariationsItem(item) {
+    let result = null;
+    if (item.variations)
+      result = await meliObject.putAsync(`/items/${item.id}/`, { "variations": item.variations });
+  }
+
+  async function updateInfoItem(item) {
+    let currentProduct = products.find(e => e.marketplaces.mercadolivre.id == item.id);
+    if (currentProduct.marketplaces.mercadolivre.sold_quantity > 0)
       delete item['title'];
     const id = item.id;
-    await updateDescriptionItem(item); //update description
+    await updateDescriptionItem(item);
+    await updateVariationsItem(item);
     delete item['id'];
     delete item['description'];
     delete item['category_id'];
-    //delete item['pictures'];
     delete item['shipping'];
     delete item['shipping.local_pick_up'];
     delete item['condition'];
@@ -77,34 +79,32 @@ module.exports = async function(platform, cb){
     let idVariation = await getVariationItem(id);
     item.price = item.price.toFixed(2);
     let resultUpdateItem = null;
-    if(idVariation!=null){
-      resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`,{"price": item.price});
-      //console.log('resultUpdateItemMl',resultUpdateItem);
-    }else
-      resultUpdateItem = await meliObject.putAsync(`/items/${id}`,item);
-    //console.log('itemCompleto',JSON.stringify(item));
-    if(resultUpdateItem.error){
-        logger.error({message: resultUpdateItem.cause[0].message, meta:{resource:'product', origin:'hobox', destiny:'mercadolivre', status: 'error', owner: platform.owner, action:'update item' } })
-        syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'error', owner: platform.owner, message: resultUpdateItem.cause[0].message})
-    }else{
-        syncLog.log({origin: 'hobox', destiny:'mercadolivre',id: item.seller_custom_field, resource:'product', status:'success', owner: platform.owner, message:'update item'})
-        logger.info({message:'status updated', meta:{resource:'product', origin:'hobox', id: item.seller_custom_field, action:'update item', destiny:'mercadolivre', owner: platform.owner} } );
-      }
+    if (idVariation != null) {
+      resultUpdateItem = await meliObject.putAsync(`/items/${id}/variations/${idVariation}`, { "price": item.price });
+    } else
+      resultUpdateItem = await meliObject.putAsync(`/items/${id}`, item);
+    if (resultUpdateItem.error) {
+      logger.error({ message: resultUpdateItem.cause[0].message, meta: { resource: 'product', origin: 'hobox', destiny: 'mercadolivre', status: 'error', owner: platform.owner, action: 'update item' } })
+      syncLog.log({ origin: 'hobox', destiny: 'mercadolivre', id: item.seller_custom_field, resource: 'product', status: 'error', owner: platform.owner, message: resultUpdateItem.cause[0].message })
+    } else {
+      syncLog.log({ origin: 'hobox', destiny: 'mercadolivre', id: item.seller_custom_field, resource: 'product', status: 'success', owner: platform.owner, message: 'update item' })
+      logger.info({ message: 'status updated', meta: { resource: 'product', origin: 'hobox', id: item.seller_custom_field, action: 'update item', destiny: 'mercadolivre', owner: platform.owner } });
+    }
   }
 
-  async function getVariationItem(itemId){
-    let itemCurrent = await meliObject.getAsync(`/items/${itemId}`,{});
-    if(itemCurrent.variations.length == 1)
+  async function getVariationItem(itemId) {
+    let itemCurrent = await meliObject.getAsync(`/items/${itemId}`, {});
+    if (itemCurrent.variations.length == 1)
       return itemCurrent.variations[0].id;
     return null;
   }
-  
-  async function apllyOffsetFreight(item){
+
+  async function apllyOffsetFreight(item) {
     const id = item.marketplaces.mercadolivre.id;
     let newPrice = parseFloat(item.price);
-    if(item.offsetFreight && item.offsetFreight.includes('mercadolivre')){
-      let shippingInfo = await meliObject.getAsync(`/items/${id}/shipping_options/free`,{});
-      if(shippingInfo.coverage && shippingInfo.coverage.all_country.list_cost){
+    if (item.offsetFreight && item.offsetFreight.includes('mercadolivre')) {
+      let shippingInfo = await meliObject.getAsync(`/items/${id}/shipping_options/free`, {});
+      if (shippingInfo.coverage && shippingInfo.coverage.all_country.list_cost) {
         let shippingCost = shippingInfo.coverage.all_country.list_cost;
         newPrice = newPrice + parseFloat(shippingCost);
       }
