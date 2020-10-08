@@ -22,7 +22,7 @@ module.exports = function (order, mappedOrderStatus, shipping) {
     total: order.total_amount,
     shippingAddress: currentAddress,
     billingAddress: currentAddress,
-    packId: `${order.pack_id}`
+    packId: order.pack_id ? `${order.pack_id}` : null
   };
 
   statusMapped = parser.getMercadoLivreStatus(mappedOrderStatus, order.status);

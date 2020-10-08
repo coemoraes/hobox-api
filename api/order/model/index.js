@@ -1,13 +1,13 @@
 const Joi = require('joi');
 const db = require('../../../service/db');
 
-exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
+exports.findAll = async (ownerId, filter, sortBy = { _id: -1 }, limit = Number.MAX_SAFE_INTEGER, page = 0) => {
   const sortByModel = {};
   Object.keys(sortBy).forEach((key) => sortByModel["entries." + key] = sortBy[key]);
   try {
     //const count =  await db.collection('orders').find({ owner: ownerId, $and: filter }).countAsync();
     //const orders = await db.collection('orders').find({ owner: ownerId, $and: filter }).sort(sortBy).limit(limit).skip(page).toArrayAsync();
-    const orders = await db.collection('orders').aggregateAsync([{
+    const ordersCount = await db.collection('orders').aggregateAsync([{
       $match: { owner: ownerId, $and: filter }
     },
     {
@@ -41,14 +41,13 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
         count: { $sum: 1 }
       }
     },
-    { $unwind: "$entries" },
     { $sort: sortByModel },
     { $skip: page },
     { $limit: limit }
     ], { allowDiskUse: true }
     );
 
-    const count = orders[0].count;
+    const count = ordersCount[0].count;
     const tpages = Math.ceil(count / limit);
 
     return { orders: mapOrder(ordersHandled), total: count, pages: tpages }
@@ -59,7 +58,7 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
 
   function mapOrder(orders) {
     const result = orders.map(o => {
-      return Object.assign({}, o.entries, { orderItems: o.orderItems, total: getTotal(o) });
+      return Object.assign({}, o.entries[0], { id: o.entries[0].referenceId, orderItems: o.orderItems, total: getTotal(o) });
     });
 
     return result;
@@ -67,7 +66,7 @@ exports.findAll = async (ownerId, filter, sortBy, limit, page) => {
   }
 
   function getTotal(order) {
-    return parseFloat(order.entries.shippingCost) + order.orderItems.reduce((total, i) => total + i.specialPrice * i.qty, 0);
+    return parseFloat(order.entries[0].shippingCost) + order.orderItems.reduce((total, i) => total + i.specialPrice * i.qty, 0);
   }
 
 };
