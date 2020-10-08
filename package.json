@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "agenda": "^1.0.3",
+    "amazon-mws": "0.0.23",
     "async": "^2.6.0",
     "bcrypt-nodejs": "0.0.3",
     "bluebird": "^3.5.1",
@@ -22,6 +23,8 @@
     "jade": "~1.11.0",
     "joi": "^13.3.0",
     "jsonwebtoken": "^8.0.0",
+    "mercadolibre-new": "^1.0.0",
+    "migrate-mongo": "^8.1.1",
     "mongoskin": "^2.1.0",
     "morgan": "~1.8.1",
     "nodemailer": "^4.6.7",

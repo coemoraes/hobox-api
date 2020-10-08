@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">
+    <Header>
+        <DocumentVersion>1.01</DocumentVersion>
+        <MerchantIdentifier>A2Q3Y263D00KWC</MerchantIdentifier>
+    </Header>
+    <MessageType>Product</MessageType>
+    <PurgeAndReplace>false</PurgeAndReplace>
+<Message> <MessageID>1</MessageID>
+      <OperationType>Update</OperationType>
+      <Product>
+<SKU> 119 </SKU>
+<ProductData>
+<CameraPhoto>
+<ProductType>
+<TripodStand>
+</TripodStand>
+</ProductType>
+</CameraPhoto>
+</ProductData>
+<StandardProductID>
+	<Type>EAN</Type>
+	<Value>7898655472890</Value>
+</StandardProductID>
+<Condition>
+	<ConditionType>New</ConditionType>
+</Condition>
+<DescriptionData>
+	<Title>Cabeça Ballhead Até 8Kg Tripé Slider Benro Manfrotto Dolly</Title>
+	<Description>Cabeça ball head para tripés de cameras filmadoras e fotograficas mod. BK-03</Description>
+	<CPSIAWarning>choking_hazard_balloon</CPSIAWarning>
+	<UsedFor>Uso com cameras fotograficas</UsedFor>
+</DescriptionData>
+<ItemDimensions>
+	<Length>11</Length>
+	<Width>16</Width>
+	<Height>8</Height>
+</ItemDimensions>
+ </Product>
+ </Message><Message> <MessageID>2</MessageID>
+      <OperationType>Update</OperationType>
+      <Product>
+<SKU> 125 </SKU>
+<ProductData>
+<CameraPhoto>
+<ProductType>
+<OtherAccessory>
+</OtherAccessory>
+</ProductType>
+</CameraPhoto>
+</ProductData>
+<StandardProductID>
+	<Type>EAN</Type>
+	<Value>7898655472838</Value>
+</StandardProductID>
+<Condition>
+	<ConditionType>New</ConditionType>
+</Condition>
+<DescriptionData>
+	<Title>Tripe Universal Alumínio Resistente Preto 2017 + Bolsa +Nf</Title>
+	<Description>Tripé em aluminio para filmadoras mod. ST 3520 de cor preta com 560mm fechado e 1400mm aberto.</Description>
+	<CPSIAWarning>choking_hazard_balloon</CPSIAWarning>
+	<UsedFor>Uso para fotografia e filmagem</UsedFor>
+</DescriptionData>
+<ItemDimensions>
+	<Length>11</Length>
+	<Width>58</Width>
+	<Height>11</Height>
+</ItemDimensions>
+ </Product>
+ </Message><Message> <MessageID>3</MessageID>
+      <OperationType>Update</OperationType>
+      <Product>
+<SKU> 252 </SKU>
+<ProductData>
+<CameraPhoto>
+<ProductType>
+<OtherAccessory>
+</OtherAccessory>
+</ProductType>
+</CameraPhoto>
+</ProductData>
+<StandardProductID>
+	<Type>EAN</Type>
+	<Value>7898655471572</Value>
+</StandardProductID>
+<Condition>
+	<ConditionType>New</ConditionType>
+</Condition>
+<DescriptionData>
+	<Title>Tubo Extensor Para Macro Fotografia Canon Eos Ef Dsrl +Nf</Title>
+	<Description>Tubo Extensor para fotografia macro modelo C</Description>
+	<CPSIAWarning>choking_hazard_balloon</CPSIAWarning>
+	<UsedFor>Canon</UsedFor>
+</DescriptionData>
+<ItemDimensions>
+	<Length>14</Length>
+	<Width>21</Width>
+	<Height>7</Height>
+</ItemDimensions>
+ </Product>
+ </Message></AmazonEnvelope>

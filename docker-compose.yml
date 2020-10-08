@@ -46,11 +46,7 @@ services:
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
 
-  mongo-seed:
-    build: ./mongo-seed
-    links:
-      - mongo
-      
+       
 volumes:
   db-data:
   node-modules:

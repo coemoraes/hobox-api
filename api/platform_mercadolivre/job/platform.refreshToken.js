@@ -1,4 +1,4 @@
-const meli = require('mercadolibre');
+const meli = require('mercadolibre-new');
 const cron = require('cron');
 const logger = require('../../../service/winston');
 const events =  require('../../../service/event');

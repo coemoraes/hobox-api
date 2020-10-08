@@ -2,10 +2,10 @@
 exports.formatOrder = function(order){
   let itemsCurrent = order.orderItems.map(itemCurrent=>{ 
     return {
-        sku: itemCurrent.item.seller_custom_field,
-        original_price: itemCurrent.unit_price,
-        special_price: itemCurrent.unit_price,
-        qty: itemCurrent.quantity
+        sku: itemCurrent.sku,
+        original_price: itemCurrent.price,
+        special_price: itemCurrent.specialPrice,
+        qty: itemCurrent.qty
     }
   });
 

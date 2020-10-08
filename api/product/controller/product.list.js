@@ -10,6 +10,9 @@ module.exports = async (req, res) => {
   let filter = [];
   let currentSort={};
   currentSort[sortBy] = direction;
+  req.query.skus = ['253','254','248'];
+  const ninSkus =  [].concat(req.query.ninSkus);
+  const inSkus =  [].concat(req.query.inSkus);
 
   handleQuery();
 
@@ -55,8 +58,10 @@ module.exports = async (req, res) => {
     req.query.status && req.query.status[0]!=''? filter.push({ 'marketplaces.mercadolivre.status': { $in:  req.query.status } }) : null;
     req.query.freeShipping && req.query.freeShipping =='mercadolivre'? filter.push({ "marketplaces.mercadolivre.shipping.free_shipping": true}) : null;
     req.query.offsetFreight? filter.push({offsetFreight: req.query.offsetFreight  }) : null;
-
+    req.query.inSkus!=undefined? filter.push({sku: { $in: inSkus}}) : null;
+    req.query.ninSkus!=undefined? filter.push({sku: { $nin: ninSkus}}) : null;
     let marketplaces =  req.query.marketplaces;
+
 
     if(marketplaces && marketplaces[0]!=''){
       let filterOr =[];

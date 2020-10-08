@@ -1,6 +1,8 @@
+const ObjectId = require('mongodb').ObjectId;
+
 module.exports = async function(req, res){
   let db = req.db;
-  const id  = JSON.parse(req.params.id);
+  const id = req.params.id.length === 24 ? ObjectId(req.params.id) : JSON.parse(req.params.id);
   const ownerId = req.decoded._id;
   const attributesUpdated =  req.body.mappedAttributes;
   console.log(attributesUpdated);

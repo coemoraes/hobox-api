@@ -51,7 +51,7 @@ module.exports = async (order, platform, callback )=> {
     }
 
     setLogs(errors);
-    Order.updateInvoiceStatus(order._id, currentInvoice, currentMessage);
+    Order.updateInvoiceStatus(order._id,order.packId, currentInvoice, currentMessage);
 
   }
 

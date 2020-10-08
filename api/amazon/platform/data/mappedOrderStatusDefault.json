@@ -1,0 +1,27 @@
+[
+ 
+    {
+        "hobox": "payment_review",
+        "status": "Pending"
+    },
+    {
+        "hobox": "pending_payment",
+        "status": "Pending"
+    },
+    {
+        "hobox": "processing",
+        "status": "Unshipped"
+    },
+    {
+        "hobox": "processing",
+        "status": "PartiallyShipped"
+    },
+    {
+        "hobox": "canceled",
+        "status": "Canceled"
+    },
+    {
+       "hobox": "complete",
+       "status": "Shipped"
+    }
+]

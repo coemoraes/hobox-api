@@ -1,5 +1,5 @@
 "use strict";
-const meli = require('mercadolibre');
+//const meli = require('mercadolibre-new');
 const fs = require('fs');
 const parser = require('./parser');
 //let Order = require('./orderModel.js');
@@ -115,9 +115,9 @@ exports.getOrdersProductsReports = function(req, res){
             {
                 "$group":
                 {
-                      _id:"$orderItems.item.seller_custom_field",
+                      _id:"$orderItems.sku",
                       qty: {$sum: 1},
-                      itemsSold: { $addToSet: "$orderItems.item.title"},
+                      itemsSold: { $addToSet: "$orderItems.name"},
                       total: { $sum: "$total" }
                 },
             },

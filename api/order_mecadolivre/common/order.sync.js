@@ -48,8 +48,10 @@ module.exports =  async (marketplace,cb) => {
         let total = 1;
         for(let _offset=0; _offset<total; _offset=_offset+50){
             let result = await requestOrders(_offset, total);
+
             total = result.paging.total;
             await handleResult(result);
+
             if(!checkDateLimitOrders(result)) break;
         }
 
@@ -76,12 +78,13 @@ module.exports =  async (marketplace,cb) => {
     }
 
     function isDateTimeGreaterLimit(order){
-      return new Date(order.date_created) > new Date(marketplace.settings.syncOrdersFrom);
+      let isTrue = new Date(order.date_created) > new Date(marketplace.settings.syncOrdersFrom);
+      return isTrue;
     }
 
     async function saveOrder(order){
         const ownerId = order.owner;
-        Order.updateOrder(ownerId, order, handleResponse);
+        await Order.updateOrder(ownerId, order, handleResponse);
 
         function handleResponse(err, res){
             if(err)

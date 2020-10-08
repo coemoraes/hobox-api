@@ -89,7 +89,7 @@ module.exports = async (platform,cb) => {
       invoiceOrder(order, platform,function(err,res){console.log(err,res)});
     }
     setLogs(errors);
-    Order.updateSyncStatus(order._id, currentSync, hoboxCode, currentMessage);
+    Order.updateSyncStatus(order._id, order.packId, currentSync, hoboxCode, currentMessage);
   }
 
 }
@@ -98,8 +98,8 @@ async function handleShippingDiscount(order){
   let _offsetFreight = false;
   let items = order.orderItems;
   for (let itemCurrent of items) {
-      let item = await Product.findByOwnerAndSku(order.owner,itemCurrent.item.seller_custom_field);
-      if(item.offsetFreight && item.offsetFreight.includes(order.plataform))
+      let item = await Product.findByOwnerAndSku(order.owner,itemCurrent.sku);
+      if(item && item.offsetFreight && item.offsetFreight.includes(order.plataform))
           _offsetFreight = true;
   }
 

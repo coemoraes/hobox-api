@@ -19,6 +19,7 @@ process.on('unhandledRejection', (reason, promise) => {
 //routes
 const auth = require('./api/auth');
 const product_mercadolivre = require('./api/product_mercadolivre');
+const amazon = require('./api/amazon');
 const products = require('./api/product');
 const payments = require('./api/payment');
 
@@ -33,6 +34,7 @@ const order_mercadolivre = require('./api/order_mecadolivre');
 const platform_mercadolivre = require('./api/platform_mercadolivre');
 const attribute_mercadolivre = require('./api/attribute_mercadolivre');
 const category_mercadolivre = require('./api/category_mercadolivre');
+const bling = require('./api/bling');
 
 // Database
 var db = require('./service/db');
@@ -88,6 +90,8 @@ app.use('/payments/',payments);
 //check user is deactivated
 require('./middleware/checkIsDeactivated')(app);
 
+app.use('/amazon/',amazon);
+app.use('/bling/',bling)
 app.use('/products/',product_mercadolivre);
 app.use('/products/', products);
 app.use('/plataforms/', platforms);
