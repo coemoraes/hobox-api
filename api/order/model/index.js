@@ -1,6 +1,6 @@
-const Joi = require('joi');
 const db = require('../../../service/db');
 
+const pageTotal = (ordersTotal, limit) => Math.ceil(ordersTotal / limit);
 const getTotalOrders = async (ownerId, filter) => {
   let ordersCount = await db.collection('orders').aggregateAsync([{
     $match: { owner: ownerId, $and: filter }
@@ -23,6 +23,24 @@ const getTotalOrders = async (ownerId, filter) => {
   return ordersCount[0] ? ordersCount[0].count : 0;
 
 }
+
+const setOrderLogs = ({ from = '', to = '', message = '' }) => {
+  return {
+    dateCreated: new Date(),
+    from: from,
+    to: to,
+    message: message
+  }
+};
+
+const setMagentoToHoboxLog = (message) => {
+  return setOrderLogs({ from: "magento", to: "hobox", message: message })
+};
+
+const setHoboxToMagentoLog = (message) => {
+  return setOrderLogs({ from: "hobox", to: "magento", message: message })
+};
+
 
 const getOrders = async (ownerId, filter, sortBy, limit, page) => {
   const sortByModel = {};
@@ -56,8 +74,7 @@ exports.findAll = async (ownerId, filter, sortBy = { _id: -1 }, limit = Number.M
   try {
     let ordersTotal = await getTotalOrders(ownerId, filter);
     let orders = await getOrders(ownerId, filter, sortBy, limit, page);
-    const pageTotal = Math.ceil(ordersTotal / limit);
-    return { orders: mapOrder(orders), total: ordersTotal, pages: pageTotal }
+    return { orders: mapOrder(orders), total: ordersTotal, pages: pageTotal(ordersTotal, limit) }
   } catch (err) {
     return { error: true, message: err.message }
   }
@@ -76,24 +93,6 @@ exports.findAll = async (ownerId, filter, sortBy = { _id: -1 }, limit = Number.M
   }
 
 };
-
-// .aggregate([
-
-//   {
-//       $match: { "owner": "5bfbeee03ebf1a077d6082eb" }
-//   },
-//   {
-//     $project: { 
-//       document: "$$ROOT", packId: {$ifNull:["$packId", "$id"]}
-//     } 
-//   },
-//   { 
-//     $group: {
-//             _id: "$packId",
-//             count: { $sum: 1 },
-//             data: {$push:"$$ROOT" }
-//            }
-//   }])
 
 exports.findNotSyncedMagento = async (ownerId) => {
   const filter = [
@@ -148,7 +147,9 @@ exports.updateExternalId = async (orderId, packId, currentExternalId, currentMes
   db.collection('orders').updateAsync({ _id: orderId, $or: [{ packId: packId }] },
     {
       $set: { externalId: currentExternalId },
-      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
+      $push: {
+        logs: setHoboxToMagentoLog(currentMessage)
+      }
     }
   );
 };
@@ -158,7 +159,9 @@ exports.updateInfo = async (orderId, packId, infoData, currentMessage) => {
   db.collection('orders').updateAsync({ _id: orderId, $or: [{ packId: packId }] },
     {
       $set: { info: infoData },
-      $push: { logs: { dateCreated: new Date(), from: 'magento', to: 'hobox', message: currentMessage } }
+      $push: {
+        logs: setMagentoToHoboxLog(currentMessage)
+      }
     }
   );
 };
@@ -168,7 +171,7 @@ exports.updateSyncStatus = async (orderId, packId, currentSync, hoboxCode, curre
   db.collection('orders').updateAsync({ _id: orderId, $or: [{ packId: packId }] },
     {
       $set: { sync: currentSync, code: hoboxCode },
-      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
+      $push: { logs: setHoboxToMagentoLog(currentMessage) }
     }
   );
 };
@@ -178,7 +181,7 @@ exports.updateInvoiceStatus = async (orderId, packId, currentInvoice, currentMes
     { _id: orderId, $or: [{ packId: packId }] },
     {
       $set: { invoiced: currentInvoice },
-      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
+      $push: { logs: setHoboxToMagentoLog(currentMessage) }
     }
   );
 
@@ -189,7 +192,7 @@ exports.updateNfeStatus = async (orderId, currentStatus, currentMessage) => {
     { _id: orderId },
     {
       $set: { nfeStatus: currentStatus },
-      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'mercadolivre', message: currentMessage } }
+      $push: { logs: setHoboxToMagentoLog(currentMessage) }
     }
   );
 
@@ -200,7 +203,7 @@ exports.updateCanceledStatus = async (orderId, packId, currentStatus, currentMes
     { _id: orderId, $or: [{ packId: packId }] },
     {
       $set: { canceled: currentStatus },
-      $push: { logs: { dateCreated: new Date(), from: 'hobox', to: 'magento', message: currentMessage } }
+      $push: { logs: setHoboxToMagentoLog(currentMessage) }
     }
   );
 
