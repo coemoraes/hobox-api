@@ -1,60 +1,66 @@
 const Joi = require('joi');
 const db = require('../../../service/db');
 
-exports.findAll = async (ownerId, filter, sortBy = { _id: -1 }, limit = Number.MAX_SAFE_INTEGER, page = 0) => {
+const getTotalOrders = async (ownerId, filter) => {
+  let ordersCount = await db.collection('orders').aggregateAsync([{
+    $match: { owner: ownerId, $and: filter }
+  },
+  {
+    $addFields: {
+      referenceId: { $ifNull: ["$packId", '$id'] }
+    }
+  },
+  {
+    $group: {
+      _id: "$referenceId"
+    }
+  },
+  {
+    $count: "count"
+  }
+  ]);
+
+  return ordersCount[0] ? ordersCount[0].count : 0;
+
+}
+
+const getOrders = async (ownerId, filter, sortBy, limit, page) => {
   const sortByModel = {};
   Object.keys(sortBy).forEach((key) => sortByModel["entries." + key] = sortBy[key]);
-  try {
-    //const count =  await db.collection('orders').find({ owner: ownerId, $and: filter }).countAsync();
-    //const orders = await db.collection('orders').find({ owner: ownerId, $and: filter }).sort(sortBy).limit(limit).skip(page).toArrayAsync();
-    const ordersCount = await db.collection('orders').aggregateAsync([{
-      $match: { owner: ownerId, $and: filter }
-    },
-    {
-      $addFields: {
-        referenceId: { $ifNull: ["$packId", '$id'] }
-      }
-    },
-    {
-      $group: {
-        _id: "$referenceId"
-      }
-    },
-    {
-      $count: "count"
+
+  return await db.collection('orders').aggregateAsync([{
+    $match: { owner: ownerId, $and: filter }
+  },
+  {
+    $addFields: {
+      referenceId: { $ifNull: ["$packId", '$id'] }
     }
-    ]);
+  },
+  {
+    $group: {
+      _id: "$referenceId",
+      orderItems: { $push: { $arrayElemAt: ["$orderItems", 0] } },
+      entries: { $push: "$$ROOT" },
+      count: { $sum: 1 }
+    }
+  },
+  { $sort: sortByModel },
+  { $skip: page },
+  { $limit: limit }
+  ], { allowDiskUse: true }
+  );
+};
 
-    const ordersHandled = await db.collection('orders').aggregateAsync([{
-      $match: { owner: ownerId, $and: filter }
-    },
-    {
-      $addFields: {
-        referenceId: { $ifNull: ["$packId", '$id'] }
-      }
-    },
-    {
-      $group: {
-        _id: "$referenceId",
-        orderItems: { $push: { $arrayElemAt: ["$orderItems", 0] } },
-        entries: { $push: "$$ROOT" },
-        count: { $sum: 1 }
-      }
-    },
-    { $sort: sortByModel },
-    { $skip: page },
-    { $limit: limit }
-    ], { allowDiskUse: true }
-    );
 
-    const count = ordersCount[0].count;
-    const tpages = Math.ceil(count / limit);
-
-    return { orders: mapOrder(ordersHandled), total: count, pages: tpages }
+exports.findAll = async (ownerId, filter, sortBy = { _id: -1 }, limit = Number.MAX_SAFE_INTEGER, page = 0) => {
+  try {
+    let ordersTotal = await getTotalOrders(ownerId, filter);
+    let orders = await getOrders(ownerId, filter, sortBy, limit, page);
+    const pageTotal = Math.ceil(ordersTotal / limit);
+    return { orders: mapOrder(orders), total: ordersTotal, pages: pageTotal }
   } catch (err) {
     return { error: true, message: err.message }
   }
-
 
   function mapOrder(orders) {
     const result = orders.map(o => {
@@ -90,18 +96,7 @@ exports.findAll = async (ownerId, filter, sortBy = { _id: -1 }, limit = Number.M
 //   }])
 
 exports.findNotSyncedMagento = async (ownerId) => {
-  // const orders = await db.collection('orders').find(
-  //   {
-  //     owner: ownerId,
-  //     $or:[
-  //       { sync: {$exists: false} },
-  //       { sync:'error' },
-  //       { sync:'pending' }
-  //     ]
-  //   }
-  // ).toArrayAsync();
-
-  const result = await this.findAll(ownerId, [
+  const filter = [
     {
       $or: [
         { sync: { $exists: false } },
@@ -109,8 +104,8 @@ exports.findNotSyncedMagento = async (ownerId) => {
         { sync: 'pending' }
       ]
     }
-  ]);
-
+  ];
+  const result = await this.findAll(ownerId, filter);
   return result.orders;
 
 };
