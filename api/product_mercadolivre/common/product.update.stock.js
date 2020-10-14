@@ -46,10 +46,17 @@ module.exports = async function (platform, cb) {
 
   function enrichVariation(aItem, variations) {
     let result = variations.map(v => {
-      const currentElem = aItem.variations.reduce((acum, elem) => elem.seller_custom_field == v.seller_custom_field ? acum = elem : acum, null);
-      return {
-        available_quantity: currentElem.available_quantity,
-        id: v.id
+      if (aItem.variations) {
+        const currentElem = aItem.variations.reduce((acum, elem) => elem.seller_custom_field == v.seller_custom_field ? acum = elem : acum, null);
+        return {
+          available_quantity: currentElem.available_quantity,
+          id: v.id
+        }
+      } else {
+        return {
+          available_quantity: aItem.available_quantity,
+          id: v.id
+        }
       }
     });
 
