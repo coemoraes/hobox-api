@@ -99,12 +99,13 @@ function mapItemforMarketplace(item, mappedAttributes, mappedCategories) {
   let itemId = getItemId(item);
   let variations = getVariations(item);
   let variationAttributes = getVariationAttributes(item);
-  variations.value = variations.value.map(variation => {
-    let result = mapAllAttributes(variation, mappedAttributes);
-    result.push(mapPicturesForVariation(variation));
-    result.push(variationAttributes);
-    return result;
-  });
+  if (variations)
+    variations.value = variations.value.map(variation => {
+      let result = mapAllAttributes(variation, mappedAttributes);
+      result.push(mapPicturesForVariation(variation));
+      result.push(variationAttributes);
+      return result;
+    });
   let itemMapped = mapAllAttributes(item, mappedAttributes);
   itemMapped.push(categoryMapped);//add category mapped
   itemMapped.push(picturesMapped);//add pictures mapped
