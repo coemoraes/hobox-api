@@ -58,6 +58,18 @@ exports.deleteAll = async (ownerId) => {
 
 }
 
+exports.deleteByIds = async (ownerId, ids = []) => {
+  try {
+    let result = await Product.remove({ owner: ownerId, id: { $in: ids } });
+    if (result)
+      syncLog.log({ origin: 'magento', destiny: 'hobox', resource: 'product', status: 'success', owner: ownerId, message: 'products removed' })
+  } catch (err) {
+    logger.error({ message: err, meta: { resource: 'product', origin: 'magento', destiny: 'hobox', status: 'error', owner: ownerId, action: 'remove products' } })
+    syncLog.log({ origin: 'magento', destiny: 'hobox', resource: 'product', status: 'error', owner: ownerId, message: err.message })
+  }
+
+}
+
 async function updateVariations(ownerId, product) {
   try {
     let result = await Product.findOneAndUpdateAsync(

@@ -4,6 +4,8 @@ const db = require('../../../service/db');
 const Product = require('../model');
 const Category = require('../../category/model');
 const syncStockMagento = require('./product.sync.stock.magento');
+const syncDeletedItems = require('./product.sync.deleted.magento');
+
 
 //sync products
 module.exports = async function (platform, isFullSync = false, callback) {
@@ -13,8 +15,8 @@ module.exports = async function (platform, isFullSync = false, callback) {
     await checkCategoriesExist(ownerId);
     resolveAllRequest()
       .then((result) => result.map((l) => actionsUpdate(l.products)))
-      .then(() => callback(null, 'ok'))
-      .then(() => syncStockMagento(platform, callback))
+      .then(() => syncStockMagento(platform, (err, res) => { }))
+      .then(() => syncDeletedItems(platform, callback))
       .catch(() => callback('Falha na sincronização', null));
   } else {
     callback('Verifique as configurações de sincronização', null);
@@ -38,7 +40,7 @@ module.exports = async function (platform, isFullSync = false, callback) {
     let res = await request(0);
     let pageTotal = Math.ceil(res.total / res.limit);
     for (let page = 0; page <= pageTotal; page++) {
-      result[page] = await request(page);
+      result[page] = await request(page + 1);
     }
 
     return result
@@ -47,7 +49,7 @@ module.exports = async function (platform, isFullSync = false, callback) {
   async function request(page) {
     return new Promise((resolve, reject) => {
       magento(platform).xmlrpc.auto.integrator.product.items(
-        'default',
+        platform.settings.store,
         getDatetimeLastSync(),
         null,
         page,
