@@ -2,6 +2,18 @@ version: "3"
 
 services:
 
+  mongo:
+    image: 'mongo:3.4.5'
+    ports:
+      - '27017:27017'
+    volumes:  
+      - 'db-data:/data/db'
+    networks:
+      - mongo-compose-network   
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+
+
   app:
     build: .
     #command: nodemon bin/www 
@@ -34,18 +46,6 @@ services:
       ME_CONFIG_MONGODB_ADMINPASSWORD: 
     networks:
       - mongo-compose-network
-
-  mongo:
-    image: 'mongo:3.4.5'
-    ports:
-      - '27017:27017'
-    volumes:  
-      - 'db-data:/data/db'
-    networks:
-      - mongo-compose-network   
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-
        
 volumes:
   db-data:
