@@ -1,5 +1,5 @@
 module.exports =
- /*  meliObject.get('/sites/MLB/listing_types',
+  /*  meliObject.get('/sites/MLB/listing_types',
       function(err,listingTypes){
           if(err)
               console.log(err);
@@ -18,18 +18,18 @@ module.exports =
   ); */
 
   //const ownerId = req.decoded._id;
- [
+  [
     {
       name: "title",
-      label: "Título"
+      label: "Título",
     },
     {
       name: "seller_custom_field",
-      label: "SKU"
+      label: "SKU",
     },
     {
       name: "description",
-      label: "Descrição"
+      label: "Descrição",
     },
     {
       name: "condition",
@@ -37,29 +37,29 @@ module.exports =
       options: [
         {
           label: "Novo",
-          value: 'new'
+          value: "new",
         },
         {
           label: "Usado",
-          value: 'used'
+          value: "used",
         },
         {
           label: "Não especificado",
-          value: "not_specified"
-        }
-      ]
+          value: "not_specified",
+        },
+      ],
     },
     {
       name: "available_quantity",
-      label: "Quantidade"
+      label: "Quantidade",
     },
     {
       name: "price",
-      label: "Preço"
+      label: "Preço",
     },
     {
       name: "promotional_price",
-      label: "Preço promocional"
+      label: "Preço promocional",
     },
     {
       name: "status",
@@ -67,42 +67,42 @@ module.exports =
       options: [
         {
           label: "Pausado",
-          value: 'paused'
+          value: "paused",
         },
         {
           label: "Ativo",
-          value: 'active'
-        }
-      ]
+          value: "active",
+        },
+      ],
     },
     {
       name: "video_id",
-      label: "ID Vídeo Youtube"
+      label: "ID Vídeo Youtube",
     },
 
-/*     {
+    /*     {
       name: "buying_mode",
       label: "Modo de pagamento"
     }, */
     {
       name: "warranty",
-      label: "Garantia"
+      label: "Garantia",
     },
     {
       name: "weight",
-      label: "Peso"
+      label: "Peso",
     },
     {
       name: "dimensions.height",
-      label: "Altura"
+      label: "Altura",
     },
     {
       name: "dimensions.width",
-      label: "Largura"
+      label: "Largura",
     },
     {
       name: "dimensions.length",
-      label: "Comprimento"
+      label: "Comprimento",
     },
     /* {
       name: "shipping_mode",
@@ -126,7 +126,7 @@ module.exports =
         }
       ]
     }, */
- /*    {
+    /*    {
       name: "express_free_shipping",
       label: "Frete grátis (expresso)"
     },
@@ -143,14 +143,14 @@ module.exports =
       label: "Retirada na Loja",
       options: [
         {
-          label: 'Sim',
-          value: true
+          label: "Sim",
+          value: true,
         },
         {
-          label: 'Não',
-          value: false
-        }
-      ]
+          label: "Não",
+          value: false,
+        },
+      ],
     },
     /* {
       name: "listing_type_id",

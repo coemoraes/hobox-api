@@ -1,5 +1,4 @@
-
-const db = require('../db/');
+const db = require("../db/");
 //const syncLog = db.collection('synclog');
 /*
 params={
@@ -13,7 +12,8 @@ params={
 };
  */
 
-module.exports.log   = registerLog = function(params = {
+module.exports.log = registerLog = function (
+  params = {
     resource,
     id,
     message,
@@ -21,9 +21,9 @@ module.exports.log   = registerLog = function(params = {
     destiny,
     status,
     owner,
-    info
-}) {
-
-    params.dateTime = new Date();
-    db.collection('synclog').insert(params);
+    info,
+  }
+) {
+  params.dateTime = new Date();
+  db.collection("synclog").insert(params);
 };

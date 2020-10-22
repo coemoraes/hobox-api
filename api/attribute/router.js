@@ -1,6 +1,6 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const handlers = require('./controller');
+const handlers = require("./controller");
 
 /**
  *@swagger
@@ -14,7 +14,7 @@ const handlers = require('./controller');
  *      name:
  *          type: string
  *
-**/
+ **/
 
 /**
  *@swagger
@@ -35,8 +35,7 @@ const handlers = require('./controller');
  */
 
 //get all attributes from magento plataform
-router.post('/magento/sync',handlers.sync);
-
+router.post("/magento/sync", handlers.sync);
 
 /**
  *@swagger
@@ -56,7 +55,6 @@ router.post('/magento/sync',handlers.sync);
  *                  $ref: '#/definitions/Attribute'
  */
 //list all attributes
-router.get('/',handlers.get);
-
+router.get("/", handlers.get);
 
 module.exports = router;

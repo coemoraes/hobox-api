@@ -1,79 +1,95 @@
-const defaultFields = ['name','description','qty','sku','weight','price','status'];
+const defaultFields = [
+  "name",
+  "description",
+  "qty",
+  "sku",
+  "weight",
+  "price",
+  "status",
+];
 
 //return options
-const mapOptions = (options, value)=>{
-    return options.reduce((option, current)=> current.value==value? option = current.ml: option,'');
-}
-
-//return value of attribute
-const mappingAttributes = (mappedAt, attributes) =>{
-    let value = attributes.reduce((acum, current)=>current.key==mappedAt.hoboxName? acum=current.value: acum,'');
-    if(mappedAt.options){
-     value = mapOptions(mappedAt.options,value);
-    }
-    return value;
-}
-
-
-const mapCategories = (item,mappedCategories) => {
-    let reducer  = function(cat,current){
-      for(let i = 0; i < item.categories.length;i++){
-        if(item.categories[i].id == current.hobox)
-          cat = current.marketplace;
-      }
-      return cat;
-    };
-    let categoryId = mappedCategories? mappedCategories.reduce(reducer, null) : null;
-    return {
-      name: 'ProductData',
-      value: categoryId
-    }
-  
+const mapOptions = (options, value) => {
+  return options.reduce(
+    (option, current) =>
+      current.value == value ? (option = current.ml) : option,
+    ""
+  );
 };
 
-const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) =>{
-    let categoryMapped = mapCategories(item,mappedCategories);
+//return value of attribute
+const mappingAttributes = (mappedAt, attributes) => {
+  let value = attributes.reduce(
+    (acum, current) =>
+      current.key == mappedAt.hoboxName ? (acum = current.value) : acum,
+    ""
+  );
+  if (mappedAt.options) {
+    value = mapOptions(mappedAt.options, value);
+  }
+  return value;
+};
 
-    //let itemId = getItemId(item);  
-  
-     let itemMapped =  mappedAttributes.map((mappedAt) => {
-     if(defaultFields.includes(mappedAt.hoboxName)){
-        return {
-          name:mappedAt.marketplaceName,
-          value: mappedAt.options ? mapOptions(mappedAt.options,item[mappedAt.hoboxName]) : item[mappedAt.hoboxName]
-        }
-      }
-      else
-        return {
-          name:mappedAt.marketplaceName,
-          value: mappingAttributes(mappedAt, item.attributes)
-        }
-    });
+const mapCategories = (item, mappedCategories) => {
+  let reducer = function (cat, current) {
+    for (let i = 0; i < item.categories.length; i++) {
+      if (item.categories[i].id == current.hobox) cat = current.marketplace;
+    }
+    return cat;
+  };
+  let categoryId = mappedCategories
+    ? mappedCategories.reduce(reducer, null)
+    : null;
+  return {
+    name: "ProductData",
+    value: categoryId,
+  };
+};
+
+const mapItemforMarketplace = (item, mappedAttributes, mappedCategories) => {
+  let categoryMapped = mapCategories(item, mappedCategories);
+
+  //let itemId = getItemId(item);
+
+  let itemMapped = mappedAttributes.map((mappedAt) => {
+    if (defaultFields.includes(mappedAt.hoboxName)) {
+      return {
+        name: mappedAt.marketplaceName,
+        value: mappedAt.options
+          ? mapOptions(mappedAt.options, item[mappedAt.hoboxName])
+          : item[mappedAt.hoboxName],
+      };
+    } else
+      return {
+        name: mappedAt.marketplaceName,
+        value: mappingAttributes(mappedAt, item.attributes),
+      };
+  });
 
   /*   for (let elem in itemsMapped){
       if(itemsMapped[elem]['value'].length > 0)
         return
     } */
-    itemMapped = itemMapped.filter(e=>e.value.length > 0);
-    itemMapped.unshift({ name: 'StandardProductID_Type', value: 'EAN' });//define type)
-    itemMapped.push(categoryMapped);//add category mapped
-    //itemId ? itemMapped.push(itemId) : null; //add id of product if exist on mercado livre
-    console.log('mapped',itemMapped);
-    return itemMapped;
+  itemMapped = itemMapped.filter((e) => e.value.length > 0);
+  itemMapped.unshift({ name: "StandardProductID_Type", value: "EAN" }); //define type)
+  itemMapped.push(categoryMapped); //add category mapped
+  //itemId ? itemMapped.push(itemId) : null; //add id of product if exist on mercado livre
+  console.log("mapped", itemMapped);
+  return itemMapped;
 };
 
-const writeComplexElement = (complexElement,value) => {
-  let content = '\n';
-  for(let j = 1;j < complexElement.length;j++){
+const writeComplexElement = (complexElement, value) => {
+  let content = "\n";
+  for (let j = 1; j < complexElement.length; j++) {
     content = content + `\t<${complexElement[j]}>`;
   }
-  content= content + value;
-  for(let j = complexElement.length-1;j > 0;j--){
-    content= content + `</${complexElement[j]}>`;
+  content = content + value;
+  for (let j = complexElement.length - 1; j > 0; j--) {
+    content = content + `</${complexElement[j]}>`;
   }
   //console.log('content',content);
   return content;
-}
+};
 
 const Header = () => {
   return `<?xml version="1.0" encoding="utf-8"?>
@@ -88,86 +104,90 @@ const Header = () => {
 
 const Footer = () => {
   return `</AmazonEnvelope>`;
-}
+};
 
-const headerMessage = (id) =>{
-  return  `<Message> <MessageID>${id}</MessageID>
+const headerMessage = (id) => {
+  return `<Message> <MessageID>${id}</MessageID>
       <OperationType>Update</OperationType>
       <Product>\n`;
-}
+};
 
-const footerMessage = () =>{
-  return  ` </Product>\n </Message>`;
-}
+const footerMessage = () => {
+  return ` </Product>\n </Message>`;
+};
 
 const convertCategoryToXml = (value) => {
   let categoryContent = "\n";
   let categories = value.split("/");
-  categories.push(categories[categories.length-1]);
-  categories[categories.length-2] = 'ProductType';
-  for(let i=0; i < categories.length; i++){
+  categories.push(categories[categories.length - 1]);
+  categories[categories.length - 2] = "ProductType";
+  for (let i = 0; i < categories.length; i++) {
     categoryContent = categoryContent + `<${categories[i]}>\n`;
   }
-  for(let i=categories.length-1; i >= 0 ; i--){
+  for (let i = categories.length - 1; i >= 0; i--) {
     categoryContent = categoryContent + `</${categories[i]}>\n`;
   }
   return categoryContent;
+};
 
-}
-  
 const jsonToXml = (itemsJson) => {
   let contentXml = "";
-  for(let i = 0; i < itemsJson.length; i++ ){
+  for (let i = 0; i < itemsJson.length; i++) {
     let parents = [];
-    let complexElements=[];
+    let complexElements = [];
     let complexElementsValues = [];
 
-    contentXml = contentXml + headerMessage(i+1);
+    contentXml = contentXml + headerMessage(i + 1);
 
     for (let elem in itemsJson[i]) {
-      let childElement = itemsJson[i][elem]['name'].split("_");     
-      if(childElement.length > 1){
+      let childElement = itemsJson[i][elem]["name"].split("_");
+      if (childElement.length > 1) {
         complexElements.push(childElement);
-        complexElementsValues.push(itemsJson[i][elem]['value']);
-        if(!parents.includes(childElement[0]))
-          parents.push(childElement[0]);
-      }else{
-        if(itemsJson[i][elem]['name']=="ProductData")
-          contentXml = contentXml + `<${itemsJson[i][elem]['name']}>${convertCategoryToXml(itemsJson[i][elem]['value'])}</${itemsJson[i][elem]['name']}>\n`;
+        complexElementsValues.push(itemsJson[i][elem]["value"]);
+        if (!parents.includes(childElement[0])) parents.push(childElement[0]);
+      } else {
+        if (itemsJson[i][elem]["name"] == "ProductData")
+          contentXml =
+            contentXml +
+            `<${itemsJson[i][elem]["name"]}>${convertCategoryToXml(
+              itemsJson[i][elem]["value"]
+            )}</${itemsJson[i][elem]["name"]}>\n`;
         else
-          contentXml = contentXml + `<${itemsJson[i][elem]['name']}> ${itemsJson[i][elem]['value']} </${itemsJson[i][elem]['name']}>\n`;
+          contentXml =
+            contentXml +
+            `<${itemsJson[i][elem]["name"]}> ${itemsJson[i][elem]["value"]} </${itemsJson[i][elem]["name"]}>\n`;
       }
     }
 
-    for(let p = 0;p < parents.length; p++){
+    for (let p = 0; p < parents.length; p++) {
       contentXml = contentXml + `<${parents[p]}>`;
-      for(let c = 0;c < complexElements.length; c++){
-        if(parents[p]==complexElements[c][0])
-          contentXml = contentXml + writeComplexElement(complexElements[c],complexElementsValues[c]);     
+      for (let c = 0; c < complexElements.length; c++) {
+        if (parents[p] == complexElements[c][0])
+          contentXml =
+            contentXml +
+            writeComplexElement(complexElements[c], complexElementsValues[c]);
       }
-      contentXml= contentXml+`\n</${parents[p]}>\n`;
+      contentXml = contentXml + `\n</${parents[p]}>\n`;
     }
 
     contentXml = contentXml + footerMessage();
   }
   return Header() + contentXml + Footer();
+};
 
+exports.itemToAmazon = (
+  products,
+  mappedAttributesMarketplace,
+  mappedCategories,
+  configuration = null
+) => {
+  let itemsMapped = products.map((item) =>
+    mapItemforMarketplace(item, mappedAttributesMarketplace, mappedCategories)
+  );
+  console.log(itemsMapped);
+  return jsonToXml(itemsMapped);
 
-}
-
-
-exports.itemToAmazon = (products, mappedAttributesMarketplace, mappedCategories, configuration=null) =>{
-    let itemsMapped = products.map(item=>mapItemforMarketplace(item, mappedAttributesMarketplace,mappedCategories));
-    console.log(itemsMapped);
-    return jsonToXml(itemsMapped);
-
-    
-    
-   /*  mapItemToAmazonFormat
+  /*  mapItemToAmazonFormat
     mapAttributes
     mapCategories */
-
-
-
-}
-
+};

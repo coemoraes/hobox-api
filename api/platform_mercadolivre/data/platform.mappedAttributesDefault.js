@@ -1,54 +1,54 @@
-module.exports  =[
+module.exports = [
+  {
+    marketplaceName: "title",
+    hoboxName: "name",
+    options: null,
+  },
+  {
+    marketplaceName: "seller_custom_field",
+    hoboxName: "sku",
+    options: null,
+  },
+  {
+    marketplaceName: "description",
+    hoboxName: "description",
+    options: null,
+  },
+  {
+    marketplaceName: "available_quantity",
+    hoboxName: "qty",
+    options: null,
+  },
+  {
+    marketplaceName: "price",
+    hoboxName: "price",
+    options: null,
+  },
+  {
+    marketplaceName: "promotional_price",
+    hoboxName: "special_price",
+    options: null,
+  },
+  {
+    marketplaceName: "weight",
+    hoboxName: "weight",
+    options: null,
+  },
+  {
+    marketplaceName: "status",
+    hoboxName: "status",
+    options: [
       {
-          "marketplaceName" : "title",
-          "hoboxName" : "name",
-          "options" : null
+        hobox: "1",
+        ml: "active",
       },
       {
-          "marketplaceName" : "seller_custom_field",
-          "hoboxName" : "sku",
-          "options" : null
+        hobox: "0",
+        ml: "paused",
       },
-      {
-          "marketplaceName" : "description",
-          "hoboxName" : "description",
-          "options" : null
-      },
-      {
-          "marketplaceName" : "available_quantity",
-          "hoboxName" : "qty",
-          "options" : null
-      },
-      {
-          "marketplaceName" : "price",
-          "hoboxName" : "price",
-          "options" : null
-      },
-      {
-          "marketplaceName" : "promotional_price",
-          "hoboxName" : "special_price",
-          "options" : null
-      },
-      {
-          "marketplaceName" : "weight",
-          "hoboxName" : "weight",
-          "options" : null
-      },
-      {
-          "marketplaceName" : "status",
-          "hoboxName" : "status",
-          "options" : [
-              {
-                  "hobox" : '1',
-                  "ml" : "active"
-              },
-              {
-                  "hobox" : '0',
-                  "ml" : "paused"
-              }
-          ]
-      },
-      /* {
+    ],
+  },
+  /* {
           "marketplaceName" : "height",
           "hoboxName" : "volume_altura",
           "options" : null
@@ -110,6 +110,4 @@ module.exports  =[
               }
           ]
       } */
-  ];
-
-
+];

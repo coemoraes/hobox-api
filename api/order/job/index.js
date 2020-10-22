@@ -1,60 +1,59 @@
-const invoiceOrders = require('./order.invoice.magento');
-const cancelOrders = require('./order.cancel.magento');
-const createOrders = require('./order.create.magento');
-const getIdOrdersMagento = require('./order.get.id.magento');
-const getInfoOrdersMagento = require('./order.get.info.magento');
+const invoiceOrders = require("./order.invoice.magento");
+const cancelOrders = require("./order.cancel.magento");
+const createOrders = require("./order.create.magento");
+const getIdOrdersMagento = require("./order.get.id.magento");
+const getInfoOrdersMagento = require("./order.get.info.magento");
 
-
-const db = require('../../../service/db');
-const agenda = require('../../../service/agenda');
+const db = require("../../../service/db");
+const agenda = require("../../../service/agenda");
 
 //define agenda
-agenda.define('invoiceOrdersMagento', function(job, done) {
+agenda.define("invoiceOrdersMagento", function (job, done) {
   invoiceOrders(db);
-  done(console.log('invoice orders magento'));
+  done(console.log("invoice orders magento"));
 });
 
-agenda.define('cancelOrdersMagento', function(job, done) {
+agenda.define("cancelOrdersMagento", function (job, done) {
   cancelOrders(db);
-  done(console.log('cancel orders magento'));
+  done(console.log("cancel orders magento"));
 });
 
-agenda.define('createOrdersMagento', function(job, done) {
+agenda.define("createOrdersMagento", function (job, done) {
   createOrders(db);
-  done(console.log('create orders magento'));
+  done(console.log("create orders magento"));
 });
 
-agenda.define('getIdOrdersMagento', function(job, done) {
+agenda.define("getIdOrdersMagento", function (job, done) {
   getIdOrdersMagento(db);
-  done(console.log('get id orders magento'));
+  done(console.log("get id orders magento"));
 });
 
-agenda.define('getInfoOrdersMagento', function(job, done) {
+agenda.define("getInfoOrdersMagento", function (job, done) {
   getInfoOrdersMagento(db);
-  done(console.log('get info orders magento'));
+  done(console.log("get info orders magento"));
 });
 
- ///start jobs
-agenda.on('ready', function() {
-  agenda.every('20 minute', 'cancelOrdersMagento',{});
+///start jobs
+agenda.on("ready", function () {
+  agenda.every("20 minute", "cancelOrdersMagento", {});
   agenda.start();
 });
-agenda.on('ready', function() {
-  agenda.every('20 minute', 'invoiceOrdersMagento',{});
-  agenda.start();
-});
-
-agenda.on('ready', function() {
-  agenda.every('20 minute', 'createOrdersMagento',{});
+agenda.on("ready", function () {
+  agenda.every("20 minute", "invoiceOrdersMagento", {});
   agenda.start();
 });
 
-agenda.on('ready', function() {
-  agenda.every('2 hours', 'getIdOrdersMagento',{});
+agenda.on("ready", function () {
+  agenda.every("20 minute", "createOrdersMagento", {});
   agenda.start();
-}); 
+});
 
-agenda.on('ready', function() {
-  agenda.every('30 minute', 'getInfoOrdersMagento',{});
+agenda.on("ready", function () {
+  agenda.every("2 hours", "getIdOrdersMagento", {});
   agenda.start();
-}); 
+});
+
+agenda.on("ready", function () {
+  agenda.every("30 minute", "getInfoOrdersMagento", {});
+  agenda.start();
+});

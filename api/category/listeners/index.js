@@ -1,15 +1,12 @@
-const common =  require('../common');
-const events =  require('../../../service/event');
+const common = require("../common");
+const events = require("../../../service/event");
 
-module.exports.run = function(){
+module.exports.run = function () {
+  console.log("entrou no run");
+  events.on("onAddNewMagentoPlatform", syncCategory);
+};
 
-  console.log('entrou no run');
-  events.on('onAddNewMagentoPlatform',syncCategory );
-
-}
-
-function syncCategory(params){
-  console.log('o evento syncCategory disparou');
+function syncCategory(params) {
+  console.log("o evento syncCategory disparou");
   common.sync(params.owner);
-
 }

@@ -1,13 +1,11 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const productHandlers = require('./controller/product.js');
-const productList = require('./controller/product.list');
-const productBulk = require('./controller/product.patch.bulk');
+const productHandlers = require("./controller/product.js");
+const productList = require("./controller/product.list");
+const productBulk = require("./controller/product.patch.bulk");
 
-const syncProductMagento = require('./controller/product.sync.magento');
-const syncStocktMagento = require('./controller/product.sync.stock.magento');
-
-
+const syncProductMagento = require("./controller/product.sync.magento");
+const syncStocktMagento = require("./controller/product.sync.stock.magento");
 
 /**
  *@swagger
@@ -62,7 +60,7 @@ const syncStocktMagento = require('./controller/product.sync.stock.magento');
  *      weight:
  *        type: number
  *
-**/
+ **/
 
 /**
  *@swagger
@@ -126,8 +124,7 @@ const syncStocktMagento = require('./controller/product.sync.stock.magento');
  */
 
 //get all products
-router.get('/',productList);
-
+router.get("/", productList);
 
 /**
  *@swagger
@@ -156,10 +153,10 @@ router.get('/',productList);
  *
  */
 //get a specific product
-router.get('/:sku',productHandlers.getProduct);
+router.get("/:sku", productHandlers.getProduct);
 
 //update field produts /produts
-router.patch('/',productBulk.patchBulk);
+router.patch("/", productBulk.patchBulk);
 
 /**
  *@swagger
@@ -177,35 +174,29 @@ router.patch('/',productBulk.patchBulk);
  */
 
 //sync products integrator
-router.post('/magento/sync',syncProductMagento);
-
+router.post("/magento/sync", syncProductMagento);
 
 /**@swagger
-* /products/magento/sync/stock:
-*   post:
-*     tags:
-*       - Products
-*     description: Synchronize stock of product from magento plataform
-*     produces:
-*       - application/json
-*     responses:
-*       200:
-*         description: sync started
-*
-*/
+ * /products/magento/sync/stock:
+ *   post:
+ *     tags:
+ *       - Products
+ *     description: Synchronize stock of product from magento plataform
+ *     produces:
+ *       - application/json
+ *     responses:
+ *       200:
+ *         description: sync started
+ *
+ */
 
 //sync stock of products
-router.post('/magento/sync/stock',syncStocktMagento);
-
+router.post("/magento/sync/stock", syncStocktMagento);
 
 //router.post('/shippingPreferences',sync);
 
-
-
 //sync products
 //router.get('/sync',productHandlers.sync);
-
-
 
 //sync categories of the products
 //router.get('/sync/categories',productHandlers.categories);

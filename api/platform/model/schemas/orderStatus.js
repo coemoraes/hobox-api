@@ -1,6 +1,8 @@
-const Joi = require('joi');
+const Joi = require("joi");
 
-module.exports = Joi.object().keys({
+module.exports = Joi.object()
+  .keys({
     hobox: Joi.string().required(),
     status: Joi.string().required(),
-}).with('hobox','status');
+  })
+  .with("hobox", "status");

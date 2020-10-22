@@ -1,1 +1,1 @@
-module.exports.attributes = require('./attributes');
+module.exports.attributes = require("./attributes");

@@ -1,1 +1,1 @@
-module.exports.sync = require('./attribute.sync');
+module.exports.sync = require("./attribute.sync");

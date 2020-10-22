@@ -1,5 +1,5 @@
-const Api = require('../../service/api');
+const Api = require("../../service/api");
 
-module.exports = async function(req, res){
- return Api.test()
-}
+module.exports = async function (req, res) {
+  return Api.test();
+};

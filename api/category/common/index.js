@@ -1,1 +1,1 @@
-module.exports.sync = require('./category.sync');
+module.exports.sync = require("./category.sync");

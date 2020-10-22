@@ -1,1 +1,1 @@
-module.exports  = require('./product.magento');
+module.exports = require("./product.magento");

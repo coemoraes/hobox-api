@@ -1,10 +1,9 @@
-const mercadolivre = require('../../../service/mercadolivre');
-const logger = require('../../../service/winston');
-const Order = require('../../order/model');
-const http = require('https');
-const fs = require('fs');
-const xmldoc = require('xmldoc');
-
+const mercadolivre = require("../../../service/mercadolivre");
+const logger = require("../../../service/winston");
+const Order = require("../../order/model");
+const http = require("https");
+const fs = require("fs");
+const xmldoc = require("xmldoc");
 
 /**
  * @param  {Object} marketplace object of marketplace
@@ -13,64 +12,92 @@ const xmldoc = require('xmldoc');
  */
 
 //get orders from mercado livre
-module.exports =  async (marketplace,cb) => {
-    let meliObject; 
-    let controller = -1;
-    let orders = [];
+module.exports = async (marketplace, cb) => {
+  let meliObject;
+  let controller = -1;
+  let orders = [];
 
-    if(isAllowedReceiveOrderFromML(marketplace)){
-        meliObject = await mercadolivre.meli(marketplace.settings.accessToken, marketplace.settings.refreshToken);
-        orders = await Order.findNotSyncedNfe(marketplace.owner);    
-        await controlSync();
-        cb(null,'success on send nfe');
+  if (isAllowedReceiveOrderFromML(marketplace)) {
+    meliObject = await mercadolivre.meli(
+      marketplace.settings.accessToken,
+      marketplace.settings.refreshToken
+    );
+    orders = await Order.findNotSyncedNfe(marketplace.owner);
+    await controlSync();
+    cb(null, "success on send nfe");
+  }
 
-    }
+  async function controlSync() {
+    controller = controller + 1;
+    if (controller < orders.length)
+      handleOrdersToMercadoLivre(orders[controller]);
+  }
 
-    async function controlSync(){
-        controller = controller + 1;
-        if(controller < orders.length)
-        handleOrdersToMercadoLivre(orders[controller]);
-    }
-
-    async function handleOrdersToMercadoLivre(order){
-        let key = order.info.nfe.key;
-        let req1 = http.get(`https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,async function(res) {
-            let data = '';
-            res.on('data', function(stream) {
-                data += stream;
+  async function handleOrdersToMercadoLivre(order) {
+    let key = order.info.nfe.key;
+    let req1 = http.get(
+      `https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,
+      async function (res) {
+        let data = "";
+        res.on("data", function (stream) {
+          data += stream;
+        });
+        res.on("end", async function () {
+          const headerXml = '<?xml version="1.0" encoding="UTF-8"?>';
+          data = data.replace(headerXml, "").replace("\n", "");
+          let docXml = new xmldoc.XmlDocument(data);
+          let xmlData = headerXml + "\n" + docXml.toString();
+          fs.createWriteStream("./logs/ml.log", { flags: "a" }).write(
+            ` ${xmlData} \n\n`
+          );
+          let shipping = await meliObject.getAsync(
+            `/shipments/${order.shippingId}`,
+            {}
+          );
+          fs.createWriteStream("./logs/ml_shipping.log", { flags: "a" }).write(
+            ` ${shipping.status} - ${shipping.substatus} \n\n`
+          );
+          if (
+            shipping.status == "ready_to_ship" &&
+            shipping.substatus == "invoice_pending"
+          ) {
+            let result = await meliObject.postXmlAsync(
+              `/shipments/${order.shippingId}/invoice_data/`,
+              xmlData,
+              {
+                siteId: "MLB",
+              }
+            );
+            if (result.status == "200") {
+              Order.updateNfeStatus(order._id, "sent", result.message);
+            } else {
+              Order.updateNfeStatus(order._id, "error", result.message);
+            }
+            logger.info({
+              message: "send nfe",
+              meta: {
+                resource: "order",
+                origin: "hobox",
+                id: order.id,
+                action: "send nfe",
+                destiny: "mercadolivre",
+                owner: order.owner,
+                response: result,
+              },
             });
-            res.on('end', async function(){
-                const headerXml = '<?xml version="1.0" encoding="UTF-8"?>';
-                data = data.replace(headerXml,'').replace('\n','');
-                let docXml = new xmldoc.XmlDocument(data);
-                let xmlData = headerXml + '\n' + docXml.toString();
-                fs.createWriteStream('./logs/ml.log', {flags: 'a'}).write(` ${xmlData} \n\n`);
-                let shipping = await meliObject.getAsync(`/shipments/${order.shippingId}`,{});
-                fs.createWriteStream('./logs/ml_shipping.log', {flags: 'a'}).write(` ${shipping.status} - ${shipping.substatus} \n\n`);
-                if(shipping.status=='ready_to_ship' && shipping.substatus=='invoice_pending'){
-                    let result = await meliObject.postXmlAsync(`/shipments/${order.shippingId}/invoice_data/`,xmlData,{
-                        siteId: 'MLB'
-                    });
-                    if(result.status=='200'){
-                       Order.updateNfeStatus(order._id,'sent',result.message);
-                    }else{
-                       Order.updateNfeStatus(order._id,'error',result.message);
-                    }
-                    logger.info({message:'send nfe', meta:{resource:'order', origin:'hobox', id: order.id, action:'send nfe', destiny:'mercadolivre', owner: order.owner, response: result} } );
-                }
-                controlSync();
-            });
-        });        
-    }
-    
+          }
+          controlSync();
+        });
+      }
+    );
+  }
 
-    function isAllowedReceiveOrderFromML(platform){
-        return platform.syncConfig && platform.syncConfig.order.receive.value;
-    }
-
+  function isAllowedReceiveOrderFromML(platform) {
+    return platform.syncConfig && platform.syncConfig.order.receive.value;
+  }
 };
 
-    /* else
+/* else
         return;
 
    
@@ -192,4 +219,3 @@ let req1 = http.get("https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=
     });
 });
 } */
-

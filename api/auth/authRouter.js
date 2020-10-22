@@ -1,6 +1,6 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
-var authHandlers = require('./authController');
+var authHandlers = require("./authController");
 
 /**
  * @swagger
@@ -37,45 +37,50 @@ var authHandlers = require('./authController');
  *                 concierge of an unsctive client)
  *               schema:
  *                $ref: '#/definitions/Error'
-* definitions:
-*   Credentials:
-*     name: user
-*     type: object
-*     properties:
-*       email:
-*         type: string
-*       password:
-*         type: string
-*   Token:
-*     type: object
-*     properties:
-*      username:
-*       type: string
-*      token:
-*        type: string
-*   Error:
-*     type: object
-*     properties:
-*      message:
-*        type: string
-*      error:
-*        type: string
-*
+ * definitions:
+ *   Credentials:
+ *     name: user
+ *     type: object
+ *     properties:
+ *       email:
+ *         type: string
+ *       password:
+ *         type: string
+ *   Token:
+ *     type: object
+ *     properties:
+ *      username:
+ *       type: string
+ *      token:
+ *        type: string
+ *   Error:
+ *     type: object
+ *     properties:
+ *      message:
+ *        type: string
+ *      error:
+ *        type: string
+ *
  */
 
 //signIn
-router.post('/signIn',authHandlers.sign_in);
+router.post("/signIn", authHandlers.sign_in);
 
-router.post('/google',[authHandlers.authGoogle,authHandlers.handleAuthGoogle]);
+router.post("/google", [
+  authHandlers.authGoogle,
+  authHandlers.handleAuthGoogle,
+]);
 
 //forgot password recover
-router.post('/forgotPassword',authHandlers.forgotPassword);
+router.post("/forgotPassword", authHandlers.forgotPassword);
 
 //reset password
-router.post('/resetPassword',authHandlers.resetPassword);
+router.post("/resetPassword", authHandlers.resetPassword);
 
-router.get('/plataforms/mercadolivre/authorization',authHandlers.authotizarionMercadoLivre);
+router.get(
+  "/plataforms/mercadolivre/authorization",
+  authHandlers.authotizarionMercadoLivre
+);
 //router.get('/plataforms/mercadolivre/accesstoken',authHandlers.getMercadoLivreAccessToken);
-
 
 module.exports = router;

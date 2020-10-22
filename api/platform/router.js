@@ -1,7 +1,6 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
-const settingHandlers = require('./controller');
-
+const settingHandlers = require("./controller");
 
 /**
  * @swagger
@@ -41,7 +40,7 @@ const settingHandlers = require('./controller');
  *
  */
 
- /**
+/**
  *@swagger
  * /plataforms:
  *   get:
@@ -59,10 +58,9 @@ const settingHandlers = require('./controller');
  *                  $ref: '#/definitions/Plataform'
  *
  */
-router.get('/',settingHandlers.list);
+router.get("/", settingHandlers.list);
 
-router.get('/syncConfig',settingHandlers.getSyncConfig);
-
+router.get("/syncConfig", settingHandlers.getSyncConfig);
 
 /**
  *@swagger
@@ -89,7 +87,7 @@ router.get('/syncConfig',settingHandlers.getSyncConfig);
  */
 
 //get plataform
-router.get('/:id',settingHandlers.get);
+router.get("/:id", settingHandlers.get);
 
 /**
  *@swagger
@@ -115,11 +113,9 @@ router.get('/:id',settingHandlers.get);
  *              $ref: '#/definitions/Plataform'
  */
 //create magento plataform
-router.post('/magento/test',settingHandlers.magentoTest);
+router.post("/magento/test", settingHandlers.magentoTest);
 //create magento plataform
-router.post('/magento',settingHandlers.setMagento);
-
-
+router.post("/magento", settingHandlers.setMagento);
 
 /**
  *@swagger
@@ -145,28 +141,21 @@ router.post('/magento',settingHandlers.setMagento);
  *              $ref: '#/definitions/Plataform'
  */
 
-
-
-
-
 //delete plataform
-router.delete('/:id',settingHandlers.del);
+router.delete("/:id", settingHandlers.del);
 
 //get orders status mapped for mercado livre
-router.get('/:id/orderStatus',settingHandlers.getMappedOrderStatus);
+router.get("/:id/orderStatus", settingHandlers.getMappedOrderStatus);
 //update orders status mapped for mercado livre
-router.put('/:id/orderStatus',settingHandlers.updateOrderStatus);
+router.put("/:id/orderStatus", settingHandlers.updateOrderStatus);
 
 //update config of synchronization of platform
-router.put('/:id/syncConfig',settingHandlers.updateSyncConfig);
+router.put("/:id/syncConfig", settingHandlers.updateSyncConfig);
 
+router.put("/:id/mapped-attributes", settingHandlers.updateMappedAttributes);
+router.put("/:id/attributesTypes", settingHandlers.updateMappedAttributesTypes);
 
-router.put('/:id/mapped-attributes',settingHandlers.updateMappedAttributes);
-router.put('/:id/attributesTypes',settingHandlers.updateMappedAttributesTypes);
-
-router.get('/:id/mapped-attributes',settingHandlers.getMappedAttributes);
-
-
+router.get("/:id/mapped-attributes", settingHandlers.getMappedAttributes);
 
 //list attributes from Mercado livre
 //router.get('/:id/attributes/mercadolivre',settingHandlers.getMappedAttributes);
@@ -174,15 +163,12 @@ router.get('/:id/mapped-attributes',settingHandlers.getMappedAttributes);
 //router.get('/:id/categories/mercadolivre/:categoryId',categoriesHandlers.getCategoriesML);
 
 //update mapped categories for mercado livre
-router.put('/:id/mapped-categories',settingHandlers.updateMappedCategories);
+router.put("/:id/mapped-categories", settingHandlers.updateMappedCategories);
 //get mapped categories for mercado livre
-router.get('/:id/mapped-categories',settingHandlers.getMappedCategories);
-
-
+router.get("/:id/mapped-categories", settingHandlers.getMappedCategories);
 
 //should be removed
 /* router.get('/mercadolivre/:id',settingHandlers.getMercadoLivre);
 router.get('/magento/:id',settingHandlers.getMagento); */
-
 
 module.exports = router;

@@ -1,17 +1,17 @@
-const magento = require('../../../service/magento');
-const db = require('../../../service/db');
-const Product = require('../model');
+const magento = require("../../../service/magento");
+const db = require("../../../service/db");
+const Product = require("../model");
 //const util = require('util');
 
 module.exports = async function (platform, cb) {
-
   if (isAllowedReceiveStockFromMagento(platform)) {
     const ownerId = platform.owner;
     let products = await Product.findByOwner(ownerId);
-    if (products.error)
-      return cb(products.message, null);
+    if (products.error) return cb(products.message, null);
 
-    let productsIds = products.map(product => { return product.id; });
+    let productsIds = products.map((product) => {
+      return product.id;
+    });
     let productsIdsVariations = getProductsIdsVariations(products);
     productsIds.concat(productsIdsVariations);
 
@@ -21,13 +21,11 @@ module.exports = async function (platform, cb) {
         if (err) {
           console.log(err);
           cb(err, null);
-
-        }
-        else {
+        } else {
           //console.log(util.inspect(result, { maxArrayLength: null }));
           await updateStock(result, ownerId);
           setLastTimeSyncAction();
-          cb(null, 'ok');
+          cb(null, "ok");
         }
       }
     );
@@ -35,24 +33,24 @@ module.exports = async function (platform, cb) {
 
   function getProductsIdsVariations(products) {
     let variationIds = [];
-    products.filter(p => {
+    products.filter((p) => {
       return p.variations.reduce((acum, e) => {
-        variationIds.push(e.id)
-      }
-        , false)
+        variationIds.push(e.id);
+      }, false);
     });
 
     return variationIds;
   }
 
   async function setLastTimeSyncAction() {
-    await db.collection('plataform').updateAsync(
-      { _id: platform._id },
-      { $set: { 'syncConfig.stock.receive.lastModified': new Date() } },
-      { upsert: false }
-    );
+    await db
+      .collection("plataform")
+      .updateAsync(
+        { _id: platform._id },
+        { $set: { "syncConfig.stock.receive.lastModified": new Date() } },
+        { upsert: false }
+      );
   }
-
 
   function isAllowedReceiveStockFromMagento(platform) {
     return platform.syncConfig && platform.syncConfig.stock.receive.value;
@@ -63,5 +61,4 @@ module.exports = async function (platform, cb) {
       await Product.updateStock(ownerId, product);
     });
   }
-
 };

@@ -1,9 +1,8 @@
-const db = require('../../../service/db');
-const category = db.collection('category');
+const db = require("../../../service/db");
+const category = db.collection("category");
 
 exports.saveAll = async (ownerId, categories) => {
-
-  try{
+  try {
     await category.updateAsync(
       { owner: ownerId },
       { owner: ownerId, categories: categories },
@@ -11,16 +10,16 @@ exports.saveAll = async (ownerId, categories) => {
     );
 
     return categories;
-  } catch(err){
-      return {
-        error: true,
-        message: err.message
-      }
+  } catch (err) {
+    return {
+      error: true,
+      message: err.message,
+    };
   }
 };
 
-exports.updateOne = async (ownerId, nameCategory,idCategory) => {
-  try{
+exports.updateOne = async (ownerId, nameCategory, idCategory) => {
+  try {
     let result = await category.findOneAndUpdateAsync(
       { owner: ownerId, "categories.id": idCategory },
       { $set: { "categories.$.name": nameCategory } },
@@ -28,41 +27,38 @@ exports.updateOne = async (ownerId, nameCategory,idCategory) => {
     );
 
     return result.value;
-  } catch(err){
-      return {
-        error: true,
-        message: err.message
-      }
+  } catch (err) {
+    return {
+      error: true,
+      message: err.message,
+    };
   }
 };
 
 exports.get = async (ownerId) => {
-  try{
+  try {
     let result = await category.findOneAsync({ owner: ownerId });
-    return  result ? result.categories : [];
-  }catch(err) {
+    return result ? result.categories : [];
+  } catch (err) {
     return {
       error: true,
-      message: err.message
-    }
+      message: err.message,
+    };
   }
-
 };
 
 exports.del = async (ownerId, idCategory) => {
-  try{
+  try {
     let result = await category.updateAsync(
       { owner: ownerId },
       { $pull: { categories: { id: idCategory } } },
-      { multi: false}
+      { multi: false }
     );
-    return 'ok';
-  } catch(err) {
-      return {
-        error: true,
-        message: err.message
-      }
+    return "ok";
+  } catch (err) {
+    return {
+      error: true,
+      message: err.message,
+    };
   }
-
-}
-
+};

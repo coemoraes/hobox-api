@@ -1,8 +1,8 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
-const attributesHandlers = require('./controller');
+const attributesHandlers = require("./controller");
 
 //list attributes from Mercado livre
-router.get('/',attributesHandlers.get);
+router.get("/", attributesHandlers.get);
 
 module.exports = router;

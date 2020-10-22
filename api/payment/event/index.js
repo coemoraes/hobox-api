@@ -1,6 +1,6 @@
-const events =  require('../../../service/event');
+const events = require("../../../service/event");
 
 exports.onConfirmPayment = (payment) => {
-    console.log('event confirm payment');
-    events.emit('onConfirmPayment', {payment});
+  console.log("event confirm payment");
+  events.emit("onConfirmPayment", { payment });
 };

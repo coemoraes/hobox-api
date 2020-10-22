@@ -1,1 +1,1 @@
-module.exports = require('./product.itemToMercadolivre');
+module.exports = require("./product.itemToMercadolivre");

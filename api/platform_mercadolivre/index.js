@@ -1,4 +1,4 @@
-const listeners = require('./listeners');
+const listeners = require("./listeners");
 listeners.run();
-module.exports = require('./job');
-module.exports = require('./router');
+module.exports = require("./job");
+module.exports = require("./router");

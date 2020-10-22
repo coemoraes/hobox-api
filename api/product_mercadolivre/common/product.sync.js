@@ -1,8 +1,7 @@
-const Meli = require('../../../service/mercadolivre');
-const logger = require('../../../service/winston');
-const events = require('../../../service/event');
-const Product = require('../../product/model');
-
+const Meli = require("../../../service/mercadolivre");
+const logger = require("../../../service/winston");
+const events = require("../../../service/event");
+const Product = require("../../product/model");
 
 module.exports = async function (platform, cb) {
   const ownerId = platform.owner;
@@ -16,7 +15,7 @@ module.exports = async function (platform, cb) {
   let itemsForUpdate = [];
 
   if (connect.error) {
-    events.emit('updateConnMl', { owner: ownerId, statusConn: false });
+    events.emit("updateConnMl", { owner: ownerId, statusConn: false });
     return cb(connect.error, null);
   }
 
@@ -28,42 +27,52 @@ module.exports = async function (platform, cb) {
       }
       itemsTotal = items.paging.total;
 
-      const result = await Promise.all(items.results.map(async (itemId, index) => await getItemDetailsAndSave(itemId)));
+      const result = await Promise.all(
+        items.results.map(
+          async (itemId, index) => await getItemDetailsAndSave(itemId)
+        )
+      );
     }
     manageResult();
   } else {
-    return cb('Verifique as configurações de sincronização', null);
+    return cb("Verifique as configurações de sincronização", null);
   }
 
   function isAllowedUpdateProductMercadolivre(platform) {
     return platform.syncConfig && platform.syncConfig.product.send.value;
-
   }
 
   async function manageResult() {
     analyseAnnouncesBySku();
     const resultHandle = await handleItems();
     await Product.unsetManyMercadolivre(ownerId, skusMeli);
-    return cb(null, 'success');
+    return cb(null, "success");
   }
 
   async function handleItems() {
-    await Promise.all(products.map(async (product) =>
-      itemsForUpdate.includes(product) ?
-        saveItem(product) //shold update hobox
-        :
-        pauseAnnounce(product.id) //shold pause announce
-    ));
+    await Promise.all(
+      products.map(
+        async (product) =>
+          itemsForUpdate.includes(product)
+            ? saveItem(product) //shold update hobox
+            : pauseAnnounce(product.id) //shold pause announce
+      )
+    );
   }
 
   async function pauseAnnounce(itemId) {
-    let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`, { 'status': 'paused' });
+    let resultUpdateItem = await meliObject.putAsync(`/items/${itemId}`, {
+      status: "paused",
+    });
     //console.log(resultUpdateItem);
   }
 
   async function getItemsFromMercadolivre(i) {
     try {
-      let items = await meliObject.getAsync(`/users/${sellerId}/items/search`, { limit: pageSize, offset: i });
+      let items = await meliObject.getAsync(`/users/${sellerId}/items/search`, {
+        limit: pageSize,
+        offset: i,
+      });
       return items;
     } catch (err) {
       return { error: err };
@@ -72,11 +81,24 @@ module.exports = async function (platform, cb) {
 
   async function connectMeli() {
     try {
-      meliObject = await Meli.meli(platform.settings.accessToken, platform.settings.refreshToken);
+      meliObject = await Meli.meli(
+        platform.settings.accessToken,
+        platform.settings.refreshToken
+      );
       return meliObject;
     } catch (err) {
-      logger.error({ message: err, meta: { resource: 'product', origin: 'mercadolivre', destiny: 'hobox', seller: sellerId, owner: ownerId, action: 'meli.get.products' } });
-      return ({ error: err });
+      logger.error({
+        message: err,
+        meta: {
+          resource: "product",
+          origin: "mercadolivre",
+          destiny: "hobox",
+          seller: sellerId,
+          owner: ownerId,
+          action: "meli.get.products",
+        },
+      });
+      return { error: err };
     }
   }
 
@@ -84,15 +106,25 @@ module.exports = async function (platform, cb) {
     try {
       let itemCurrent = await meliObject.getAsync(`/items/${itemId}`, {});
       products.push(itemCurrent);
-      return 'ok';
+      return "ok";
     } catch (err) {
-      logger.error({ message: err, meta: { resource: 'product', origin: 'mercadolivre', destiny: 'hobox', seller: sellerId, owner: ownerId, action: 'meli.get.product' } });
-      return 'fail';
+      logger.error({
+        message: err,
+        meta: {
+          resource: "product",
+          origin: "mercadolivre",
+          destiny: "hobox",
+          seller: sellerId,
+          owner: ownerId,
+          action: "meli.get.product",
+        },
+      });
+      return "fail";
     }
   }
 
   async function analyseAnnouncesBySku() {
-    let skus = products.map(p => p.seller_custom_field).filter(onlyUnique);
+    let skus = products.map((p) => p.seller_custom_field).filter(onlyUnique);
     skusMeli = skus;
     skus.forEach((sku) => {
       let listItems = listItemsBySku(sku);
@@ -101,24 +133,31 @@ module.exports = async function (platform, cb) {
     });
 
     function listItemsBySku(sku) {
-      return products.filter(product => product.seller_custom_field == sku);
-
+      return products.filter((product) => product.seller_custom_field == sku);
     }
 
     function selectItemForUpdate(listItems) {
       return listItems.reduce(function (acum, elem) {
-        if (acum == null || elem.sold_quantity > acum.sold_quantity && elem.status != 'closed') {
+        if (
+          acum == null ||
+          (elem.sold_quantity > acum.sold_quantity && elem.status != "closed")
+        ) {
           acum = elem;
-        } else if (acum.sold_quantity <= elem.sold_quantity && (acum.status == 'paused' || acum.status == 'closed') && elem.status == 'active') {
+        } else if (
+          acum.sold_quantity <= elem.sold_quantity &&
+          (acum.status == "paused" || acum.status == "closed") &&
+          elem.status == "active"
+        ) {
           acum = elem;
-        } else if (acum.status == 'closed' && (elem.status == 'paused' || elem.status == 'active'))
+        } else if (
+          acum.status == "closed" &&
+          (elem.status == "paused" || elem.status == "active")
+        )
           acum = elem;
 
         return acum;
       }, null);
-
     }
-
   }
 
   function onlyUnique(value, index, self) {
@@ -126,10 +165,7 @@ module.exports = async function (platform, cb) {
   }
 
   async function saveItem(item) {
-    if (item.status == 'closed')
-      await Product.unsetMercadolivre(ownerId, item);
-    else
-      await Product.setMercadolivre(ownerId, item);
+    if (item.status == "closed") await Product.unsetMercadolivre(ownerId, item);
+    else await Product.setMercadolivre(ownerId, item);
   }
-
-}
+};

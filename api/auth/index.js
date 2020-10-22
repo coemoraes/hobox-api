@@ -1,3 +1,3 @@
-const auth = require('./authRouter');
+const auth = require("./authRouter");
 
 module.exports = auth;

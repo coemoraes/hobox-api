@@ -1,16 +1,13 @@
+var swaggerJSDoc = require("swagger-jsdoc");
 
-var swaggerJSDoc = require('swagger-jsdoc');
-
-const  protocol = process.env.PROTOCOL ? process.env.PROTOCOL : 'https';
+const protocol = process.env.PROTOCOL ? process.env.PROTOCOL : "https";
 let host = process.env.HOST;
 
-let swaggerDefinition = require('./config.json');
+let swaggerDefinition = require("./config.json");
 
 //set env values for swagger
 swaggerDefinition["schemes"] = [protocol];
 swaggerDefinition["host"] = host;
-
-
 
 // options for the swagger docs
 var options = {
@@ -18,7 +15,7 @@ var options = {
   swaggerDefinition: swaggerDefinition,
   // path to the API docs
   //apis: ['api/*/*.js'],
-  apis: ['./service/swagger/docs/*.yaml']
+  apis: ["./service/swagger/docs/*.yaml"],
 };
 
 // initialize swagger-jsdoc

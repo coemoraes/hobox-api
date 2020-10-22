@@ -1,1 +1,1 @@
-module.exports.ruleSettings =  require('./ruleSettings');
+module.exports.ruleSettings = require("./ruleSettings");

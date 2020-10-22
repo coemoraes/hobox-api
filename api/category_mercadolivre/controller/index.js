@@ -1,1 +1,1 @@
-module.exports.get = require('./category.get');
+module.exports.get = require("./category.get");

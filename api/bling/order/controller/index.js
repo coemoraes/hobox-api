@@ -1,1 +1,1 @@
-module.exports.sync = require('./sync');
+module.exports.sync = require("./sync");

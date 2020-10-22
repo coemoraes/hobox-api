@@ -1,31 +1,30 @@
 [
- 
-    {
-        "hobox": "payment_review",
-        "status": "Venda Agenciada"
-    },
-    {
-        "hobox": "payment_review",
-        "status": "Verificado"
-    },
-    {
-        "hobox": "pending_payment",
-        "status": "Em digitação"
-    },
-    {
-        "hobox": "processing",
-        "status": "Em aberto"
-    },
-    {
-        "hobox": "processing",
-        "status": "Em andamento"
-    },
-    {
-        "hobox": "canceled",
-        "status": "Cancelado"
-    },
-    {
-       "hobox": "complete",
-       "status": "Atendido"
-    }
+  {
+    "hobox": "payment_review",
+    "status": "Venda Agenciada"
+  },
+  {
+    "hobox": "payment_review",
+    "status": "Verificado"
+  },
+  {
+    "hobox": "pending_payment",
+    "status": "Em digitação"
+  },
+  {
+    "hobox": "processing",
+    "status": "Em aberto"
+  },
+  {
+    "hobox": "processing",
+    "status": "Em andamento"
+  },
+  {
+    "hobox": "canceled",
+    "status": "Cancelado"
+  },
+  {
+    "hobox": "complete",
+    "status": "Atendido"
+  }
 ]

@@ -1,11 +1,10 @@
-const magento = require('../../../service/magento');
-const helper = require('../helper');
-const db = require('../../../service/db');
-const Product = require('../model');
-const Category = require('../../category/model');
-const syncStockMagento = require('./product.sync.stock.magento');
-const syncDeletedItems = require('./product.sync.deleted.magento');
-
+const magento = require("../../../service/magento");
+const helper = require("../helper");
+const db = require("../../../service/db");
+const Product = require("../model");
+const Category = require("../../category/model");
+const syncStockMagento = require("./product.sync.stock.magento");
+const syncDeletedItems = require("./product.sync.deleted.magento");
 
 //sync products
 module.exports = async function (platform, isFullSync = false, callback) {
@@ -15,17 +14,17 @@ module.exports = async function (platform, isFullSync = false, callback) {
     await checkCategoriesExist(ownerId);
     resolveAllRequest()
       .then((result) => result.map((l) => actionsUpdate(l.products)))
-      .then(() => syncStockMagento(platform, (err, res) => { }))
+      .then(() => syncStockMagento(platform, (err, res) => {}))
       .then(() => syncDeletedItems(platform, callback))
-      .catch(() => callback('Falha na sincronização', null));
+      .catch(() => callback("Falha na sincronização", null));
   } else {
-    callback('Verifique as configurações de sincronização', null);
+    callback("Verifique as configurações de sincronização", null);
   }
 
   async function checkCategoriesExist() {
     categories = await Category.get(ownerId);
     if (!categories || categories.length < 1)
-      return callback('there are not categories', null);
+      return callback("there are not categories", null);
   }
 
   async function actionsUpdate(products) {
@@ -33,7 +32,6 @@ module.exports = async function (platform, isFullSync = false, callback) {
     await updateProducts(result);
     await setLastTimeSyncAction();
   }
-
 
   async function resolveAllRequest() {
     let result = [];
@@ -43,7 +41,7 @@ module.exports = async function (platform, isFullSync = false, callback) {
       result[page] = await request(page + 1);
     }
 
-    return result
+    return result;
   }
 
   async function request(page) {
@@ -68,17 +66,20 @@ module.exports = async function (platform, isFullSync = false, callback) {
   function getDatetimeLastSync() {
     return platform.syncConfig &&
       platform.syncConfig.product.receive.lastModified &&
-      isFullSync == false ?
-      platform.syncConfig.product.receive.lastModified
+      isFullSync == false
+      ? platform.syncConfig.product.receive.lastModified
       : null;
   }
 
   function assignCategoryToProduct(categories, product) {
-    let categoriesCurrent = product.attributes.filter(obj =>
-      helper.getValue('categories', obj)).map(obj => obj.value.replace(/\s/g, '').split(";"))[0]
+    let categoriesCurrent = product.attributes
+      .filter((obj) => helper.getValue("categories", obj))
+      .map((obj) => obj.value.replace(/\s/g, "").split(";"))[0];
     let filteredCategories = [];
     if (categoriesCurrent) {
-      filteredCategories = categories.filter(f => categoriesCurrent.includes(f.id));
+      filteredCategories = categories.filter((f) =>
+        categoriesCurrent.includes(f.id)
+      );
     }
     return Object.assign(product, { categories: filteredCategories });
   }
@@ -90,22 +91,21 @@ module.exports = async function (platform, isFullSync = false, callback) {
     });
 
     return handledItems;
-  };
-
+  }
 
   async function updateProducts(products) {
-    products.map(async product => {
-      await Product.save(ownerId, product)
-    }
-    );
+    products.map(async (product) => {
+      await Product.save(ownerId, product);
+    });
   }
 
   async function setLastTimeSyncAction() {
-    await db.collection('plataform').updateAsync(
-      { _id: platform._id },
-      { $set: { 'syncConfig.product.receive.lastModified': new Date() } },
-      { upsert: false }
-    );
+    await db
+      .collection("plataform")
+      .updateAsync(
+        { _id: platform._id },
+        { $set: { "syncConfig.product.receive.lastModified": new Date() } },
+        { upsert: false }
+      );
   }
-
-}
+};

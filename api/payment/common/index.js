@@ -1,16 +1,12 @@
-const EbanxAdapter =  require('../adapter/ebanx');
+const EbanxAdapter = require("../adapter/ebanx");
 
 class Payment {
+  constructor() {}
 
-    constructor() {
-    }
-
-    async query(){
-
-        console.log('common',result);
-        return result;
-    }
-
+  async query() {
+    console.log("common", result);
+    return result;
+  }
 }
 
 module.exports = Payment;

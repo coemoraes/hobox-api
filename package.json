@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "pretty": "prettier --write \"./**/*.{js,jsx,json}\"",
+    "test": "jest",
     "start": "nodemon ./bin/www"
   },
   "dependencies": {
@@ -33,6 +35,7 @@
     "passport": "^0.4.0",
     "passport-google-token": "^0.1.2",
     "pm2": "^3.0.4",
+    "prettier": "^2.1.2",
     "serve-favicon": "^2.4.5",
     "soap": "0.23.0",
     "superagent": "^3.8.2",
@@ -43,5 +46,20 @@
     "xml2js": "^0.4.19",
     "xmldoc": "^1.1.2",
     "xmlrpc": "1.2.0"
-  }
+  },
+  "devDependencies": {
+    "jest": "^26.6.0"
+  },
+  "description": "",
+  "main": "app.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@bitbucket.org/k2everest/hobox-api.git"
+  },
+  "author": "Rogeres Nascimento <rogeres19@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://bitbucket.org/k2everest/hobox-api#readme"
 }

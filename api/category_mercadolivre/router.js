@@ -1,8 +1,8 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
-const handlers = require('./controller');
+const handlers = require("./controller");
 
 //list categories from Mercado livre
-router.get('/:id',handlers.get);
+router.get("/:id", handlers.get);
 
 module.exports = router;

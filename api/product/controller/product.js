@@ -1,5 +1,5 @@
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-const Product = require('../model');
+process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
+const Product = require("../model");
 
 //get product by SKU
 exports.getProduct = async (req, res) => {
@@ -8,5 +8,4 @@ exports.getProduct = async (req, res) => {
   const result = await Product.findByOwnerAndSku(ownerId, skuParam);
 
   return result.error ? res.status(400).send(result) : res.json(result);
-
 };

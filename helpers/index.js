@@ -1,1 +1,1 @@
-module.exports.Role = require('./role');
+module.exports.Role = require("./role");

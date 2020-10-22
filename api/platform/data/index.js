@@ -1,1 +1,1 @@
-module.exports.syncConfigDefault = require('./platform.syncConfigDefault');
+module.exports.syncConfigDefault = require("./platform.syncConfigDefault");

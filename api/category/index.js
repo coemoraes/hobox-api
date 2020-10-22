@@ -1,7 +1,6 @@
-const listeners = require('./listeners');
+const listeners = require("./listeners");
 
-const category = require('./router');
-
+const category = require("./router");
 
 /* events.on('onAddNewMagentoPlatform',teste );
 

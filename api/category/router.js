@@ -1,6 +1,6 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const handlers = require('./controller');
+const handlers = require("./controller");
 
 /**
  *@swagger
@@ -14,7 +14,7 @@ const handlers = require('./controller');
  *      name:
  *          type: string
  *
-**/
+ **/
 
 /**
  *@swagger
@@ -35,8 +35,7 @@ const handlers = require('./controller');
  */
 
 //get all categories from hobox
-router.get('/',handlers.get);
-
+router.get("/", handlers.get);
 
 /**
  *@swagger
@@ -57,8 +56,7 @@ router.get('/',handlers.get);
  */
 
 //get all categories from magento plataform
-router.post('/magento/sync',handlers.sync);
-
+router.post("/magento/sync", handlers.sync);
 
 /**
  *@swagger
@@ -93,7 +91,7 @@ router.post('/magento/sync',handlers.sync);
  */
 
 //update category
-router.put('/:id',handlers.update);
+router.put("/:id", handlers.update);
 
 /**
  *@swagger
@@ -119,6 +117,6 @@ router.put('/:id',handlers.update);
  *
  */
 //remove category
-router.delete('/:id',handlers.del);
+router.delete("/:id", handlers.del);
 
 module.exports = router;

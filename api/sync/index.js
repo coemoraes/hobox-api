@@ -1,3 +1,3 @@
-const sync = require('./router');
+const sync = require("./router");
 
 module.exports = sync;

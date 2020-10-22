@@ -1,2 +1,2 @@
-module.exports.syncProductsMagento = require('./product.sync.magento');
-module.exports.syncStockMagento = require('./product.sync.stock.magento');
+module.exports.syncProductsMagento = require("./product.sync.magento");
+module.exports.syncStockMagento = require("./product.sync.stock.magento");

@@ -1,1 +1,1 @@
-module.exports.setSyncConfig = require('./setSyncConfig');
+module.exports.setSyncConfig = require("./setSyncConfig");

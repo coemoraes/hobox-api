@@ -1,8 +1,7 @@
-const Payment = require('../model');
-const User = require('../../user/userModel');
-const EbanxAdapter = require('../adapter/ebanx');
-const CONST = require('../constants');
-
+const Payment = require("../model");
+const User = require("../../user/userModel");
+const EbanxAdapter = require("../adapter/ebanx");
+const CONST = require("../constants");
 
 module.exports = async (req, res) => {
   const ownerId = req.decoded._id;
@@ -13,7 +12,7 @@ module.exports = async (req, res) => {
     //if (!result.error) {
     paymentId = result;
     let request = new EbanxAdapter(paymentId);
-    console.log('test-result', result);
+    console.log("test-result", result);
 
     result = request.create(user, CONST.Plan.value);
     //if (!result.error) {
@@ -21,11 +20,10 @@ module.exports = async (req, res) => {
     //if (responseUpdate.error)
     result = responseUpdate;
     //}
-    return res.json(result)
+    return res.json(result);
   } catch (err) {
     return res.status(400).send(err);
   }
 
   //return result.error ? res.status(400).send(result) : res.json(result);
-
 };
