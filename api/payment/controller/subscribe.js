@@ -1,65 +1,47 @@
 const Payment = require('../model');
 const User = require('../../user/userModel');
 const UserHelper = require('../../user/helper');
-const CONST =  require('../constants');
-const EbanxAdapter =  require('../adapter/ebanx');
+const CONST = require('../constants');
+const EbanxAdapter = require('../adapter/ebanx');
 
-const isError = (result, action) =>{
-    return result.error? result : action;
+
+const createFreePayment = () => {
+    return CONST.Ebanx.freePayment;
 }
 
-const runRequest = async (user, paymentId) =>{
-    let request = new EbanxAdapter(paymentId);
-    let result = 'free';
-    if(user.plan){
-        result = await request.create(user,CONST.Plan.value);
-    }
-   return result;
+const userHasPlan = (user) => user.plan ? true : false;
+
+const createPaymentMethodService = async (user, paymentId) => {
+    let paymentService = new EbanxAdapter(paymentId);
+    if (userHasPlan(user))
+        return await paymentService.create(user, CONST.Plan.value);
+    return createFreePayment();
 }
 
-const updatePayment = async (paymentId,result) =>{
-    let params = result.payment;
-    if(result === 'free'){
-        params = {
-            hash:'0',
-            status: CONST.Ebanx.status.confirmed,
-            confirm_date: new Date(),
-            due_date: new Date(),
-            amount_br: '0.00',
-            payment_type_code: 'free'
-
-        }
-    }
-        
-    return await Payment.update(paymentId,params);
+const updatePayment = async (paymentId, result) => {
+    const { payment } = result;
+    return await Payment.update(paymentId, payment);
 };
 
-module.exports =  async (req, res) => {
-  const ownerId = req.decoded._id;
-  const shouldCancel = req.body.cancel === true ? true : false;
-
-  let result = null;
-  const user = await User.getCurrentUser(ownerId);
-  if(UserHelper.Plan.planExist(user.plan) && !!!UserHelper.Plan.isCanceled(user.plan)){
-    if(shouldCancel){
-        await User.Plan.updatePlanByOwner(ownerId,{canceled:true});
-        result = 'subscribe has canceled';
+const createNewPayment = async (user) => {
+    try {
+        const paymentId = await Payment.createPayment(user.id);
+        const paymentResponse = await createPaymentMethodService(user, paymentId);
+        await updatePayment(paymentId, paymentResponse);
+        return paymentResponse;
+    } catch (err) {
+        return { error: true, message: err.message };
     }
-  }  
-  else if(UserHelper.Plan.isCanceledAndActivated(user.plan)){     
-     await User.Plan.updatePlanByOwner(ownerId,{canceled:false});
-  }
+}
 
-  if(result===null){
+module.exports = async (req, res) => {
+    const ownerId = req.decoded._id;
+    let result = null;
+    const user = await User.getCurrentUser(ownerId);
+    if (UserHelper.Plan.isCanceledAndActivated(user.plan))
+        result = await User.Plan.updatePlanByOwner(ownerId, { canceled: false });
+    else
+        result = await createNewPayment(user);
 
-    let paymentId = await Payment.createPayment(ownerId);
-    result = await isError(paymentId,runRequest(user,paymentId));
-    let response = await isError(result,updatePayment(paymentId,result));
-    if(response.error)
-        result= response;
-  }
-  
-
-   return result.error ? res.status(400).send(result) : res.json(result);
-
+    return result.error ? res.status(400).send(result) : res.json(result);
 };
