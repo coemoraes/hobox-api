@@ -38,11 +38,9 @@ module.exports = async function (req, res) {
 
   async function handleMagentoResponse(error, result) {
     if (error)
-      res
-        .status(400)
-        .send({
-          message: "wrong credentials or magento server is not connected",
-        });
+      res.status(400).send({
+        message: "wrong credentials or magento server is not connected",
+      });
     else {
       res.json("ok");
       result.map(function (product) {

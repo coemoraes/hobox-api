@@ -12,12 +12,10 @@ const checkAuth = function (app) {
     if (token) {
       return jwt.verify(token, process.env.JWT_SECRET, function (err, decoded) {
         if (err) {
-          return res
-            .status(401)
-            .json({
-              success: false,
-              message: "Falha ao tentar autenticar o token!",
-            });
+          return res.status(401).json({
+            success: false,
+            message: "Falha ao tentar autenticar o token!",
+          });
         } else {
           //se tudo correr bem, salve a requisição para o uso em outras rotas
           req.decoded = decoded;

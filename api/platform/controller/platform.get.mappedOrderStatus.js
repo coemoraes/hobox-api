@@ -17,12 +17,10 @@ module.exports = function (req, res) {
       res.status(400).send(err);
     } else {
       if (plataform)
-        res
-          .status(200)
-          .send({
-            mappedStatus: plataform.mappedOrderStatus,
-            hoboxStatus: data.hoboxStatus,
-          });
+        res.status(200).send({
+          mappedStatus: plataform.mappedOrderStatus,
+          hoboxStatus: data.hoboxStatus,
+        });
       else res.status(200).send(plataform);
     }
   });

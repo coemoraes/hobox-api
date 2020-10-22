@@ -200,19 +200,17 @@ exports.addUser = async (User = type) => {
   } else {
     let result;
     try {
-      result = await db
-        .collection("user")
-        .findOneAndUpdateAsync(
-          { email: User.email },
-          {
-            name: User.name,
-            lastname: User.lastname,
-            email: User.email,
-            password: hash_password,
-            role: User.role,
-          },
-          { upsert: true, returnOriginal: false }
-        );
+      result = await db.collection("user").findOneAndUpdateAsync(
+        { email: User.email },
+        {
+          name: User.name,
+          lastname: User.lastname,
+          email: User.email,
+          password: hash_password,
+          role: User.role,
+        },
+        { upsert: true, returnOriginal: false }
+      );
       return result;
     } catch (err) {
       return {
