@@ -12,7 +12,8 @@ module.exports = async function (platform, cb) {
     let productsIds = products.map((product) => {
       return product.id;
     });
-    let productsIdsVariations = getProductsIdsVariations(products);
+    const productsWithVariations = products.filter(p => p.variations);
+    let productsIdsVariations = getProductsIdsVariations(productsWithVariations);
     productsIds.concat(productsIdsVariations);
 
     magento(platform).xmlrpc.auto.integrator.stock.list(
