@@ -31,11 +31,12 @@ module.exports.parser = (originalOrder, owner, mappedOrderStatus) => {
 };
 
 function parserCustomer(originalCustomer) {
+  console.log('original', originalCustomer);
   return {
     firstName:
       originalCustomer.nome.split(" ").slice(0, -1).length < 2
         ? originalCustomer.nome
-        : originalCustomer.nome.split(" ").slice(0, -1),
+        : originalCustomer.nome.split(" ").slice(0, -1).join(" "),
     lastName: originalCustomer.nome.split(" ").slice(-1).join(" "),
     nickname: "",
     email: originalCustomer.email,
