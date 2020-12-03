@@ -126,18 +126,6 @@ module.exports = async function (req, res) {
 
     let params = getSyncParams(item, result);
     syncLog.log(params);
-    logger.info({
-      message: params.message,
-      meta: {
-        resource: params.resource,
-        origin: params.origin,
-        destiny: params.destiny,
-        id: params.id,
-        seller: sellerId,
-        owner: params.owner,
-        action: "send product to meli",
-      },
-    });
   }
 
   async function pauseAnnounce(item) {

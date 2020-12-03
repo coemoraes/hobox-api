@@ -61,17 +61,6 @@ module.exports = async (ownerId) => {
         });
       else {
         if (res.result.nModified > 0) {
-          logger.info({
-            message: "updated",
-            meta: {
-              resource: "order",
-              origin: "bling",
-              action: "updated",
-              id: order.id,
-              destiny: "hobox",
-              owner: ownerId,
-            },
-          });
           syncLog.log({
             origin: "bling",
             destiny: "hobox",
@@ -82,17 +71,6 @@ module.exports = async (ownerId) => {
             message: "updated",
           });
         } else if (res.result.upserted) {
-          logger.info({
-            message: "created",
-            meta: {
-              resource: "order",
-              origin: "bling",
-              id: order.id,
-              action: "created",
-              destiny: "hobox",
-              owner: ownerId,
-            },
-          });
           syncLog.log({
             origin: "bling",
             destiny: "hobox",

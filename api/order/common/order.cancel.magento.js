@@ -50,17 +50,6 @@ module.exports = async (order, platform, callback) => {
         message: err,
       });
     } else {
-      logger.info({
-        message: "canceled",
-        meta: {
-          resource: "order",
-          origin: "hobox",
-          id: order.id,
-          action: "cancel order",
-          destiny: "magento",
-          owner: order.owner,
-        },
-      });
       syncLog.log({
         origin: "hobox",
         destiny: "magento",

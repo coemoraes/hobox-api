@@ -118,17 +118,6 @@ module.exports = async (marketplace, cb) => {
         });
       else {
         if (res.result.nModified > 0) {
-          logger.info({
-            message: "updated",
-            meta: {
-              resource: "order",
-              origin: "meli",
-              action: "updated",
-              id: order.id,
-              destiny: "hobox",
-              owner: ownerId,
-            },
-          });
           syncLog.log({
             origin: "meli",
             destiny: "hobox",
@@ -139,17 +128,6 @@ module.exports = async (marketplace, cb) => {
             message: "updated",
           });
         } else if (res.result.upserted) {
-          logger.info({
-            message: "created",
-            meta: {
-              resource: "order",
-              origin: "meli",
-              id: order.id,
-              action: "created",
-              destiny: "hobox",
-              owner: ownerId,
-            },
-          });
           syncLog.log({
             origin: "meli",
             destiny: "hobox",

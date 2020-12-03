@@ -8,23 +8,23 @@ module.exports = async function (action) {
   const cb = (err, result) => {
     err
       ? logger.warn({
-          message: err,
-          meta: {
-            resource: "product",
-            origin: "hobox",
-            destiny: "meli",
-            status: "error",
-          },
-        })
+        message: err,
+        meta: {
+          resource: "product",
+          origin: "hobox",
+          destiny: "meli",
+          status: "error",
+        },
+      })
       : logger.info({
-          message: "updated: " + result.length,
-          meta: {
-            resource: "product",
-            origin: "hobox",
-            destiny: "meli",
-            status: "success",
-          },
-        });
+        message: "updated: " + result.length,
+        meta: {
+          resource: "product",
+          origin: "hobox",
+          destiny: "meli",
+          status: "success",
+        },
+      });
   };
 
   try {

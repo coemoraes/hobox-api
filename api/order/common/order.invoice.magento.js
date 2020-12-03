@@ -51,17 +51,6 @@ module.exports = async (order, platform, callback) => {
         message: err[0],
       });
     } else {
-      logger.info({
-        message: "invoiced",
-        meta: {
-          resource: "order",
-          origin: "hobox",
-          id: order.id,
-          action: "invoice order",
-          destiny: "magento",
-          owner: order.owner,
-        },
-      });
       syncLog.log({
         origin: "hobox",
         destiny: "magento",

@@ -121,17 +121,6 @@ module.exports = async function (platform, cb) {
         owner: platform.owner,
         message: "stock updated",
       });
-      logger.info({
-        message: "stock updated",
-        meta: {
-          resource: "stock",
-          origin: "hobox",
-          id: item.seller_custom_field,
-          action: "update",
-          destiny: "mercadolivre",
-          owner: platform.owner,
-        },
-      });
     }
     return;
   }
@@ -185,17 +174,6 @@ module.exports = async function (platform, cb) {
         status: "success",
         owner: platform.owner,
         message: "status updated",
-      });
-      logger.info({
-        message: "status updated",
-        meta: {
-          resource: "product",
-          origin: "hobox",
-          id: item.seller_custom_field,
-          action: "update status",
-          destiny: "mercadolivre",
-          owner: platform.owner,
-        },
       });
     }
     return;

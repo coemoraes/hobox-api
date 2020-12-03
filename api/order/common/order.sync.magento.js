@@ -85,17 +85,6 @@ module.exports = async (platform, cb) => {
         message: err[0],
       });
     } else {
-      logger.info({
-        message: "created",
-        meta: {
-          resource: "order",
-          origin: "hobox",
-          id: order.id,
-          action: "created",
-          destiny: "magento",
-          owner: order.owner,
-        },
-      });
       syncLog.log({
         origin: "hobox",
         destiny: "magento",
