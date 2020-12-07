@@ -41,12 +41,14 @@ module.exports = async function (platform, cb) {
   }
 
   async function sendApi(items) {
+    const delay = ms => new Promise(res => setTimeout(res, ms));
     const itemsLength = items.length;
     for (let i = 0; i < itemsLength; i += 9) {
       const requests = items.slice(i, i + 9).map((item) => {
         return asyncUpdateStockAndStatus(item)
           .catch(err => console.log(err));
       });
+      await delay(3000);
 
       await Promise.all(requests);
     }
