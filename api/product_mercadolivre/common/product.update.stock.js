@@ -41,7 +41,11 @@ module.exports = async function (platform, cb) {
   }
 
   async function sendApi(items) {
-    await Promise.all(items.map(async (item) => await asyncUpdateStockAndStatus(item)));
+    const itemsLength = items.length;
+    for (let i = 0; i < itemsLength; i += 50) {
+      const requests = items.slice(i, i + 50).map((item) => asyncUpdateStockAndStatus(item));
+      await Promise.all(requests);
+    }
     common.sync(platform, async (err, res) => cb(null, items));
   }
 
