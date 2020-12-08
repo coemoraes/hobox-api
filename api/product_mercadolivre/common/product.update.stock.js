@@ -41,18 +41,17 @@ module.exports = async function (platform, cb) {
   }
 
   async function sendApi(items) {
-    const delay = ms => new Promise(res => setTimeout(res, ms));
+    //const delay = ms => new Promise(res => setTimeout(res, ms));
     const itemsLength = items.length;
-    for (let i = 0; i < itemsLength; i += 9) {
-      const requests = items.slice(i, i + 9).map((item) => {
-        return asyncUpdateStockAndStatus(item)
-          .catch(err => console.log(err));
+    for (let i = 0; i < itemsLength; i = i + 2) {
+      const requests = items.slice(i, i + 2).map((item) => {
+        return asyncUpdateStockAndStatus(item);
       });
-      await delay(3000);
+      //await delay(3000);
 
       await Promise.all(requests);
     }
-    common.sync(platform, async (err, res) => cb(null, items));
+    common.sync(platform, async (err, res) => cb(null, 'ok'));
   }
 
   async function getVariationItem(itemId) {
