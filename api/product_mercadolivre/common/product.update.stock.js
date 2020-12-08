@@ -43,13 +43,14 @@ module.exports = async function (platform, cb) {
   async function sendApi(items) {
     //const delay = ms => new Promise(res => setTimeout(res, ms));
     const itemsLength = items.length;
-    for (let i = 0; i < itemsLength; i = i + 2) {
-      const requests = items.slice(i, i + 2).map((item) => {
-        return asyncUpdateStockAndStatus(item);
-      });
+    for (let i = 0; i < itemsLength; i++) {
+      // const requests = items.slice(i, i + 2).map((item) => {
+      //   return asyncUpdateStockAndStatus(item);
+      // });
       //await delay(3000);
-
-      await Promise.all(requests);
+      await asyncUpdateStockAndStatus(items[i]);
+      console.log(i);
+      //await Promise.all(requests);
     }
     common.sync(platform, async (err, res) => cb(null, 'ok'));
   }
