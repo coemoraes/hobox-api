@@ -133,7 +133,7 @@ exports.findNotSyncedNfe = async (ownerId) => {
       owner: ownerId,
       "info.nfe": { $exists: true },
       "info.nfe.key": { $ne: null },
-      "dateCreated": { "$gte": { "$humanTime": "last 30 days" } },
+      "dateCreated": { $gte: new Date(new Date().setDate(new Date().getDate() - 30)) },
       $or: [{ nfeStatus: { $exists: false } }, { nfeStatus: "error" }],
     })
     .toArrayAsync();
