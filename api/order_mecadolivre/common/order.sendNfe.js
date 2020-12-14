@@ -30,7 +30,7 @@ module.exports = async (marketplace, cb) => {
   async function controlSync() {
     controller = controller + 1;
     if (controller < orders.length)
-      handleOrdersToMercadoLivre(orders[controller]);
+      await handleOrdersToMercadoLivre(orders[controller]);
   }
 
   async function handleOrdersToMercadoLivre(order) {
@@ -48,6 +48,7 @@ module.exports = async (marketplace, cb) => {
           data = data.replace(headerXml, "").replace("\n", "");
           let docXml = new xmldoc.XmlDocument(data);
           let xmlData = headerXml + "\n" + docXml.toString();
+          console.log('xml', xmlData);
           fs.createWriteStream("./logs/ml.log", { flags: "a" }).write(
             ` ${xmlData} \n\n`
           );
