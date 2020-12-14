@@ -36,62 +36,68 @@ module.exports = async (marketplace, cb) => {
   async function handleOrdersToMercadoLivre(order) {
     let key = order.info.nfe.key;
     const url = `https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`;
-    console.log('url', url, 'order', order.id);
-    let req1 = http.get(url,
-      async function (res) {
-        let data = "";
-        res.on("data", function (stream) {
-          data += stream;
-        });
-        res.on("end", async function () {
-          const headerXml = '<?xml version="1.0" encoding="UTF-8"?>';
-          data = data.replace(headerXml, "").replace("\n", "");
-          let docXml = new xmldoc.XmlDocument(data);
-          let xmlData = headerXml + "\n" + docXml.toString();
-          console.log('xml', xmlData);
-          fs.createWriteStream("./logs/ml.log", { flags: "a" }).write(
-            ` ${xmlData} \n\n`
-          );
-          let shipping = await meliObject.getAsync(
-            `/shipments/${order.shippingId}`,
-            {}
-          );
-          fs.createWriteStream("./logs/ml_shipping.log", { flags: "a" }).write(
-            ` ${shipping.status} - ${shipping.substatus} \n\n`
-          );
-          if (
-            shipping.status == "ready_to_ship" &&
-            shipping.substatus == "invoice_pending"
-          ) {
-            let result = await meliObject.postXmlAsync(
-              `/shipments/${order.shippingId}/invoice_data/`,
-              xmlData,
-              {
-                siteId: "MLB",
-              }
-            );
-            if (result.status == "200") {
-              Order.updateNfeStatus(order._id, "sent", result.message);
-            } else {
-              Order.updateNfeStatus(order._id, "error", result.message);
-            }
-            logger.info({
-              message: "send nfe",
-              meta: {
-                resource: "order",
-                origin: "hobox",
-                id: order.id,
-                action: "send nfe",
-                destiny: "mercadolivre",
-                owner: order.owner,
-                response: result,
-              },
-            });
+    await requestBlingNfe(url);
+    async function requestBlingNfe(url) {
+      http.get(url,
+        async function (res) {
+          if (res.statusCode > 300 && res.statusCode < 400 && res.headers.location) {
+            return requestBlingNfe(res.headers.location);
           }
-          controlSync();
-        });
-      }
-    );
+          let data = "";
+          res.on("data", function (stream) {
+            data += stream;
+          });
+          res.on("end", async function () {
+            const headerXml = '<?xml version="1.0" encoding="UTF-8"?>';
+            data = data.replace(headerXml, "").replace("\n", "");
+            let docXml = new xmldoc.XmlDocument(data);
+            let xmlData = headerXml + "\n" + docXml.toString();
+            console.log('xml', xmlData);
+            fs.createWriteStream("./logs/ml.log", { flags: "a" }).write(
+              ` ${xmlData} \n\n`
+            );
+            let shipping = await meliObject.getAsync(
+              `/shipments/${order.shippingId}`,
+              {}
+            );
+            fs.createWriteStream("./logs/ml_shipping.log", { flags: "a" }).write(
+              ` ${shipping.status} - ${shipping.substatus} \n\n`
+            );
+            if (
+              shipping.status == "ready_to_ship" &&
+              shipping.substatus == "invoice_pending"
+            ) {
+              let result = await meliObject.postXmlAsync(
+                `/shipments/${order.shippingId}/invoice_data/`,
+                xmlData,
+                {
+                  siteId: "MLB",
+                }
+              );
+              if (result.status == "200") {
+                Order.updateNfeStatus(order._id, "sent", result.message);
+              } else {
+                Order.updateNfeStatus(order._id, "error", result.message);
+              }
+              logger.info({
+                message: "send nfe",
+                meta: {
+                  resource: "order",
+                  origin: "hobox",
+                  id: order.id,
+                  action: "send nfe",
+                  destiny: "mercadolivre",
+                  owner: order.owner,
+                  response: result,
+                },
+              });
+            }
+            controlSync();
+          });
+        }
+      );
+
+    }
   }
 
   function isAllowedReceiveOrderFromML(platform) {
