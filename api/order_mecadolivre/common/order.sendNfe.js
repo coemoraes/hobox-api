@@ -35,8 +35,9 @@ module.exports = async (marketplace, cb) => {
 
   async function handleOrdersToMercadoLivre(order) {
     let key = order.info.nfe.key;
-    let req1 = http.get(
-      `https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`,
+    const url = `https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=${key}`;
+    console.log('url', url, 'order', order.id);
+    let req1 = http.get(url,
       async function (res) {
         let data = "";
         res.on("data", function (stream) {
@@ -100,7 +101,7 @@ module.exports = async (marketplace, cb) => {
 /* else
         return;
 
-   
+
 
     async function main(marketplace){
         ownerId = marketplace.owner;
@@ -138,7 +139,7 @@ module.exports = async (marketplace, cb) => {
             limit: 50,
             sort: 'date_desc'
         });
-        return result; 
+        return result;
 
     }
 
@@ -215,7 +216,7 @@ let req1 = http.get("https://bling.com.br/relatorios/nfe.xml.php\?s&chaveAcesso=
         data += stream;
     });
     res.on('end', function(){
-        response.send(data);       
+        response.send(data);
     });
 });
 } */
