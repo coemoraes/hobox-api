@@ -1,5 +1,7 @@
 const magento = require("../../../service/magento");
 const Order = require("../model");
+const Event = require("../event");
+
 
 module.exports = async (platform, callback) => {
   let controller = -1;
@@ -11,6 +13,9 @@ module.exports = async (platform, callback) => {
     controller = controller + 1;
     if (controller < orders.length)
       getInfoFromMagento(orders[controller].externalId);
+    else
+      Event.onUpdateOrderFromMagento(platform);
+
   }
 
   function getInfoFromMagento(orderIncrementId) {
