@@ -73,7 +73,7 @@ module.exports = async (marketplace, cb) => {
                   siteId: "MLB",
                 }
               );
-              if (result.status == "200") {
+              if (result.fiscal_key && result.fiscal_key.length > 0) {
                 Order.updateNfeStatus(order._id, "sent", result.message);
               } else {
                 Order.updateNfeStatus(order._id, "error", result.message);
