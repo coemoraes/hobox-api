@@ -8,3 +8,12 @@ categoriesMLB.gz
 trash_config/
 datadb/*
 !datadb/.gitkeep 
+api/amazon/attribute/example-child.json
+api/amazon/attribute/example.json
+api/attribute_mercadolivre/controller/attribute.by.category.js
+api/category_mercadolivre/controller/category.get.all.js
+api/order/controller/order.info.js
+api/order_mecadolivre/common/order.getNfeBling.js
+api/order_mecadolivre/controller/order.sendNfe.js
+mongo-seed/import.sh
+package-lock.json
