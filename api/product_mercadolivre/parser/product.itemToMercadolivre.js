@@ -244,10 +244,16 @@ function clearItems(items) {
     };
 
     if (item['sale_terms.WARRANTY_TIME']) {
-      item.sale_terms = {
-        WARRANTY_TYPE: item['sale_terms.WARRANTY_TYPE'] ? item['sale_terms.WARRANTY_TYPE'] : '2230280',
-        WARRANTY_TIME: item['sale_terms.WARRANTY_TIME']
-      }
+      item.sale_terms = [
+        {
+          "id": "WARRANTY_TYPE",
+          value_id: item['sale_terms.WARRANTY_TYPE'] ? item['sale_terms.WARRANTY_TYPE'] : '2230280'
+
+        }, {
+          "id": "WARRANTY_TIME",
+          value_name: item['sale_terms.WARRANTY_TIME']
+        }
+      ];
 
       delete item['sale_terms.WARRANTY_TYPE'];
       delete item['sale_terms.WARRANTY_TIME'];
