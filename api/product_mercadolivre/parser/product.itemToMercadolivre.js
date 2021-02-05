@@ -66,14 +66,14 @@ function setConfiguration(items, configuration) {
       free_methods:
         configuration.shippingFree != false
           ? [
-              {
-                id: configuration.shippingFree,
-                rule: {
-                  free_mode: "country",
-                  value: null,
-                },
+            {
+              id: configuration.shippingFree,
+              rule: {
+                free_mode: "country",
+                value: null,
               },
-            ]
+            },
+          ]
           : null,
     };
     item.listing_type_id = configuration.listingType;
@@ -242,6 +242,16 @@ function clearItems(items) {
         .replace(/<br\s*[\/]?>/gi, "\n")
         .replace(/<[^>]*>?/gm, ""),
     };
+
+    if (item['sale_terms.WARRANTY_TIME']) {
+      item.sale_terms = {
+        WARRANTY_TYPE: item['sale_terms.WARRANTY_TYPE'] ? item['sale_terms.WARRANTY_TYPE'] : '2230280',
+        WARRANTY_TIME: item['sale_terms.WARRANTY_TIME']
+      }
+
+      delete item['sale_terms.WARRANTY_TYPE'];
+      delete item['sale_terms.WARRANTY_TIME'];
+    }
 
     item = deleteEmptyAttributes(item);
     item = handleAttributes(item);

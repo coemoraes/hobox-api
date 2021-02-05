@@ -84,9 +84,24 @@ module.exports =
       name: "buying_mode",
       label: "Modo de pagamento"
     }, */
+
     {
-      name: "warranty",
-      label: "Garantia",
+      name: "sale_terms.WARRANTY_TYPE",
+      label: "Tipo de garantia",
+      options: [
+        {
+          value: "2230280",
+          label: "Garantia do vendedor"
+        },
+        {
+          value: "2230279",
+          label: "Garantia de fábrica"
+        }
+      ],
+    },
+    {
+      name: "sale_terms.WARRANTY_TIME",
+      label: "Tempo de Garantia"
     },
     {
       name: "weight",
