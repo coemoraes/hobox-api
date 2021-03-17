@@ -60,7 +60,7 @@ const getOrders = async (ownerId, filter, sortBy, limit, page) => {
       {
         $group: {
           _id: "$referenceId",
-          orderItems: { $push: { $arrayElemAt: ["$orderItems", 0] } },
+          orderItems: { $push: "$orderItems" },
           entries: { $push: "$$ROOT" },
           count: { $sum: 1 },
         },
@@ -96,7 +96,7 @@ exports.findAll = async (
     const result = orders.map((o) => {
       return Object.assign({}, o.entries[0], {
         id: o.entries[0].referenceId,
-        orderItems: o.orderItems,
+        orderItems: o.orderItems.reduce((acc, val) => acc.concat(val)),
         total: getTotal(o),
       });
     });
@@ -105,9 +105,10 @@ exports.findAll = async (
   }
 
   function getTotal(order) {
+    const orderItems = order.orderItems.reduce((acc, val) => acc.concat(val));
     return (
       parseFloat(order.entries[0].shippingCost) +
-      order.orderItems.reduce((total, i) => total + i.specialPrice * i.qty, 0)
+      orderItems.reduce((total, i) => total + i.specialPrice * i.qty, 0)
     );
   }
 };
