@@ -23,7 +23,7 @@ module.exports = async function (platform, cb) {
 
     for (let i = 0; i < totalPages; i++) {
       try {
-        let productsIdsCurrent = productsIds.slice(initialIdPosition, pageSize);
+        let productsIdsCurrent = productsIds.slice(initialIdPosition, initialIdPosition + pageSize);
         await requestMagentoApi(productsIdsCurrent);
         initialIdPosition = initialIdPosition + pageSize;
       } catch (err) {
@@ -41,7 +41,6 @@ module.exports = async function (platform, cb) {
         productsIds,
         async function (err, result) {
           if (err) {
-            console.log(err);
             return reject(err);
           } else {
             await updateStock(result, ownerId);
