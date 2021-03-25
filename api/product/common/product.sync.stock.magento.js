@@ -1,11 +1,13 @@
 const magento = require("../../../service/magento");
 const db = require("../../../service/db");
 const Product = require("../model");
-//const util = require('util');
 
 module.exports = async function (platform, cb) {
+  const pageSize = 50;
+  const ownerId = platform.owner;
+
+
   if (isAllowedReceiveStockFromMagento(platform)) {
-    const ownerId = platform.owner;
     let products = await Product.findByOwner(ownerId);
     if (products.error) return cb(products.message, null);
 
@@ -16,20 +18,39 @@ module.exports = async function (platform, cb) {
     let productsIdsVariations = getProductsIdsVariations(productsWithVariations);
     productsIds.concat(productsIdsVariations);
 
-    magento(platform).xmlrpc.auto.integrator.stock.list(
-      productsIds,
-      async function (err, result) {
-        if (err) {
-          console.log(err);
-          cb(err, null);
-        } else {
-          //console.log(util.inspect(result, { maxArrayLength: null }));
-          await updateStock(result, ownerId);
-          setLastTimeSyncAction();
-          cb(null, "ok");
-        }
+    const totalPages = productsIds.length / pageSize;
+    let initialIdPosition = 0;
+
+    for (let i = 0; i < totalPages; i++) {
+      try {
+        let productsIdsCurrent = productsIds.slice(initialIdPosition, pageSize);
+        await requestMagentoApi(productsIdsCurrent);
+        initialIdPosition = initialIdPosition + pageSize;
+      } catch (err) {
+        return cb("Falha na sincronização", null)
       }
-    );
+    }
+
+    return cb(null, "ok");
+
+  }
+
+  async function requestMagentoApi(productsIds) {
+    return new Promise((resolve, reject) => {
+      magento(platform).xmlrpc.auto.integrator.stock.list(
+        productsIds,
+        async function (err, result) {
+          if (err) {
+            console.log(err);
+            return reject(err);
+          } else {
+            await updateStock(result, ownerId);
+            setLastTimeSyncAction();
+            resolve(result);
+          }
+        }
+      );
+    })
   }
 
   function getProductsIdsVariations(products) {
