@@ -13,7 +13,7 @@ module.exports = async function (req, res) {
     : 0;
 
   const date = new Date();
-  date.setDate(date.getDate() - 30);
+  date.setDate(date.getDate() - 15);
   const dateString = date.toISOString();
 
   const queryLimitDays = { dateTime: { $gte: new Date(dateString) } };
