@@ -106,7 +106,7 @@ module.exports = async function (platform, cb) {
     } else resultUpdateItem = await meliObject.putAsync(`/items/${id}`, item);
     if (resultUpdateItem.error) {
       logger.error({
-        message: resultUpdateItem.cause[0].message,
+        message: JSON.stringify(resultUpdateItem.cause),
         meta: {
           resource: "product",
           origin: "hobox",
@@ -123,7 +123,7 @@ module.exports = async function (platform, cb) {
         resource: "product",
         status: "error",
         owner: platform.owner,
-        message: resultUpdateItem.cause[0].message,
+        message: JSON.stringify(resultUpdateItem),
       });
     } else {
       syncLog.log({
