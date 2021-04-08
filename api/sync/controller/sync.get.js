@@ -11,7 +11,14 @@ module.exports = async function (req, res) {
   const currentPage = req.query.page
     ? parseInt(req.query.page) * limit - limit
     : 0;
+
+  const date = new Date();
+  date.setDate(date.getDate() - 30);
+  const dateString = date.toISOString();
+
+  const queryLimitDays = { dateTime: { $gte: new Date(dateString) } };
   let filter = [];
+  filter.push(queryLimitDays);
   let currentSort = {};
   currentSort[sortBy] = direction;
 
