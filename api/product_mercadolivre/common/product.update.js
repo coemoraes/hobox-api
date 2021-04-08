@@ -61,9 +61,12 @@ module.exports = async function (platform, cb) {
   };
 
   async function sendApi(items) {
+    const timer = ms => new Promise(res => setTimeout(res, ms));
+
     const itemsLength = items.length;
     for (let i = 0; i < itemsLength; i++) {
       await AsyncUpdate(items[i]);
+      await timer(1000);
     }
   }
 
