@@ -41,7 +41,11 @@ module.exports = async function (platform, cb) {
       platform.mappedAttributes,
       platform.mappedCategories
     );
+
     await sendApi(mappedProducts);
+
+    common.sync(platform, async (err, res) => cb(null, 'ok'));
+
   }
 
   function applyRules(items) {
@@ -57,8 +61,10 @@ module.exports = async function (platform, cb) {
   };
 
   async function sendApi(items) {
-    await Promise.all(items.map(async (item) => await AsyncUpdate(item)));
-    common.sync(platform, async (err, res) => cb(null, items));
+    const itemsLength = items.length;
+    for (let i = 0; i < itemsLength; i++) {
+      await AsyncUpdate(items[i]);
+    }
   }
 
   async function updateDescriptionItem(item) {
