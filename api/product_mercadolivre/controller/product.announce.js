@@ -144,27 +144,37 @@ module.exports = async function (req, res) {
     let result = await meliObject.putAsync(`/items/${id}`, {
       status: status,
     });
-    if (result.id) {
-      await Product.setPausedManual(ownerId, item, "mercadolivre");
-      generalResult.push(
-        `${item.seller_custom_field} - Operação realizada com sucesso.`
-      );
-    } else
-      generalResult.push(
-        `${item.seller_custom_field} - Problema ao operar o anúncio. Por favor, verifique os logs`
-      );
 
     let params = getSyncParams(item, result);
     syncLog.log(params);
+
+    if (result.id) {
+      generalResult.push(
+        `${item.seller_custom_field} - Operação realizada com sucesso.`
+      );
+
+      return true;
+
+    } else {
+      generalResult.push(
+        `${item.seller_custom_field} - Problema ao operar o anúncio. Por favor, verifique os logs`
+      );
+      return false;
+    }
+
   }
 
   async function pauseAnnounce(item) {
     await handleStatusAnnounce(item, 'paused');
+    await Product.setPausedManual(ownerId, item, "mercadolivre");
+
 
   }
 
   async function activeAnnounce(item) {
     await handleStatusAnnounce(item, 'active');
+    await Product.setActiveManual(ownerId, item, "mercadolivre");
+
   }
 
   async function closeAnnounce(item) {
