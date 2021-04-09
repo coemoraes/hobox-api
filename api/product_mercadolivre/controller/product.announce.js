@@ -98,6 +98,7 @@ module.exports = async function (req, res) {
     delete item.shipping;
     delete item.available_quantity;
     delete item.condition;
+    delete item.price;
     item.status = "active";
     let result = await meliObject.putAsync(`/items/${id}`, item);
     if (result.id) {
