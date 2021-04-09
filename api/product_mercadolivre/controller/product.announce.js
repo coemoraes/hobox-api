@@ -27,6 +27,7 @@ module.exports = async function (req, res) {
         .send({ message: "Verifique as configurações de sincronização" });
     }
 
+
     sellerId = platform.settings.seller;
     let mappedCategories = platform.mappedCategories;
     let products = await db
@@ -86,6 +87,7 @@ module.exports = async function (req, res) {
     });
   }
 
+
   async function updateInfoItem(item) {
     const id = item.id;
     await updateListingType(item); //update Listing Type
@@ -95,6 +97,7 @@ module.exports = async function (req, res) {
     delete item.category_id;
     delete item.shipping;
     delete item.available_quantity;
+    delete item.condition;
     item.status = "active";
     let result = await meliObject.putAsync(`/items/${id}`, item);
     if (result.id) {
