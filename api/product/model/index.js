@@ -414,6 +414,8 @@ exports.unsetManyMercadolivre = async (ownerId, skus) => {
 };
 
 exports.getProductsForUpdate = async (platform) => {
+  const isFullSync = platform.isFullSync;
+
   let listProduct = await db
     .collection("product")
     .find({
@@ -423,15 +425,18 @@ exports.getProductsForUpdate = async (platform) => {
       pausedManual: { $nin: ["mercadolivre"] },
     })
     .toArrayAsync();
-  return listProduct.length > 0
-    ? listProduct.filter((obj) => filterBydate(obj))
-    : [];
+
+
+  if (listProduct.length > 0)
+    return isFullSync ? listProduct : listProduct.filter((obj) => filterBydate(obj));
+
+  return [];
 
   async function filterBydate(obj) {
     if (
       !obj.lastModified ||
       obj.marketplaces.mercadolivre.last_updated <
-        obj.lastModified.toISOString()
+      obj.lastModified.toISOString()
     ) {
       return obj;
     }
