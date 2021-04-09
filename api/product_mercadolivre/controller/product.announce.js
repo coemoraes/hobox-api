@@ -87,6 +87,13 @@ module.exports = async function (req, res) {
     });
   }
 
+  function isComandForActiveAnnounce() {
+    if (!configuration.shippingMode && !configuration.listingType && !configuration.shippingFree)
+      return true;
+    return false;
+
+  }
+
 
   async function updateInfoItem(item) {
     const id = item.id;
@@ -132,23 +139,32 @@ module.exports = async function (req, res) {
     syncLog.log(params);
   }
 
-  async function pauseAnnounce(item) {
+  async function handleStatusAnnounce(item, status) {
     const id = item.id;
     let result = await meliObject.putAsync(`/items/${id}`, {
-      status: "paused",
+      status: status,
     });
     if (result.id) {
       await Product.setPausedManual(ownerId, item, "mercadolivre");
       generalResult.push(
-        `${item.seller_custom_field} - Anúncio pausado com sucesso.`
+        `${item.seller_custom_field} - Operação realizada com sucesso.`
       );
     } else
       generalResult.push(
-        `${item.seller_custom_field} - Problema ao pausar o anúncio.`
+        `${item.seller_custom_field} - Problema ao operar o anúncio. Por favor, verifique os logs`
       );
 
     let params = getSyncParams(item, result);
     syncLog.log(params);
+  }
+
+  async function pauseAnnounce(item) {
+    await handleStatusAnnounce(item, 'paused');
+
+  }
+
+  async function activeAnnounce(item) {
+    await handleStatusAnnounce(item, 'active');
   }
 
   async function closeAnnounce(item) {
@@ -172,8 +188,12 @@ module.exports = async function (req, res) {
   async function handleItems(item) {
     let idProductMl = await checkProductIsConnectedML(item);
     if (command == "connect") {
-      if (idProductMl) await updateInfoItem(item);
-      else await addNewAnnounce(item);
+      if (idProductMl && isComandForActiveAnnounce())
+        await activeAnnounce(item)
+      else if (idProductMl)
+        await updateInfoItem(item);
+      else
+        await addNewAnnounce(item);
     } else if (command == "pause" && idProductMl) {
       await pauseAnnounce(item);
     } else if (command == "disconnect" && idProductMl) {
