@@ -42,9 +42,9 @@ module.exports = async function (platform, cb) {
       platform.mappedCategories
     );
 
+    common.sync(platform, async (err, res) => cb(null, 'ok'));
     await sendApi(mappedProducts);
 
-    common.sync(platform, async (err, res) => cb(null, 'ok'));
 
   }
 
