@@ -6,7 +6,7 @@ module.exports = (buyer,billing_info) => {
   }
 
   return {
-    firstName: getValue('FIRST_NAME'),
+    firstName: getValue('FIRST_NAME')? getValue('FIRST_NAME'): buyer.nickname,
     lastName: getValue('LAST_NAME'),
     nickname: buyer.nickname,
     email: buyer.email? buyer.email :'noemail@mail.mercadolivre.com',
