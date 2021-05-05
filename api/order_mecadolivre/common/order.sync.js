@@ -185,7 +185,7 @@ module.exports = async (marketplace, cb) => {
           });
         }
       }
-      let current = parser.getOrderMapped(order, mappedOrderStatus, billing_info, shipping);
+      let current = parser.getOrderMapped(order, mappedOrderStatus, billing_info.billing_info, shipping);
       saveOrder(current);
     }
   }
