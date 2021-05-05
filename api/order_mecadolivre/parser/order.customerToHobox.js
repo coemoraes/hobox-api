@@ -4,7 +4,7 @@ module.exports = (buyer, billing_info) => {
     lastName: buyer.last_name,
     nickname: buyer.nickname,
     email: buyer.email,
-    vatNumber: billing_info.additional_info['DOC_NUMBER'].value,
+    vatNumber: billing_info.doc_number,
     phones: [
       `${buyer.phone && buyer.phone.area_code ? buyer.phone.area_code : ""} ${
         buyer.phone && buyer.phone.number ? buyer.phone.number : ""
