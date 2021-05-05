@@ -1,7 +1,13 @@
-module.exports = (buyer, billing_info) => {
+module.exports = (buyer,billing_info) => {
+    
+  function getValue(fieldName){
+     const result = billing_info.additional_info.filter(a=>a.type==fieldName)[0];
+     return result? result.value : null; 
+  }
+  console.log(getValue('FIRST_NAME'));
   return {
-    firstName: buyer.first_name,
-    lastName: buyer.last_name,
+    firstName: getValue('FIRST_NAME'),
+    lastName: getValue('LAST_NAME'),
     nickname: buyer.nickname,
     email: buyer.email,
     vatNumber: billing_info.doc_number,
@@ -16,4 +22,6 @@ module.exports = (buyer, billing_info) => {
       }`,
     ],
   };
+
+ 
 };
