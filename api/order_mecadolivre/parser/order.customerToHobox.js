@@ -2,7 +2,7 @@ module.exports = (buyer,billing_info) => {
     
   function getValue(fieldName){
      const result = billing_info.additional_info.filter(a=>a.type==fieldName)[0];
-     return result? result.value : null; 
+     return result? result.value : ""; 
   }
 
   return {
