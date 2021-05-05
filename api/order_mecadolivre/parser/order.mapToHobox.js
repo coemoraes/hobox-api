@@ -1,8 +1,8 @@
 const parser = require("../parser");
 const data = require("../../../data");
 
-module.exports = function (order, mappedOrderStatus, shipping) {
-  let customer = parser.getMercadoLivreCustomer(order.buyer);
+module.exports = function (order, mappedOrderStatus, billing_info,shipping) {
+  let customer = parser.getMercadoLivreCustomer(order.buyer, billing_info);
   let currentAddress = parser.getMercadoLivreShippingAddress(null, customer);
   let statusMapped = undefined;
   let current = {

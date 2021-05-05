@@ -144,8 +144,27 @@ module.exports = async (marketplace, cb) => {
 
   async function mapOrderAndSave(order) {
     let shipping = undefined;
+    let billing_info = undefined;
     if (isDateTimeGreaterLimit(order)) {
       order.owner = ownerId;
+      try {
+        billing_info = await meliObject.getAsync(
+          `/orders/${order.id}/billing_info`,
+          {}
+        );
+      } catch (err) {
+        logger.warn({
+          message: err,
+          meta: {
+            resource: "order",
+            origin: "mercadolivre",
+            id: order.id,
+            action: "getBillingInfo",
+            destiny: "hobox",
+            owner: ownerId,
+          },
+        });
+      }
       if (order.shipping.id) {
         try {
           shipping = await meliObject.getAsync(
@@ -166,7 +185,7 @@ module.exports = async (marketplace, cb) => {
           });
         }
       }
-      let current = parser.getOrderMapped(order, mappedOrderStatus, shipping);
+      let current = parser.getOrderMapped(order, mappedOrderStatus, billing_info, shipping);
       saveOrder(current);
     }
   }
